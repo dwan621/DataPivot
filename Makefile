@@ -1,0 +1,46 @@
+.RECIPEPREFIX = >
+ifeq ($(OS),Windows_NT)
+PNPM ?= pnpm.cmd
+else
+PNPM ?= pnpm
+endif
+.PHONY: bootstrap lint typecheck test-backend test-frontend test up-infra-lite down api-client smoke-m0 e2e-m0 ci
+
+bootstrap:
+> cd backend && uv sync --all-extras
+> cd frontend && $(PNPM) install
+
+lint:
+> cd backend && uv run ruff check app tests
+> cd frontend && $(PNPM) lint
+
+typecheck:
+> cd backend && uv run mypy app
+> cd frontend && $(PNPM) typecheck
+
+test-backend:
+> cd backend && uv run pytest -q
+
+test-frontend:
+> cd frontend && $(PNPM) test --run
+
+test: test-backend test-frontend
+
+up-infra-lite:
+> @test -f .env || cp .env.example .env
+> docker compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml --env-file .env --env-file infra/versions.env up -d
+
+down:
+> @test -f .env || cp .env.example .env
+> docker compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml --env-file .env --env-file infra/versions.env down
+
+api-client:
+> bash scripts/gen-api.sh
+
+smoke-m0:
+> bash scripts/smoke-m0.sh
+
+e2e-m0:
+> cd frontend && $(PNPM) exec playwright test --config=tests/playwright.config.ts tests/e2e/m0.spec.ts
+
+ci: lint typecheck test

@@ -1,0 +1,38 @@
+# secrets and local env
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage/
+htmlcov/
+
+# node
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# tooling
+openapi.json
+playwright-report/
+test-results/
+infra/data/
+.superpowers/
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# tooling metadata
+.serena/
