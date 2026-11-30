@@ -16,16 +16,31 @@ PERMISSIONS: dict[str, str] = {
     "system:admin": "系统管理",
     "qa:ask": "智能问数",
     "knowledge:write": "知识库管理",
+    "catalog:read": "目录只读",
+    "catalog:write": "目录管理",
+    "metric:read": "指标只读",
 }
 
 ROLE_PERMISSIONS: dict[str, tuple[str, list[str]]] = {
     "admin": ("平台管理员", list(PERMISSIONS)),
-    "ops": ("数据运维工程师", ["ops:read", "ops:approve", "qa:ask"]),
+    "ops": ("数据运维工程师", ["ops:read", "ops:approve", "qa:ask", "catalog:read"]),
     "engineer": (
         "数据工程师",
-        ["dev:write", "governance:write", "metric:write", "service:write", "qa:ask"],
+        [
+            "dev:write",
+            "governance:write",
+            "metric:write",
+            "service:write",
+            "qa:ask",
+            "catalog:read",
+            "catalog:write",
+            "metric:read",
+        ],
     ),
-    "analyst": ("数据分析师", ["metric:write", "service:write", "qa:ask"]),
+    "analyst": (
+        "数据分析师",
+        ["metric:write", "service:write", "qa:ask", "catalog:read", "metric:read"],
+    ),
     "viewer": ("业务用户", ["qa:ask"]),
 }
 

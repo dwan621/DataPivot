@@ -27,8 +27,8 @@ from app.modules.admin.health import get_checks
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 TRUNCATE_SQL = (
-    "TRUNCATE audit_logs, user_roles, role_permissions, "
-    "users, roles, permissions CASCADE"
+    "TRUNCATE audit_logs, datasources, table_assets, column_assets, "
+    "lineage_edges, user_roles, role_permissions, users, roles, permissions CASCADE"
 )
 
 
@@ -181,3 +181,23 @@ def seed_runner():
             )
         )
         db.commit()
+
+
+
+@pytest.fixture
+def admin_token(client, seed_runner):
+    seed_runner()
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"username": "admin", "password": "DataPivot@2026"},
+    )
+    assert response.status_code == 200, response.text
+    return response.json()["access_token"]
+
+
+@pytest.fixture
+def db_session():
+    from app.db import get_session_factory
+
+    with get_session_factory()() as session:
+        yield session

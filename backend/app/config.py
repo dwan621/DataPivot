@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     minio_enabled: bool = False
 
     scheduler_adapter: Literal["local", "ds"] = "local"
+    object_store: Literal["local", "minio"] = "local"
+    object_store_root: str = "var/object_store"
 
     @field_validator("secret_key")
     @classmethod

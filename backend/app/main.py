@@ -7,6 +7,7 @@ from app.errors import install_exception_handlers
 from app.logging import configure_logging
 from app.modules.admin.router import router as admin_router
 from app.modules.auth.router import router as auth_router
+from app.modules.catalog.router import router as catalog_router
 from app.modules.users.router import roles_router
 from app.modules.users.router import router as users_router
 
@@ -27,6 +28,7 @@ def create_app() -> FastAPI:
     install_exception_handlers(application)
     application.include_router(admin_router)
     application.include_router(auth_router, prefix="/api/v1")
+    application.include_router(catalog_router, prefix="/api/v1")
     application.include_router(users_router, prefix="/api/v1")
     application.include_router(roles_router, prefix="/api/v1")
     return application
