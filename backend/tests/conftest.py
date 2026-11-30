@@ -88,3 +88,43 @@ def app():
 @pytest.fixture
 def client(app):
     return TestClient(app)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _migrate_test_db():
+    runner = AlembicRunner(os.environ["TEST_DATABASE_URL"])
+    runner.reset()
+    runner.upgrade("head")
+    yield
+
+
+@pytest.fixture
+def seeded_user():
+    from app.db import get_session_factory
+    from app.models import Permission, Role, User
+    from app.security.passwords import hash_password
+
+    with get_session_factory()() as db:
+        db.execute(
+            text(
+                "TRUNCATE user_roles, role_permissions, users, roles, permissions CASCADE"
+            )
+        )
+        permission = Permission(code="ops:read", name="Ops read", type="action")
+        role = Role(code="ops", name="数据运维", permissions=[permission])
+        user = User(
+            username="ops",
+            password_hash=hash_password("DataPivot@2026"),
+            display_name="Ops",
+            roles=[role],
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        yield user
+        db.execute(
+            text(
+                "TRUNCATE user_roles, role_permissions, users, roles, permissions CASCADE"
+            )
+        )
+        db.commit()
