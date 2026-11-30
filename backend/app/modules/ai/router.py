@@ -200,12 +200,12 @@ async def upload_document(
 
 @router.get("/ai/knowledge/documents")
 def list_documents(
-    _: KnowledgeRead,
+    user: KnowledgeRead,
     service: KnowledgeDep,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=200)] = 20,
 ) -> dict[str, Any]:
-    items, total = service.list_documents(page_size, (page - 1) * page_size)
+    items, total = service.list_documents(page_size, (page - 1) * page_size, user)
     return {
         "items": [KnowledgeDocumentRead.model_validate(item) for item in items],
         "total": total,
@@ -217,9 +217,9 @@ def list_documents(
     response_model=KnowledgeDocumentDetail,
 )
 def get_document(
-    document_id: str, _: KnowledgeRead, service: KnowledgeDep
+    document_id: str, user: KnowledgeRead, service: KnowledgeDep
 ) -> KnowledgeDocumentDetail:
-    return service.get_document(document_id)
+    return service.get_document(document_id, user)
 
 
 @router.delete(

@@ -171,6 +171,7 @@ def test_knowledge_acl_filters_restricted_documents(
         },
     )
     assert response.status_code == 201, response.text
+    restricted = response.json()
 
     analyst_token = _login(client, "analyst")
     analyst = client.post(
@@ -182,6 +183,19 @@ def test_knowledge_acl_filters_restricted_documents(
     assert all(
         citation["title"] != "绝密回款口径" for citation in analyst.json()["citations"]
     )
+    analyst_list = client.get(
+        "/api/v1/ai/knowledge/documents?page_size=200",
+        headers=_headers(analyst_token),
+    )
+    assert analyst_list.status_code == 200
+    assert all(
+        item["title"] != "绝密回款口径" for item in analyst_list.json()["items"]
+    )
+    analyst_detail = client.get(
+        f"/api/v1/ai/knowledge/documents/{restricted['id']}",
+        headers=_headers(analyst_token),
+    )
+    assert analyst_detail.status_code == 403
 
     engineer_token = _login(client, "engineer")
     engineer = client.post(
@@ -194,6 +208,11 @@ def test_knowledge_acl_filters_restricted_documents(
         citation["title"] == "绝密回款口径"
         for citation in engineer.json()["citations"]
     )
+    engineer_detail = client.get(
+        f"/api/v1/ai/knowledge/documents/{restricted['id']}",
+        headers=_headers(engineer_token),
+    )
+    assert engineer_detail.status_code == 200
 
 
 def test_qa_metric_question_returns_sql_and_chart(

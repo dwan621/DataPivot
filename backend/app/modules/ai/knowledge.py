@@ -4,7 +4,7 @@ import re
 import uuid
 from typing import Any
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError
@@ -109,17 +109,18 @@ class KnowledgeService:
         self.db.refresh(document)
         return document
 
-    def list_documents(self, limit: int, offset: int) -> tuple[list[KbDocument], int]:
-        total = int(self.db.scalar(select(func.count()).select_from(KbDocument)) or 0)
-        items = list(
-            self.db.scalars(
-                select(KbDocument)
-                .order_by(KbDocument.created_at.desc())
-                .offset(offset)
-                .limit(limit)
+    def list_documents(
+        self, limit: int, offset: int, user: User
+    ) -> tuple[list[KbDocument], int]:
+        role_codes = {role.code for role in user.roles}
+        documents = [
+            document
+            for document in self.db.scalars(
+                select(KbDocument).order_by(KbDocument.created_at.desc())
             )
-        )
-        return items, total
+            if self._allowed(document, role_codes)
+        ]
+        return documents[offset : offset + limit], len(documents)
 
     def _get_document(self, document_id: str) -> KbDocument:
         try:
@@ -131,8 +132,13 @@ class KnowledgeService:
             raise ApiError("not_found", "知识库文档不存在", status_code=404)
         return document
 
-    def get_document(self, document_id: str) -> KnowledgeDocumentDetail:
+    def get_document(
+        self, document_id: str, user: User
+    ) -> KnowledgeDocumentDetail:
         document = self._get_document(document_id)
+        role_codes = {role.code for role in user.roles}
+        if not self._allowed(document, role_codes):
+            raise ApiError("forbidden", "无权访问该文档", status_code=403)
         chunks = list(
             self.db.scalars(
                 select(KbChunk)

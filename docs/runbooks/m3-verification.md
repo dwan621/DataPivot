@@ -67,5 +67,5 @@ curl -s http://127.0.0.1:8001/api/v1/qa/ask \
 
 - 真实 OpenAI-compatible 提供商的对话/向量调用未在 CI 验证（需要密钥与网络）；网关降级路径已用不可达地址验证。
 - Doris 实库查询未验证；M1 服务级 E2E 仍受 MySQL/Doris/Redis/MinIO 未启动阻塞。
-- 知识库 ACL 目前仅按角色过滤，未接入字段级权限。
+- 知识库 ACL 已覆盖检索、文档列表与文档详情（public/restricted + 角色）；字段级权限仍未接入。
 - ECharts 使用完整包，后续可改为按需引入以缩小 charts chunk。
