@@ -2,7 +2,25 @@ import httpx
 import pytest
 
 from app.config import Settings
-from app.integrations.doris import DorisClient, DorisError
+from app.integrations.doris import DorisClient, DorisError, format_named_params
+
+
+def test_format_named_params_escapes_percent_and_converts_names():
+    sql, params = format_named_params(
+        "SELECT DATE_FORMAT(d, '%Y-%m') FROM t "
+        "WHERE d BETWEEN :start AND :end",
+        {"start": 1, "end": 2},
+    )
+    assert "%%Y-%%m" in sql
+    assert "%(start)s" in sql
+    assert "%(end)s" in sql
+    assert params == {"start": 1, "end": 2}
+
+
+def test_format_named_params_leaves_positional_sql_untouched():
+    sql, params = format_named_params("SHOW TABLES LIKE %s", ("ods_payment",))
+    assert sql == "SHOW TABLES LIKE %s"
+    assert params == ("ods_payment",)
 
 
 def _settings() -> Settings:

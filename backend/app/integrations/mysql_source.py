@@ -42,19 +42,35 @@ class MySqlIntrospector:
         engine = create_engine(self.url, pool_pre_ping=True)
         quoted = ", ".join(f"`{column}`" for column in columns)
         order_column = watermark_column or columns[0]
-        sql = f"SELECT {quoted} FROM `{table}`"
-        params: dict[str, Any] = {}
-        if watermark_column and watermark_value is not None:
-            sql += f" WHERE `{watermark_column}` > :watermark"
-            params["watermark"] = watermark_value
-        sql += f" ORDER BY `{order_column}`"
-        if limit:
-            sql += " LIMIT :limit"
-            params["limit"] = limit
+        base_sql = f"SELECT {quoted} FROM `{table}`"
+        cursor_value: Any = watermark_value
         try:
             with engine.connect() as connection:
-                result = connection.execute(text(sql), params)
-                yield [dict(row._mapping) for row in result]
+                while True:
+                    conditions: list[str] = []
+                    params: dict[str, Any] = {}
+                    if watermark_column and cursor_value is not None:
+                        conditions.append(f"`{watermark_column}` > :cursor")
+                        params["cursor"] = cursor_value
+                    elif not watermark_column and limit and cursor_value is not None:
+                        conditions.append(f"`{order_column}` > :cursor")
+                        params["cursor"] = cursor_value
+                    sql = base_sql
+                    if conditions:
+                        sql += " WHERE " + " AND ".join(conditions)
+                    sql += f" ORDER BY `{order_column}`"
+                    if limit:
+                        sql += " LIMIT :limit"
+                        params["limit"] = limit
+                    result = connection.execute(text(sql), params)
+                    rows = [dict(row._mapping) for row in result]
+                    if rows:
+                        yield rows
+                    if not limit or len(rows) < limit:
+                        break
+                    cursor_value = rows[-1][order_column]
+                    if cursor_value is None:
+                        break
         finally:
             engine.dispose()
 

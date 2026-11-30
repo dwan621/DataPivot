@@ -48,6 +48,7 @@ def build_ods_ddl(
         f'  "dynamic_partition.start" = "-24",\n'
         f'  "dynamic_partition.end" = "3",\n'
         f'  "dynamic_partition.prefix" = "p",\n'
+        f'  "dynamic_partition.create_history_partition" = "true",\n'
         f'  "replication_num" = "1"\n'
         f");"
     )

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import uuid
 from typing import Any
 
@@ -13,6 +14,19 @@ from app.config import Settings
 
 class DorisError(RuntimeError):
     pass
+
+
+_NAMED_PARAM = re.compile(r":([A-Za-z_][A-Za-z0-9_]*)")
+
+
+def format_named_params(
+    sql: str, params: tuple[Any, ...] | dict[str, Any] | None
+) -> tuple[str, tuple[Any, ...] | dict[str, Any] | None]:
+    """Convert sqlglot-style ``:name`` params to pymysql pyformat."""
+    if not isinstance(params, dict):
+        return sql, params
+    escaped = sql.replace("%", "%%")
+    return _NAMED_PARAM.sub(r"%(\1)s", escaped), params
 
 
 class DorisClient:
@@ -43,6 +57,7 @@ class DorisClient:
             write_timeout=60,
             cursorclass=pymysql.cursors.DictCursor,
         )
+        sql, params = format_named_params(sql, params)
         try:
             with connection.cursor() as cursor:
                 cursor.execute(sql, params)
