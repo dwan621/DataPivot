@@ -1,7 +1,7 @@
 from app.config import get_settings
 from app.db import get_session_factory
 from app.integrations.doris import DorisClient
-from app.integrations.scheduler.local import LocalSchedulerAdapter
+from app.integrations.scheduler.factory import build_scheduler
 from app.modules.warehouse.service import EtlService
 from app.workers.celery_app import celery_app
 
@@ -10,6 +10,6 @@ from app.workers.celery_app import celery_app
 def run_etl_task(task_id: str) -> str:
     with get_session_factory()() as db:
         doris = DorisClient(get_settings())
-        service = EtlService(db, doris, LocalSchedulerAdapter(db, doris))
+        service = EtlService(db, doris, build_scheduler(db, doris))
         run = service.run(task_id)
         return str(run.id)

@@ -48,6 +48,16 @@ class Settings(BaseSettings):
     object_store: Literal["local", "minio"] = "local"
     object_store_root: str = "var/object_store"
 
+    ds_api_url: str = "http://localhost:12345"
+    ds_username: str = "admin"
+    ds_password: str = "dolphinscheduler123"
+    ds_project_name: str = "datapivot"
+    ds_project_code: str = ""
+    ds_datasource_id: int = 1
+    ds_tenant: str = "default"
+    ds_worker_group: str = "default"
+    ds_timeout_s: int = 30
+
     embedding_dim: int = 1536
     model_daily_call_limit: int = 1000
     model_daily_token_limit: int = 200000

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query, status
 
 from app.config import get_settings
 from app.integrations.doris import DorisClient
-from app.integrations.scheduler.local import LocalSchedulerAdapter
+from app.integrations.scheduler.factory import build_scheduler
 from app.models import User
 from app.modules.warehouse.schemas import (
     DdlResponse,
@@ -34,7 +34,7 @@ def get_warehouse_service(db: DbDep) -> WarehouseService:
 
 def get_etl_service(db: DbDep) -> EtlService:
     doris = DorisClient(get_settings())
-    return EtlService(db, doris, LocalSchedulerAdapter(db, doris))
+    return EtlService(db, doris, build_scheduler(db, doris))
 
 
 WarehouseDep = Annotated[WarehouseService, Depends(get_warehouse_service)]

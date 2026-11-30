@@ -1,0 +1,88 @@
+name: datapivot
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE}
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-datapivot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-datapivot}
+      POSTGRES_DB: ${POSTGRES_DB:-datapivot}
+    ports:
+      - "${POSTGRES_PORT:-55434}:5432"
+    volumes:
+      - datapivot-pgdata:/var/lib/postgresql/data
+      - ../postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-datapivot} -d ${POSTGRES_DB:-datapivot}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mysql:
+    image: ${MYSQL_IMAGE}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_SOURCE_DB:-datapivot_source}
+      MYSQL_USER: ${MYSQL_SOURCE_USER:-datapivot_src}
+      MYSQL_PASSWORD: ${MYSQL_SOURCE_PASSWORD:-datapivot_src}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - datapivot-mysqldata:/var/lib/mysql
+      - ../mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: ${REDIS_IMAGE}
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - datapivot-redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: ${MINIO_IMAGE}
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-datapivot}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-datapivot-secret}
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - datapivot-miniodata:/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -f http://localhost:9000/minio/health/live || exit 1",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  datapivot-pgdata:
+  datapivot-mysqldata:
+  datapivot-redisdata:
+  datapivot-miniodata:

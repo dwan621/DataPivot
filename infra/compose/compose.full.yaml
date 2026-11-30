@@ -1,0 +1,166 @@
+x-ds-environment: &ds-environment
+  DATABASE: postgresql
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DS_DB_NAME:-dolphinscheduler}
+  SPRING_DATASOURCE_USERNAME: ${DS_DB_USER:-dolphinscheduler}
+  SPRING_DATASOURCE_PASSWORD: ${DS_DB_PASSWORD:-dolphinscheduler}
+  SPRING_PROFILES_ACTIVE: postgresql
+  ZOOKEEPER_QUORUM: zookeeper:2181
+  REGISTRY_TYPE: zookeeper
+  TZ: Asia/Shanghai
+
+services:
+  zookeeper:
+    image: ${ZOOKEEPER_IMAGE}
+    environment:
+      ZOO_4LW_COMMANDS_WHITELIST: srvr,ruok
+    healthcheck:
+      test: ["CMD-SHELL", "echo ruok | nc localhost 2181 | grep imok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - datapivot-zookeeper:/data
+    mem_limit: 512m
+
+  doris-fe:
+    image: ${DORIS_FE_IMAGE}
+    environment:
+      FE_SERVERS: fe1:172.28.0.2:9010
+      FE_ID: "1"
+    ports:
+      - "8030:8030"
+      - "9030:9030"
+      - "9010:9010"
+    volumes:
+      - datapivot-doris-fe:/opt/apache-doris/fe/doris-meta
+    networks:
+      doris:
+        ipv4_address: 172.28.0.2
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -sf http://localhost:8030/api/bootstrap || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    mem_limit: 2g
+
+  doris-be:
+    image: ${DORIS_BE_IMAGE}
+    environment:
+      FE_SERVERS: fe1:172.28.0.2:9010
+      BE_ADDR: 172.28.0.3:9050
+    ports:
+      - "8040:8040"
+      - "9050:9050"
+      - "9060:9060"
+    volumes:
+      - datapivot-doris-be:/opt/apache-doris/be/storage
+    networks:
+      doris:
+        ipv4_address: 172.28.0.3
+    depends_on:
+      doris-fe:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8040/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    mem_limit: 4g
+
+  dolphinscheduler-tools:
+    image: ${DOLPHINSCHEDULER_IMAGE}
+    environment: *ds-environment
+    command: ["bash", "tools/bin/upgrade-schema.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    mem_limit: 1g
+
+  dolphinscheduler-master:
+    image: ${DOLPHINSCHEDULER_MASTER_IMAGE}
+    environment: *ds-environment
+    depends_on:
+      dolphinscheduler-tools:
+        condition: service_completed_successfully
+      zookeeper:
+        condition: service_healthy
+    ports:
+      - "5678:5678"
+    networks:
+      - default
+      - doris
+    restart: unless-stopped
+    mem_limit: 2g
+
+  dolphinscheduler-worker:
+    image: ${DOLPHINSCHEDULER_WORKER_IMAGE}
+    environment: *ds-environment
+    depends_on:
+      dolphinscheduler-tools:
+        condition: service_completed_successfully
+      zookeeper:
+        condition: service_healthy
+    ports:
+      - "1234:1234"
+    networks:
+      - default
+      - doris
+    restart: unless-stopped
+    mem_limit: 3g
+
+  dolphinscheduler-api:
+    image: ${DOLPHINSCHEDULER_API_IMAGE}
+    environment: *ds-environment
+    depends_on:
+      dolphinscheduler-tools:
+        condition: service_completed_successfully
+      zookeeper:
+        condition: service_healthy
+    ports:
+      - "12345:12345"
+    networks:
+      - default
+      - doris
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "curl -sf http://localhost:12345/dolphinscheduler/actuator/health || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    mem_limit: 2g
+
+  dolphinscheduler-alert:
+    image: ${DOLPHINSCHEDULER_ALERT_IMAGE}
+    environment: *ds-environment
+    depends_on:
+      dolphinscheduler-tools:
+        condition: service_completed_successfully
+      zookeeper:
+        condition: service_healthy
+    ports:
+      - "50052:50052"
+    networks:
+      - default
+      - doris
+    restart: unless-stopped
+    mem_limit: 1g
+
+networks:
+  doris:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  datapivot-zookeeper:
+  datapivot-doris-fe:
+  datapivot-doris-be:

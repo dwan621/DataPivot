@@ -4,7 +4,7 @@ PNPM ?= pnpm.cmd
 else
 PNPM ?= pnpm
 endif
-.PHONY: bootstrap lint typecheck test-backend test-frontend test up-infra-lite down api-client smoke-m0 e2e-m0 ci
+.PHONY: bootstrap lint typecheck test-backend test-frontend test up-infra-lite up-infra-full up-full down down-full api-client smoke-m0 e2e-m0 ci
 
 bootstrap:
 > cd backend && uv sync --all-extras
@@ -30,9 +30,19 @@ up-infra-lite:
 > @test -f .env || cp .env.example .env
 > docker compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml --env-file .env --env-file infra/versions.env up -d
 
+up-infra-full:
+> @test -f .env || cp .env.example .env
+> docker compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml -f infra/compose/compose.full.yaml --env-file .env --env-file infra/versions.env up -d
+
+up-full: up-infra-full
+
 down:
 > @test -f .env || cp .env.example .env
 > docker compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml --env-file .env --env-file infra/versions.env down
+
+down-full:
+> @test -f .env || cp .env.example .env
+> docker compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml -f infra/compose/compose.full.yaml --env-file .env --env-file infra/versions.env down
 
 api-client:
 > bash scripts/gen-api.sh

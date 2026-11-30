@@ -1,0 +1,12 @@
+services:
+  postgres:
+    mem_limit: 512m
+
+  mysql:
+    mem_limit: 1g
+
+  redis:
+    mem_limit: 256m
+
+  minio:
+    mem_limit: 512m
