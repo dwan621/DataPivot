@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      "/api": "http://localhost:8000",
+      "/api": "http://127.0.0.1:8000",
     },
   },
   build: {
@@ -26,5 +26,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     passWithNoTests: true,
+    exclude: ["tests/e2e/**", "node_modules/**", "dist/**"],
   },
 });
