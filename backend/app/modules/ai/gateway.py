@@ -29,6 +29,7 @@ from app.modules.ai.schemas import (
 from app.security.secrets import decrypt_secret, encrypt_secret
 
 _MEMORY_COUNTERS: dict[str, int] = {}
+_REDIS_RETRY_AFTER = 0.0
 
 
 @dataclass
@@ -70,9 +71,12 @@ class ModelGateway:
 
     # ------------------------------------------------------------------ quota
     def _redis_or_none(self) -> Any:
+        global _REDIS_RETRY_AFTER
         if self._redis_checked:
             return self._redis
         self._redis_checked = True
+        if time.time() < _REDIS_RETRY_AFTER:
+            return None
         try:
             import redis
 
@@ -86,13 +90,19 @@ class ModelGateway:
             self._redis = None
         return self._redis
 
+    def _mark_redis_down(self) -> None:
+        global _REDIS_RETRY_AFTER
+        _REDIS_RETRY_AFTER = time.time() + 30
+        self._redis = None
+        self._redis_checked = True
+
     def _get_counter(self, key: str) -> int:
         client = self._redis_or_none()
         if client is not None:
             try:
                 return int(client.get(key) or 0)
             except Exception:
-                pass
+                self._mark_redis_down()
         return _MEMORY_COUNTERS.get(key, 0)
 
     def _incr_counter(self, key: str, amount: int) -> int:
@@ -104,7 +114,7 @@ class ModelGateway:
                     client.expire(key, 86400)
                 return value
             except Exception:
-                pass
+                self._mark_redis_down()
         value = _MEMORY_COUNTERS.get(key, 0) + amount
         _MEMORY_COUNTERS[key] = value
         return value

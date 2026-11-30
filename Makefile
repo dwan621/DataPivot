@@ -4,7 +4,7 @@ PNPM ?= pnpm.cmd
 else
 PNPM ?= pnpm
 endif
-.PHONY: bootstrap lint typecheck test-backend test-frontend test up-infra-lite up-infra-full up-full down down-full api-client smoke-m0 e2e-m0 ci
+.PHONY: bootstrap lint typecheck test-backend test-frontend test up-infra-lite up-infra-full up-full down down-full api-client smoke-m0 e2e-m0 bench ci
 
 bootstrap:
 > cd backend && uv sync --all-extras
@@ -52,5 +52,8 @@ smoke-m0:
 
 e2e-m0:
 > cd frontend && $(PNPM) exec playwright test --config=tests/playwright.config.ts tests/e2e/m0.spec.ts
+
+bench:
+> cd backend && uv run python ../scripts/benchmark.py
 
 ci: lint typecheck test
