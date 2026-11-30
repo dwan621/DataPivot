@@ -122,6 +122,86 @@ def main() -> int:
         if total != run_body["rows_written"]:
             _fail("Doris row count does not match ingestion result")
 
+        suffix = int(time.time())
+        model = client.post(
+            "/api/v1/warehouse/models",
+            headers=headers,
+            json={
+                "name": f"dwd_payment_live_{suffix}",
+                "layer": "dwd",
+                "description": "live e2e payment detail",
+                "columns": [
+                    {"name": "payment_id", "type": "VARCHAR(64)", "nullable": False},
+                    {"name": "project_id", "type": "VARCHAR(32)", "nullable": True},
+                    {
+                        "name": "payment_amount",
+                        "type": "DECIMAL(18,2)",
+                        "nullable": True,
+                    },
+                    {"name": "stat_month", "type": "DATE", "nullable": False},
+                ],
+                "partition_column": "stat_month",
+            },
+        )
+        model.raise_for_status()
+        model_body = model.json()
+        ddl = client.post(
+            f"/api/v1/warehouse/models/{model_body['id']}/create-table",
+            headers=headers,
+        )
+        ddl.raise_for_status()
+        print(f"warehouse model: {model_body['name']}")
+
+        etl = client.post(
+            "/api/v1/warehouse/etl-tasks",
+            headers=headers,
+            json={
+                "name": f"dwd_payment_live_{suffix}",
+                "target_table": model_body["name"],
+                "sql": (
+                    f"INSERT INTO {model_body['name']} "
+                    "SELECT payment_id, project_id, payment_amount, "
+                    "CAST(DATE_FORMAT(payment_date, '%Y-%m-01') AS DATE) AS stat_month "
+                    "FROM ods_payment"
+                ),
+            },
+        )
+        etl.raise_for_status()
+        etl_body = etl.json()
+        published = client.post(
+            f"/api/v1/warehouse/etl-tasks/{etl_body['id']}/publish",
+            headers=headers,
+        )
+        published.raise_for_status()
+        etl_run = client.post(
+            f"/api/v1/warehouse/etl-tasks/{etl_body['id']}/run",
+            headers=headers,
+        )
+        etl_run.raise_for_status()
+        etl_run_body = etl_run.json()
+        print(f"etl: status={etl_run_body['status']}")
+        if etl_run_body["status"] != "succeeded":
+            _fail(f"etl failed: {etl_run_body.get('error')}")
+
+        connection = pymysql.connect(
+            host=DORIS_HOST,
+            port=DORIS_PORT,
+            user="root",
+            password="",
+            database=DORIS_DATABASE,
+            cursorclass=pymysql.cursors.DictCursor,
+        )
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(f"SELECT COUNT(*) AS total FROM {model_body['name']}")
+                dwd_total = int(cursor.fetchone()["total"])
+        finally:
+            connection.close()
+        print(f"doris: {model_body['name']} rows={dwd_total}")
+        if dwd_total <= 0:
+            _fail("DWD table is empty after ETL")
+
+
         metric = client.post(
             "/api/v1/metrics",
             headers=headers,
