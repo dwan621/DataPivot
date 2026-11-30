@@ -1,20 +1,77 @@
 import os
+from collections.abc import Iterator
+from pathlib import Path
 
 os.environ.setdefault("APP_ENV", "test")
 os.environ.setdefault("APP_VERSION", "0.1.0-test")
 os.environ.setdefault("SECRET_KEY", "test-secret-key-at-least-32-characters-long")
 os.environ.setdefault(
     "DATABASE_URL",
-    "postgresql+psycopg://datapivot:datapivot@localhost:5432/datapivot_test",
+    "postgresql+psycopg://datapivot:datapivot@127.0.0.1:55434/datapivot_test",
+)
+os.environ.setdefault(
+    "TEST_DATABASE_URL",
+    "postgresql+psycopg://datapivot:datapivot@127.0.0.1:55434/datapivot_test",
 )
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/15")
 os.environ.setdefault("CORS_ORIGINS", '["http://localhost:5173"]')
 
 import pytest
+from alembic.config import Config
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
 
+from alembic import command
 from app.main import create_app
 from app.modules.admin.health import get_checks
+
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+
+
+class AlembicRunner:
+    def __init__(self, url: str) -> None:
+        if "test" not in url:
+            raise RuntimeError("TEST_DATABASE_URL must point at a test database")
+        self.url = url
+        self.config = Config(str(BACKEND_ROOT / "alembic.ini"))
+        self.config.set_main_option("script_location", str(BACKEND_ROOT / "alembic"))
+        self.config.set_main_option("sqlalchemy.url", url)
+
+    def upgrade(self, revision: str) -> None:
+        command.upgrade(self.config, revision)
+
+    def downgrade(self, revision: str) -> None:
+        command.downgrade(self.config, revision)
+
+    def table_names(self) -> set[str]:
+        engine = create_engine(self.url)
+        try:
+            with engine.connect() as connection:
+                rows = connection.execute(
+                    text("SELECT tablename FROM pg_tables WHERE schemaname = 'public'")
+                ).scalars()
+                return set(rows.all())
+        finally:
+            engine.dispose()
+
+    def reset(self) -> None:
+        engine = create_engine(self.url, isolation_level="AUTOCOMMIT")
+        try:
+            with engine.connect() as connection:
+                connection.execute(text("DROP SCHEMA public CASCADE"))
+                connection.execute(text("CREATE SCHEMA public"))
+                connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+                connection.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm"))
+        finally:
+            engine.dispose()
+
+
+@pytest.fixture
+def alembic_runner() -> Iterator[AlembicRunner]:
+    runner = AlembicRunner(os.environ["TEST_DATABASE_URL"])
+    runner.reset()
+    yield runner
+    runner.reset()
 
 
 @pytest.fixture
