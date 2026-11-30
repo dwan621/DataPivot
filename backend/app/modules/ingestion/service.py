@@ -42,6 +42,15 @@ def _transform_value(value: object, operation: str | None) -> object:
     return value
 
 
+def _partition_value(row: dict, columns: list[SourceColumnSpec]) -> str:
+    for column in columns:
+        if column.name.endswith(("_date", "_at")):
+            value = row.get(column.name)
+            if value is not None:
+                return str(value)[:10]
+    return datetime.now(UTC).date().isoformat()
+
+
 class IngestionService:
     def __init__(
         self,
@@ -168,6 +177,7 @@ class IngestionService:
             source = self.source_factory(datasource)
             columns = source.get_columns(task.source_table)
             targets = self._target_columns(columns, task.mapping)
+            target_names = [target for target, _ in targets] + ["dt"]
             watermark_column = task.watermark_column if task.mode == "incremental" else None
             watermark_value = self._watermark(task) if watermark_column else None
             max_watermark = watermark_value
@@ -195,12 +205,15 @@ class IngestionService:
                         )
                         self.doris.create_table(ddl)
                     table_ready = True
-                mapped = [
-                    self._map_row(row, columns, task.mapping, task.transform)
-                    for row in batch
-                ]
+                mapped = []
+                for row in batch:
+                    mapped_row = self._map_row(
+                        row, columns, task.mapping, task.transform
+                    )
+                    mapped_row["dt"] = _partition_value(row, columns)
+                    mapped.append(mapped_row)
                 rows_written += self.doris.stream_load(
-                    task.target_table, mapped, [target for target, _ in targets]
+                    task.target_table, mapped, target_names
                 )
                 rows_read += len(batch)
                 if watermark_column:

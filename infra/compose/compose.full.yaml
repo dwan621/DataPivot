@@ -25,7 +25,7 @@ services:
   doris-fe:
     image: ${DORIS_FE_IMAGE}
     environment:
-      FE_SERVERS: fe1:172.28.0.2:9010
+      FE_SERVERS: fe1:172.29.0.2:9010
       FE_ID: "1"
     ports:
       - "8030:8030"
@@ -35,7 +35,7 @@ services:
       - datapivot-doris-fe:/opt/apache-doris/fe/doris-meta
     networks:
       doris:
-        ipv4_address: 172.28.0.2
+        ipv4_address: 172.29.0.2
     healthcheck:
       test:
         [
@@ -50,8 +50,8 @@ services:
   doris-be:
     image: ${DORIS_BE_IMAGE}
     environment:
-      FE_SERVERS: fe1:172.28.0.2:9010
-      BE_ADDR: 172.28.0.3:9050
+      FE_SERVERS: fe1:172.29.0.2:9010
+      BE_ADDR: 172.29.0.3:9050
     ports:
       - "8040:8040"
       - "9050:9050"
@@ -60,7 +60,7 @@ services:
       - datapivot-doris-be:/opt/apache-doris/be/storage
     networks:
       doris:
-        ipv4_address: 172.28.0.3
+        ipv4_address: 172.29.0.3
     depends_on:
       doris-fe:
         condition: service_healthy
@@ -158,7 +158,7 @@ networks:
   doris:
     ipam:
       config:
-        - subnet: 172.28.0.0/24
+        - subnet: 172.29.0.0/24
 
 volumes:
   datapivot-zookeeper:

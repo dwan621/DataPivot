@@ -37,7 +37,7 @@ DataPivot 需要一套可本地一键启动的基础设施。所有镜像必须�
 ## 已知约束
 
 - 镜像以 `linux/amd64` 为主；Windows 11 + Docker Desktop（WSL2）需 ≥ 8 GB 内存（lite）/ ≥ 14 GB（full）。
-- Doris FE/BE 需要固定网络与静态地址，Compose 中使用 `172.28.0.0/24`。
+- Doris FE/BE 需要固定网络与静态地址，Compose 中使用 `172.29.0.0/24`（`172.28.0.0/24` 与本机现有 Docker 网络冲突）。
 - DolphinScheduler full profile 资源占用高，冷启动慢；lite 默认不启动。
 - MinIO 未验证；在用户提供可用镜像前，`make up-infra-lite` 的对象存储步骤无法通过。
 

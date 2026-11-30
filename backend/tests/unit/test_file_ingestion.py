@@ -50,4 +50,5 @@ def test_upload_preview_and_import_csv(db_session, tmp_path):
     result = service.import_to_ods(str(asset.id), {}, "ods_project_ledger")
     assert result.rows_written == 2
     assert doris.rows[0]["project_code"] == "P1"
+    assert "dt" in doris.rows[0]
     assert doris.created

@@ -88,6 +88,7 @@ def test_full_ingestion_writes_ods(db_session):
     assert run.rows_read == 3
     assert run.rows_written == 3
     assert doris.rows[0]["project_id"] == "P1"
+    assert doris.rows[0]["dt"] == "2026-11-30"
     assert doris.created
 
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 import io
 import uuid
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 import pandas as pd
@@ -220,7 +221,7 @@ class FileService:
         column_types = {column.name: column.dtype for column in schema.columns}
         identity = {column.name: column.name for column in schema.columns}
         effective = mapping or identity
-        target_columns = list(effective.keys())
+        target_columns = list(effective.keys()) + ["dt"]
 
         if not self.doris.table_exists(target_table):
             ddl = build_ods_ddl(
@@ -236,9 +237,18 @@ class FileService:
 
         rows = []
         for record in _records(frame):
-            rows.append(
-                {target: record.get(source) for target, source in effective.items()}
+            row = {target: record.get(source) for target, source in effective.items()}
+            partition = next(
+                (
+                    str(record[source])[:10]
+                    for source in effective.values()
+                    if source.endswith(("_date", "_at"))
+                    and record.get(source) is not None
+                ),
+                datetime.now(UTC).date().isoformat(),
             )
+            row["dt"] = partition
+            rows.append(row)
         written = self.doris.stream_load(target_table, rows, target_columns)
         asset.status = "imported"
         self.db.commit()
