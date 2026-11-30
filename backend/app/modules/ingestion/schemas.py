@@ -51,3 +51,28 @@ class IngestionRunRead(BaseModel):
 class IngestionRunList(BaseModel):
     items: list[IngestionRunRead]
     total: int
+
+
+class FileAssetRead(BaseModel):
+    id: uuid.UUID
+    filename: str
+    content_type: str
+    size_bytes: int
+    encoding: str | None
+    schema_info: dict
+    status: str
+    uploaded_by: str | None
+
+
+class FilePreview(BaseModel):
+    items: list[dict]
+
+
+class FileImportRequest(BaseModel):
+    target_table: str = Field(min_length=1, max_length=128)
+    mapping: dict[str, str] = Field(default_factory=dict)
+
+
+class FileImportResponse(BaseModel):
+    rows_written: int
+    target_table: str

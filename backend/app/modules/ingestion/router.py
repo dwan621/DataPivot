@@ -1,11 +1,17 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, File, Query, UploadFile, status
 
 from app.config import get_settings
 from app.integrations.doris import DorisClient
+from app.integrations.object_store import get_object_store
 from app.models import User
+from app.modules.ingestion.file_service import FileService
 from app.modules.ingestion.schemas import (
+    FileAssetRead,
+    FileImportRequest,
+    FileImportResponse,
+    FilePreview,
     IngestionRunList,
     IngestionRunRead,
     IngestionTaskCreate,
@@ -27,6 +33,13 @@ def get_ingestion_service(db: DbDep) -> IngestionService:
 
 
 ServiceDep = Annotated[IngestionService, Depends(get_ingestion_service)]
+
+
+def get_file_service(db: DbDep) -> FileService:
+    return FileService(db, get_object_store(), DorisClient(get_settings()))
+
+
+FileServiceDep = Annotated[FileService, Depends(get_file_service)]
 
 
 @router.post(
@@ -70,4 +83,58 @@ def list_runs(
     return IngestionRunList(
         items=[IngestionRunRead.model_validate(item) for item in items],
         total=total,
+    )
+
+
+
+@router.post(
+    "/files",
+    response_model=FileAssetRead,
+    status_code=status.HTTP_201_CREATED,
+)
+async def upload_file(
+    service: FileServiceDep,
+    user: DevUser,
+    file: Annotated[UploadFile, File()],
+) -> FileAssetRead:
+    data = await file.read()
+    asset = service.upload(
+        filename=file.filename or "upload.csv",
+        data=data,
+        content_type=file.content_type or "application/octet-stream",
+        uploaded_by=user.username,
+    )
+    return FileAssetRead(
+        id=asset.id,
+        filename=asset.filename,
+        content_type=asset.content_type,
+        size_bytes=asset.size_bytes,
+        encoding=asset.encoding,
+        schema_info=asset.schema,
+        status=asset.status,
+        uploaded_by=asset.uploaded_by,
+    )
+
+
+@router.get("/files/{file_id}/preview", response_model=FilePreview)
+def preview_file(
+    file_id: str,
+    _: ReadUser,
+    service: FileServiceDep,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> FilePreview:
+    return FilePreview(items=service.preview(file_id, limit))
+
+
+@router.post("/files/{file_id}/import", response_model=FileImportResponse)
+def import_file(
+    file_id: str,
+    payload: FileImportRequest,
+    _: DevUser,
+    service: FileServiceDep,
+) -> FileImportResponse:
+    result = service.import_to_ods(file_id, payload.mapping, payload.target_table)
+    return FileImportResponse(
+        rows_written=result.rows_written,
+        target_table=result.target_table,
     )
