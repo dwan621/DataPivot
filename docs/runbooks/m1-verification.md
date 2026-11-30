@@ -1,7 +1,7 @@
 # M1 验证记录
 
-- 日期：2026-11-30
-- 状态：**M1 代码实现完成（10/10 计划任务）；后端测试与前端构建通过；MySQL 源库实测通过；M1 服务级 E2E 待 Doris/MinIO**
+- 日期：2026-12-01
+- 状态：**M1 代码完成；真实 MySQL 8.4.13 + Doris 3.1.4 全链路 E2E 通过（采集→ODS→DWD ETL→指标→问数）；MinIO 仍阻塞**
 - 关联计划：`docs/superpowers/plans/2026-11-30-datapivot-m1-data-platform.md`
 
 ## 已实现
@@ -22,7 +22,7 @@
 ## 验证结果
 
 ```text
-后端 pytest        24+ passed（含 M0 与 M1 单元/集成测试）
+后端 pytest        89 passed（含 M0/M1/M2/M3）
 前端 Vitest        5 passed（含 M1 MetricsPage）
 前端生产构建       success
 make lint          pass
@@ -32,23 +32,26 @@ MySQL 源库实测（本地 mysql:8.4.13 容器）
   generate_seed --scale 0.2 --months 12
   → 10 张源表；20 projects / 100 contracts / 240 progress
     / 16000 payments / 30000 costs
-  MySqlIntrospector：10 表、payment 11 列、明细抽取正常
+  MySqlIntrospector：10 表、payment 11 列、keyset 分页抽取正常
   修复：project_progress 按 (project_id, report_date) 唯一，新增回归测试
 
 Playwright          tests/e2e/m1.spec.ts 1 passed（7 个 M1 页面加载）
-                    M1 数据链路 E2E 仍待 Doris/MinIO
+
+make live-e2e-m1    PASS
+  ingestion: read=16000 written=16000
+  doris: ods_payment rows=16000
+  etl: status=succeeded；dwd_payment_live rows=16000
+  metric query: stat_month/payment_count，12 行
+  qa: kind=metric source=doris chart=line
+  修复：Stream Load 307 重定向、动态历史分区、dt 分区列、
+        MySQL keyset 分页、pymysql 命名参数与 % 转义
 ```
 
 ## 未验证 / 阻塞
 
-- M1 服务级 E2E（`frontend/tests/e2e/m1.spec.ts`）需要同时运行：
-  - PostgreSQL（已有 `datapivot-pg-test`，宿主 55434）
-  - MySQL 8.4 源库
-  - Apache Doris 3.1.4 FE/BE
-  - Redis 7
-  - MinIO（仍被镜像阻塞；当前可用 `OBJECT_STORE=local`）
-- 由于 MinIO 镜像不可用，Compose lite 仍未完成（M0 Task 3），因此未执行完整 10 步验收。
-- 指标看板卡片当前返回空值，需在真实 Doris 上创建 `dws_project_monthly` 并种入指标后才能显示数值。
+- MinIO 镜像不可用，对象存储仍使用 `OBJECT_STORE=local`；Compose lite 冷启动与 M0 tag 仍受阻。
+- Doris/DS 当前以手动容器方式验证，`make up-full` 的 DolphinScheduler 全链路 E2E 尚未执行。
+- 指标看板卡片需要使用 `dws_project_monthly` 的指标数据填充；本脚本验证的是 `ods_payment` 实时查询链路。
 
 ## 启动顺序（解除 MinIO 后）
 
