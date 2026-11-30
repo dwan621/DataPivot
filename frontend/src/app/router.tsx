@@ -5,6 +5,11 @@ import { CatalogPage } from "../features/catalog/CatalogPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { IntegrationPage } from "../features/integration/IntegrationPage";
 import { MetricsPage } from "../features/metrics/MetricsPage";
+import { AgentRunsPage } from "../features/ops/AgentRunsPage";
+import { ApprovalsPage } from "../features/ops/ApprovalsPage";
+import { IncidentDetail } from "../features/ops/IncidentDetail";
+import { IncidentsPage } from "../features/ops/IncidentsPage";
+import { OpsCockpit } from "../features/ops/OpsCockpit";
 import { QualityPage } from "../features/quality/QualityPage";
 import { ServicesPage } from "../features/services/ServicesPage";
 import { WarehousePage } from "../features/warehouse/WarehousePage";
@@ -42,10 +47,11 @@ const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <RoleHomeRedirect /> },
-      { path: "ops", element: page("运维驾驶舱", "告警、Agent 运行、待审批与 SLA 概览。") },
-      { path: "ops/incidents", element: page("事件中心") },
-      { path: "ops/approvals", element: page("审批中心") },
-      { path: "ops/agent-runs", element: page("Agent 运行") },
+      { path: "ops", element: <OpsCockpit /> },
+      { path: "ops/incidents", element: <IncidentsPage /> },
+      { path: "ops/incidents/:id", element: <IncidentDetail /> },
+      { path: "ops/approvals", element: <ApprovalsPage /> },
+      { path: "ops/agent-runs", element: <AgentRunsPage /> },
       { path: "dev/integration", element: <IntegrationPage /> },
       { path: "dev/warehouse", element: <WarehousePage /> },
       { path: "dev/scheduling", element: page("调度中心") },
