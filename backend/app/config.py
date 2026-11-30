@@ -31,6 +31,7 @@ class Settings(BaseSettings):
 
     doris_host: str = "localhost"
     doris_port: int = 9030
+    doris_http_port: int = 8030
     doris_user: str = "root"
     doris_password: str = ""
     doris_database: str = "datapivot"
