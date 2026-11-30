@@ -37,7 +37,7 @@ Playwright      tests/e2e/m3.spec.ts 1 passed（问数引用 + 知识库检索 +
 - Mock embedding 为确定性字符 bigram 哈希向量，只保证可复现；中文语义召回由关键词通道兜底。真实语义检索需配置 1536 维 embedding 提供商。
 - Doris 未启动时，指标问答返回 `data_source="demo"` 并在回答与 UI 中明确标注「演示数据」，不冒充真实数据。
 - 指标问答 SQL 始终经过 `sqlglot` 只读校验与来源表白名单。
-- 配额计数优先使用 Redis（key `ai:quota:{YYYY-MM-DD}:{user_id}:{calls|tokens}`，TTL 86400s）；Redis 不可用时降级为进程内计数，单实例有效。
+- 配额计数优先使用 Redis（key `ai:quota:{YYYY-MM-DD}:{user_id}:{calls|tokens}`，TTL 86400s）；已用本地 Redis 7 实测 key 生成与计数。Redis 不可用时 30 秒熔断并降级为进程内计数，单实例有效。
 
 ## 启动后手工验证
 

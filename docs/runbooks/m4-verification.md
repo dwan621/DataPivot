@@ -18,14 +18,14 @@
 docker compose ... config   lite OK / full OK
 pytest tests/unit/test_ds_adapter.py   1 passed（MockTransport 覆盖登录/发布/触发/同步）
 Playwright tests/e2e（m0–m3）          4 passed（workers=1，真实后端 + Vite）
-make bench（本地 uvicorn + PostgreSQL，Redis 未运行）
-  healthz           p50=  1.6ms  p95=  4.0ms  PASS (<100ms)
-  metrics           p50= 23.9ms  p95=111.9ms  PASS (<500ms)
-  knowledge_search  p50= 37.8ms  p95=678.5ms  PASS (<1500ms)
-  qa_ask            p50= 72.3ms  p95= 79.9ms  PASS (<3000ms)
+make bench（本地 uvicorn + PostgreSQL + Redis 7）
+  healthz           p50=  2.4ms  p95=  2.8ms  PASS (<100ms)
+  metrics           p50= 27.9ms  p95= 35.1ms  PASS (<500ms)
+  knowledge_search  p50= 59.2ms  p95= 74.7ms  PASS (<1500ms)
+  qa_ask            p50=131.6ms  p95=166.2ms  PASS (<3000ms)
 ```
 
-说明：`knowledge_search` 首次请求包含 Redis 连接失败探测；网关已加入 30 秒熔断，后续请求直接走进程内配额计数。
+说明：Redis 正常时配额计数走 Redis key；Redis 不可用时网关熔断 30 秒并降级为进程内计数（无 Redis 时 search p95 约 679ms 的首连开销）。
 
 ## 未验证 / 阻塞
 
