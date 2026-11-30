@@ -1,7 +1,9 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
 
+from app.audit.service import AuditService
+from app.deps import get_client_ip, get_trace_id
 from app.models import User
 from app.modules.users import service
 from app.modules.users.schemas import (
@@ -43,8 +45,28 @@ def list_users(
 
 
 @router.post("", response_model=UserRead, status_code=status.HTTP_201_CREATED)
-def create_user(payload: UserCreate, db: DbDep, _: AdminUser) -> UserRead:
-    return _to_read(service.create_user(db, payload))
+def create_user(
+    payload: UserCreate,
+    db: DbDep,
+    admin: AdminUser,
+    request: Request,
+) -> UserRead:
+    user = service.create_user(db, payload)
+    AuditService(db).record(
+        actor_type="user",
+        actor_id=str(admin.id),
+        action="user.create",
+        resource_type="user",
+        resource_id=str(user.id),
+        after={
+            "username": user.username,
+            "roles": sorted({role.code for role in user.roles}),
+        },
+        ip=get_client_ip(request),
+        user_agent=request.headers.get("user-agent"),
+        trace_id=get_trace_id(request),
+    )
+    return _to_read(user)
 
 
 @roles_router.get("", response_model=RoleList)

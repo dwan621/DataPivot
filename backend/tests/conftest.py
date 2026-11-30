@@ -26,6 +26,10 @@ from app.main import create_app
 from app.modules.admin.health import get_checks
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
+TRUNCATE_SQL = (
+    "TRUNCATE audit_logs, user_roles, role_permissions, "
+    "users, roles, permissions CASCADE"
+)
 
 
 class AlembicRunner:
@@ -115,7 +119,7 @@ def seeded_user():
     with get_session_factory()() as db:
         db.execute(
             text(
-                "TRUNCATE user_roles, role_permissions, users, roles, permissions CASCADE"
+                TRUNCATE_SQL
             )
         )
         permission = Permission(code="ops:read", name="Ops read", type="action")
@@ -132,7 +136,7 @@ def seeded_user():
         yield user
         db.execute(
             text(
-                "TRUNCATE user_roles, role_permissions, users, roles, permissions CASCADE"
+                TRUNCATE_SQL
             )
         )
         db.commit()
@@ -162,7 +166,7 @@ def seed_runner():
     with get_session_factory()() as db:
         db.execute(
             text(
-                "TRUNCATE user_roles, role_permissions, users, roles, permissions CASCADE"
+                TRUNCATE_SQL
             )
         )
         db.commit()
@@ -173,7 +177,7 @@ def seed_runner():
     with get_session_factory()() as db:
         db.execute(
             text(
-                "TRUNCATE user_roles, role_permissions, users, roles, permissions CASCADE"
+                TRUNCATE_SQL
             )
         )
         db.commit()
