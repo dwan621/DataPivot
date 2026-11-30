@@ -90,6 +90,13 @@ def client(app):
     return TestClient(app)
 
 
+
+def ensure_schema() -> None:
+    runner = AlembicRunner(os.environ["TEST_DATABASE_URL"])
+    if "users" not in runner.table_names():
+        runner.upgrade("head")
+
+
 @pytest.fixture(scope="session", autouse=True)
 def _migrate_test_db():
     runner = AlembicRunner(os.environ["TEST_DATABASE_URL"])
@@ -104,6 +111,7 @@ def seeded_user():
     from app.models import Permission, Role, User
     from app.security.passwords import hash_password
 
+    ensure_schema()
     with get_session_factory()() as db:
         db.execute(
             text(
@@ -122,6 +130,47 @@ def seeded_user():
         db.commit()
         db.refresh(user)
         yield user
+        db.execute(
+            text(
+                "TRUNCATE user_roles, role_permissions, users, roles, permissions CASCADE"
+            )
+        )
+        db.commit()
+
+
+class SeedRunner:
+    def __call__(self) -> None:
+        from app.seed import seed
+
+        seed()
+
+    def user_count(self) -> int:
+        from sqlalchemy import func, select
+
+        from app.db import get_session_factory
+        from app.models import User
+
+        with get_session_factory()() as db:
+            return int(db.scalar(select(func.count()).select_from(User)) or 0)
+
+
+@pytest.fixture
+def seed_runner():
+    from app.db import get_session_factory
+
+    ensure_schema()
+    with get_session_factory()() as db:
+        db.execute(
+            text(
+                "TRUNCATE user_roles, role_permissions, users, roles, permissions CASCADE"
+            )
+        )
+        db.commit()
+
+    runner = SeedRunner()
+    yield runner
+
+    with get_session_factory()() as db:
         db.execute(
             text(
                 "TRUNCATE user_roles, role_permissions, users, roles, permissions CASCADE"
