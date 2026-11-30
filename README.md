@@ -8,11 +8,15 @@ DataPivot 把数据中台（采集、治理、数仓、指标、数据服务）�
 
 ## 当前状态
 
-- 需求规格：已完成，待评审
-- 架构设计：已完成，待评审
-- 实施计划：M0 已细化；M1–M4 见路线图
-- 代码实现：M0 已完成（认证/RBAC/审计/前端壳/OpenAPI/测试/Smoke/E2E）
-- **当前阻塞**：MinIO 镜像不可用；`make up-infra-lite` 冷启动与 `m0-foundation` tag 待提供镜像。详见 [docs/runbooks/m0-verification.md](docs/runbooks/m0-verification.md)
+- 需求规格、架构、数据模型、Agent 设计、页面规格：已完成
+- 实施计划：M0–M4 均已细化
+- 代码实现：
+  - **M0**：认证/RBAC/审计/前端壳/OpenAPI/测试/Smoke/E2E 完成（11/12）；Compose lite 编排已落地但未冷启动
+  - **M1**：采集/数仓/治理/指标/数据服务/看板后端与前端页面完成；服务级 E2E 待基础设施
+  - **M2**：运维 Agent 全链路完成，含 L2 步骤审批恢复、故障记忆检索、M2 UI E2E
+  - **M3**：模型网关、pgvector 知识库混合检索、智能问数、AI 中台 UI 完成，M3 UI E2E 通过
+  - **M4**：DolphinScheduler 适配器与 full profile 编排完成；本地性能冒烟通过；真实 DS/Doris E2E 待镜像
+- **当前阻塞**：MinIO 镜像不可用；Doris/DolphinScheduler 镜像尚未拉取，`make up-full` 未实际启动。详见 [docs/runbooks/](docs/runbooks/)
 
 ## 技术栈
 
@@ -40,6 +44,14 @@ DataPivot 把数据中台（采集、治理、数仓、指标、数据服务）�
 | [docs/ui-pages.md](docs/ui-pages.md) | 信息架构、页面规格、交互细节、前端架构 |
 | [docs/superpowers/plans/2026-11-30-datapivot-roadmap.md](docs/superpowers/plans/2026-11-30-datapivot-roadmap.md) | M0–M4 路线图与验收映射 |
 | [docs/superpowers/plans/2026-11-30-datapivot-m0-foundation.md](docs/superpowers/plans/2026-11-30-datapivot-m0-foundation.md) | M0 基础设施与骨架详细实施计划 |
+| [docs/superpowers/plans/2026-11-30-datapivot-m1-data-platform.md](docs/superpowers/plans/2026-11-30-datapivot-m1-data-platform.md) | M1 数据平台详细实施计划 |
+| [docs/superpowers/plans/2026-11-30-datapivot-m2-ops-agent.md](docs/superpowers/plans/2026-11-30-datapivot-m2-ops-agent.md) | M2 运维 Agent 详细实施计划 |
+| [docs/superpowers/plans/2026-11-30-datapivot-m3-ai-platform.md](docs/superpowers/plans/2026-11-30-datapivot-m3-ai-platform.md) | M3 AI 中台与问数详细实施计划 |
+| [docs/runbooks/m0-verification.md](docs/runbooks/m0-verification.md) | M0 验证记录 |
+| [docs/runbooks/m1-verification.md](docs/runbooks/m1-verification.md) | M1 验证记录 |
+| [docs/runbooks/m2-verification.md](docs/runbooks/m2-verification.md) | M2 验证记录 |
+| [docs/runbooks/m3-verification.md](docs/runbooks/m3-verification.md) | M3 验证记录 |
+| [docs/runbooks/m4-verification.md](docs/runbooks/m4-verification.md) | M4 验证记录 |
 
 ## 计划中的目录结构
 
@@ -54,17 +66,31 @@ DataPivot/
   .env.example
 ```
 
-## 计划中的快速开始
+## 快速开始
 
-> 以下命令在 M0 冷启动验收完成后可用；当前 MinIO 镜像阻塞了 `make up-infra-lite`。
+> MinIO 镜像不可用时，可先不启动 Compose，直接连接本机 PostgreSQL（55434）运行应用；对象存储自动回退到本地目录。
 
 ```bash
 cp .env.example .env
-make up-lite      # PostgreSQL + MySQL + Doris + MinIO + Redis + backend + worker + frontend
-make seed         # 生成并导入默认规模示例数据
-make test         # 后端 + 前端单元/集成测试
-make e2e          # 10 步验收脚本（lite）
-make up-full      # 追加 DolphinScheduler，验证真实调度
+make up-infra-lite   # PostgreSQL + MySQL + Redis + MinIO（MinIO 镜像可用时）
+
+# 后端
+cd backend
+uv sync --extra dev
+uv run alembic upgrade head
+uv run python -m app.seed
+uv run uvicorn app.main:app --port 8001
+
+# 前端（另开终端）
+cd frontend
+pnpm install
+pnpm dev
+```
+
+```bash
+make test            # 后端 + 前端单元/集成测试
+make bench           # 应用启动后的性能冒烟
+make up-full         # 追加 Doris + DolphinScheduler（镜像与资源就绪时）
 ```
 
 默认账号（演示环境）：
