@@ -97,8 +97,7 @@ def client(app):
 
 def ensure_schema() -> None:
     runner = AlembicRunner(os.environ["TEST_DATABASE_URL"])
-    if "users" not in runner.table_names():
-        runner.upgrade("head")
+    runner.upgrade("head")
 
 
 @pytest.fixture(scope="session", autouse=True)
