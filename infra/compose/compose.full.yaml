@@ -4,9 +4,10 @@ x-ds-environment: &ds-environment
   SPRING_DATASOURCE_USERNAME: ${DS_DB_USER:-dolphinscheduler}
   SPRING_DATASOURCE_PASSWORD: ${DS_DB_PASSWORD:-dolphinscheduler}
   SPRING_PROFILES_ACTIVE: postgresql
-  ZOOKEEPER_QUORUM: zookeeper:2181
   REGISTRY_TYPE: zookeeper
+  REGISTRY_ZOOKEEPER_CONNECT_STRING: zookeeper:2181
   TZ: Asia/Shanghai
+  JAVA_OPTS: -Xms256m -Xmx512m -Xmn128m
 
 services:
   zookeeper:
@@ -99,7 +100,11 @@ services:
 
   dolphinscheduler-worker:
     image: ${DOLPHINSCHEDULER_WORKER_IMAGE}
-    environment: *ds-environment
+    environment:
+      <<: *ds-environment
+      SPRING_APPLICATION_JSON: '{"worker":{"tenant-config":{"default-tenant-enabled":true,"auto-create-tenant-enabled":true}}}'
+    volumes:
+      - ../drivers/mysql-connector-j-8.4.0.jar:/opt/dolphinscheduler/worker-server/libs/mysql-connector-j-8.4.0.jar:ro
     depends_on:
       dolphinscheduler-tools:
         condition: service_completed_successfully

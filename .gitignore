@@ -25,6 +25,7 @@ openapi.json
 playwright-report/
 test-results/
 infra/data/
+infra/drivers/*.jar
 .superpowers/
 
 # os / editor

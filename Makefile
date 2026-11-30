@@ -4,7 +4,7 @@ PNPM ?= pnpm.cmd
 else
 PNPM ?= pnpm
 endif
-.PHONY: bootstrap lint typecheck test-backend test-frontend test up-infra-lite up-infra-full up-full down down-full api-client smoke-m0 e2e-m0 bench live-e2e-m1 ci
+.PHONY: bootstrap lint typecheck test-backend test-frontend test up-infra-lite up-infra-full up-full down down-full api-client smoke-m0 e2e-m0 bench live-e2e-m1 ds-driver ci
 
 bootstrap:
 > cd backend && uv sync --all-extras
@@ -58,5 +58,8 @@ bench:
 
 live-e2e-m1:
 > cd backend && uv run python ../scripts/live_m1_e2e.py
+
+ds-driver:
+> bash scripts/fetch-ds-driver.sh
 
 ci: lint typecheck test

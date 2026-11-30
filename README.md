@@ -15,7 +15,7 @@ DataPivot 把数据中台（采集、治理、数仓、指标、数据服务）�
   - **M1**：采集/数仓/治理/指标/数据服务/看板完成；真实 MySQL 8.4 + Doris 3.1.4 全链路 E2E 通过（16000 回款 → ODS → DWD ETL → 指标 → 问数）
   - **M2**：运维 Agent 全链路完成，含 L2 步骤审批恢复、故障记忆检索、M2 UI E2E
   - **M3**：模型网关、pgvector 知识库混合检索、智能问数、AI 中台 UI 完成，M3 UI E2E 通过
-  - **M4**：DolphinScheduler 适配器与 full profile 编排完成；本地性能冒烟通过；真实 DS/Doris E2E 待镜像
+  - **M4**：DolphinScheduler 适配器与 full profile 完成；真实 DS 3.4.3 发布/触发/执行/状态同步 E2E 通过；本地性能冒烟通过；MinIO 与最终 tag 仍阻塞
 - **当前阻塞**：MinIO 镜像不可用；Doris/DolphinScheduler 镜像尚未拉取，`make up-full` 未实际启动。详见 [docs/runbooks/](docs/runbooks/)
 
 ## 技术栈
