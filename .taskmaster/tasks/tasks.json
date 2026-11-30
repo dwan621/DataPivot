@@ -946,7 +946,7 @@
           "12",
           "15"
         ],
-        "status": "in-progress",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1007,7 +1007,7 @@
             "parentId": "undefined"
           }
         ],
-        "updatedAt": "2026-11-30T07:13:15.013Z"
+        "updatedAt": "2026-11-30T14:57:00.326Z"
       },
       {
         "id": "17",
@@ -1020,7 +1020,7 @@
           "13",
           "15"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1082,7 +1082,8 @@
             "testStrategy": "API tests assert /tools and /tools/{name} return correct tier metadata and JSON schemas for all seeded tools; invoke endpoint returns structured success and structured denial; incident detail includes alerts and timeline entries produced by fault injection; invalid status transition returns 409; contract test verifies agent tool resolution from the registry.",
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-11-30T14:57:00.339Z"
       },
       {
         "id": "18",
@@ -1094,7 +1095,7 @@
         "dependencies": [
           "17"
         ],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [
           {
             "id": 1,
@@ -1154,7 +1155,8 @@
             "testStrategy": "Run the scripted freshness incident with the mock model and assert evidence ids appear in the RCA and final status is correct. Subscribe to the SSE endpoint and assert ordered node/tool/latency/token events are received and that reconnect from last-event-id replays missed events.",
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-11-30T14:57:03.897Z"
       },
       {
         "id": "19",
@@ -1166,7 +1168,7 @@
         "dependencies": [
           "18"
         ],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [
           {
             "id": 1,
@@ -1227,7 +1229,8 @@
             "testStrategy": "Integration test: full flow approve -> execute -> verify -> retrospective persists exactly one row with non-null 1536-dim embedding; GET retrospective returns it; memory search by a phrase from the summary returns the incident within top-k; re-running the pipeline upserts instead of duplicating; incident status and timeline entries match expectations.",
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-11-30T14:57:03.908Z"
       },
       {
         "id": "20",
@@ -1240,7 +1243,7 @@
           "18",
           "19"
         ],
-        "status": "pending",
+        "status": "in-progress",
         "subtasks": [
           {
             "id": 1,
@@ -1302,7 +1305,8 @@
             "testStrategy": "Run `npm run test:unit` (Vitest, all green) and `npm run test:e2e:m2` headless against a fresh stack; the E2E suite must pass end-to-end twice in a row to prove determinism. Include the SSE reconnect assertion and the RBAC negative case (a viewer role cannot approve) in the suite.",
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-11-30T14:57:03.919Z"
       },
       {
         "id": "21",
@@ -1314,7 +1318,7 @@
         "dependencies": [
           "15"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1376,7 +1380,8 @@
             "testStrategy": "Retrieval test: query '回款率' returns metric and SOP chunks with correct citations document/chunk ids. Restricted doc excluded for a user lacking its acl_tag, included for a permitted user (verify filters applied pre-ranking). RRF test with synthetic ranks yields expected ordering. Search endpoint contract test asserting citations present. Gateway admin endpoints test permission enforcement (403 without permission) and api_key masking in provider responses.",
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-11-30T14:57:00.349Z"
       },
       {
         "id": "22",
@@ -1389,7 +1394,7 @@
           "14",
           "21"
         ],
-        "status": "pending",
+        "status": "done",
         "subtasks": [
           {
             "id": 1,
@@ -1451,7 +1456,8 @@
             "testStrategy": "Playwright: configure a provider with the mock model, run test connection successfully, trigger a QA question and verify a matching call-log row appears. Upload a markdown document, poll until chunked, open chunk preview and assert chunk text. Run a search test for '回款率' and verify ranked chunks with scores are shown, and that a restricted document is excluded for a non-privileged user. API contract tests for the gateway and knowledge endpoints.",
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-11-30T14:57:00.358Z"
       },
       {
         "id": "23",
@@ -1638,9 +1644,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-11-30T07:13:15.014Z",
+      "lastModified": "2026-11-30T14:57:03.919Z",
       "taskCount": 32,
-      "completedCount": 21,
+      "completedCount": 25,
       "tags": [
         "master"
       ]
