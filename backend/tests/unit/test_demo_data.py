@@ -30,3 +30,11 @@ def test_seed_dates_within_window():
     end = date(2026, 11, 30)
     for row in rows["settlement"]:
         assert start <= row["settlement_date"] <= end
+
+
+def test_progress_rows_are_unique_per_project_date():
+    rows, _ = generate_seed(SeedConfig(scale=0.2, months=12, seed=20261130))
+    keys = [
+        (row["project_id"], row["report_date"]) for row in rows["project_progress"]
+    ]
+    assert len(keys) == len(set(keys))

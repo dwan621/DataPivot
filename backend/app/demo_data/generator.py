@@ -230,16 +230,24 @@ def _make_subcontracts(
 def _make_progress(
     rng: random.Random, count: int, projects: list[dict], start: date, end: date
 ) -> list[dict]:
+    months = (end.year - start.year) * 12 + (end.month - start.month) + 1
+    count = min(count, len(projects) * months)
     rows: list[dict] = []
-    for index in range(1, count + 1):
-        project = projects[(index - 1) % len(projects)]
+    for index in range(count):
+        project = projects[index % len(projects)]
+        slot = index // len(projects)
+        month_start = _month_start(start, slot)
+        last_day = (_month_start(start, slot + 1) - timedelta(days=1)).day
+        report_date = month_start.replace(day=min(1 + (index * 7) % 28, last_day))
+        if report_date > end:
+            report_date = end
         planned = round(min(1.0, max(0.0, rng.uniform(0.0, 1.0))), 4)
         actual = round(min(1.0, max(0.0, planned + rng.uniform(-0.2, 0.15))), 4)
         rows.append(
             {
-                "progress_id": f"PRG{index:06d}",
+                "progress_id": f"PRG{index + 1:06d}",
                 "project_id": project["project_id"],
-                "report_date": _random_date(rng, start, end),
+                "report_date": report_date,
                 "planned_progress": planned,
                 "actual_progress": actual,
                 "output_value": _amount(rng, 10_000, 2_000_000),
