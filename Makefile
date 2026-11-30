@@ -21,7 +21,7 @@ typecheck:
 test-backend:
 > cd backend && uv run pytest -q
 
-test-frontend:
+test-frontend: api-client
 > cd frontend && $(PNPM) test --run
 
 test: test-backend test-frontend
