@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import json
+import time
 import uuid
+from collections.abc import Iterator
 from datetime import UTC, datetime
 
 from sqlalchemy import func, select
@@ -8,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.agents.ops.runtime import MockOpsLLM, OpsAgentRuntime, build_graph
 from app.errors import ApiError
-from app.modules.agent.models import AgentRun
+from app.modules.agent.models import AgentRun, AgentStep
 from app.modules.approval.service import ApprovalService
 from app.modules.incident.service import IncidentService
 
@@ -80,3 +83,37 @@ class AgentService:
             )
         )
         return items, total
+
+
+    def list_steps(self, run_id: str) -> list[AgentStep]:
+        run = self.get_run(run_id)
+        return list(
+            self.db.scalars(
+                select(AgentStep)
+                .where(AgentStep.run_id == run.id)
+                .order_by(AgentStep.step_index)
+            )
+        )
+
+    def event_stream(self, run_id: str) -> Iterator[str]:
+        run = self.get_run(run_id)
+        seen: set[str] = set()
+        while True:
+            for step in self.list_steps(run_id):
+                key = str(step.id)
+                if key in seen:
+                    continue
+                seen.add(key)
+                yield "data: " + json.dumps(
+                    {
+                        "step_index": step.step_index,
+                        "node": step.node,
+                        "status": step.status,
+                        "output": step.output,
+                    },
+                    ensure_ascii=False,
+                ) + "\n\n"
+            self.db.refresh(run)
+            if run.status in {"succeeded", "failed", "cancelled", "awaiting_approval"}:
+                break
+            time.sleep(1)

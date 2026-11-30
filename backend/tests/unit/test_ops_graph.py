@@ -26,3 +26,14 @@ def test_agent_stops_at_approval_with_evidence(db_session):
         db_session.scalars(select(AgentStep).where(AgentStep.run_id == run.id))
     )
     assert len(steps) >= 6
+
+
+def test_agent_trace_lists_steps(db_session):
+    incident = IncidentService(db_session).create_from_alert(
+        AlertCreate(source_type="job_failed", source_id="payment_ingestion", title="t")
+    )
+    service = AgentService(db_session)
+    run = service.start(str(incident.id))
+    steps = service.list_steps(str(run.id))
+    assert len(steps) >= 6
+    assert steps[-1].node == "await_approval"

@@ -1,9 +1,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import StreamingResponse
 
 from app.models import User
-from app.modules.agent.schemas import AgentRunRead
+from app.modules.agent.schemas import AgentRunRead, AgentStepRead
 from app.modules.agent.service import AgentService
 from app.security.current_user import DbDep
 from app.security.rbac import require_permission
@@ -39,3 +40,17 @@ def list_agent_runs(
 ) -> list[AgentRunRead]:
     items, _total = service.list_runs(page_size, (page - 1) * page_size)
     return [AgentRunRead.model_validate(item) for item in items]
+
+
+@router.get("/agent-runs/{run_id}/trace", response_model=list[AgentStepRead])
+def get_agent_trace(run_id: str, _: ReadUser, service: AgentDep) -> list[AgentStepRead]:
+    return [AgentStepRead.model_validate(step) for step in service.list_steps(run_id)]
+
+
+@router.get("/agent-runs/{run_id}/events")
+def stream_agent_events(
+    run_id: str, _: ReadUser, service: AgentDep
+) -> StreamingResponse:
+    return StreamingResponse(
+        service.event_stream(run_id), media_type="text/event-stream"
+    )

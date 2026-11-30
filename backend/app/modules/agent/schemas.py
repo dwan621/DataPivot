@@ -17,3 +17,15 @@ class AgentRunRead(BaseModel):
     plan: dict[str, Any] | None
     risk_review: dict[str, Any] | None
     created_at: datetime
+
+
+class AgentStepRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    run_id: uuid.UUID
+    step_index: int
+    node: str
+    status: str
+    output: dict[str, Any] | None
+    started_at: datetime | None
