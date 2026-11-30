@@ -197,6 +197,7 @@ def admin_token(client, seed_runner):
 
 @pytest.fixture
 def db_session():
+    ensure_schema()
     from app.db import get_session_factory
 
     with get_session_factory()() as session:

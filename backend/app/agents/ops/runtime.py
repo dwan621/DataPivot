@@ -81,7 +81,7 @@ class OpsAgentRuntime:
         self,
         db: Session,
         run: AgentRun,
-        registry=None,
+        registry: Any = None,
         llm: MockOpsLLM | None = None,
     ) -> None:
         self.db = db
