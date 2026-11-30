@@ -75,12 +75,18 @@ class DolphinSchedulerAdapter:
 
     def _request(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
         token = self._token or self._login()
-        response = self._http.request(method, path, headers={"token": token}, **kwargs)
+        response = self._http.request(
+            method, path, headers={"sessionId": token}, **kwargs
+        )
         if response.status_code in (401, 403):
             token = self._login()
             response = self._http.request(
-                method, path, headers={"token": token}, **kwargs
+                method, path, headers={"sessionId": token}, **kwargs
             )
+            if response.status_code in (401, 403):
+                response = self._http.request(
+                    method, path, headers={"token": token}, **kwargs
+                )
         return self._payload(response)
 
     # ----------------------------------------------------------------- project
@@ -103,7 +109,7 @@ class DolphinSchedulerAdapter:
         created = self._request(
             "POST",
             "/dolphinscheduler/projects",
-            json={
+            params={
                 "projectName": self.settings.ds_project_name,
                 "description": "DataPivot managed project",
             },
@@ -129,6 +135,7 @@ class DolphinSchedulerAdapter:
             raise DolphinSchedulerError("工作流缺少 SQL，无法发布到 DS")
         project_code = self.settings.ds_project_code or self._project_code()
         task_code = uuid.uuid4().int % 10**15
+        sql_type = "0" if sql.strip().lower().startswith("select") else "1"
         task = {
             "code": task_code,
             "name": workflow.name[:64],
@@ -142,7 +149,7 @@ class DolphinSchedulerAdapter:
                     "datasource_id", self.settings.ds_datasource_id
                 ),
                 "sql": sql,
-                "sqlType": "0",
+                "sqlType": sql_type,
                 "preStatements": [],
                 "postStatements": [],
                 "displayRows": 10,
@@ -161,8 +168,11 @@ class DolphinSchedulerAdapter:
         payload = {
             "name": workflow.name[:64],
             "description": "Managed by DataPivot",
-            "globalParams": [],
-            "locations": [{"taskCode": task_code, "x": 100, "y": 100}],
+            "globalParams": json.dumps([], ensure_ascii=False),
+            "locations": json.dumps(
+                [{"taskCode": task_code, "x": 100, "y": 100}],
+                ensure_ascii=False,
+            ),
             "taskDefinitionJson": json.dumps([task], ensure_ascii=False),
             "taskRelationJson": json.dumps(
                 [
@@ -180,17 +190,23 @@ class DolphinSchedulerAdapter:
             ),
             "executionType": "PARALLEL",
             "timeout": 0,
-            "tenantCode": self.settings.ds_tenant,
         }
         result = self._request(
             "POST",
-            f"/dolphinscheduler/projects/{project_code}/process-definition",
-            json=payload,
+            f"/dolphinscheduler/projects/{project_code}/workflow-definition",
+            params=payload,
         )
         data = result.get("data")
         code = data.get("code") if isinstance(data, dict) else data
         if not code:
-            raise DolphinSchedulerError("DS 工作流创建响应缺少 processDefinitionCode")
+            raise DolphinSchedulerError("DS 工作流创建响应缺少 workflowDefinitionCode")
+
+        self._request(
+            "POST",
+            f"/dolphinscheduler/projects/{project_code}"
+            f"/workflow-definition/{code}/release",
+            params={"releaseState": "ONLINE"},
+        )
 
         definition["ds_process_code"] = str(code)
         definition["ds_project_code"] = project_code
@@ -233,9 +249,10 @@ class DolphinSchedulerAdapter:
         try:
             result = self._request(
                 "POST",
-                f"/dolphinscheduler/projects/{project_code}/executions/{process_code}/start",
-                json={
-                    "processDefinitionCode": process_code,
+                f"/dolphinscheduler/projects/{project_code}"
+                "/executors/start-workflow-instance",
+                params={
+                    "workflowDefinitionCode": process_code,
                     "scheduleTime": "",
                     "failureStrategy": "CONTINUE",
                     "warningType": "NONE",
@@ -249,9 +266,16 @@ class DolphinSchedulerAdapter:
                 },
             )
             data = result.get("data")
-            instance_id = (
-                data.get("processInstanceId") if isinstance(data, dict) else data
-            )
+            if isinstance(data, list):
+                instance_id = data[0] if data else None
+            elif isinstance(data, dict):
+                instance_id = (
+                    data.get("workflowInstanceId")
+                    or data.get("processInstanceId")
+                    or data.get("id")
+                )
+            else:
+                instance_id = data
             run.external_run_id = str(instance_id) if instance_id else None
         except Exception as exc:
             run.status = "failed"
@@ -275,7 +299,8 @@ class DolphinSchedulerAdapter:
         )
         result = self._request(
             "GET",
-            f"/dolphinscheduler/projects/{project_code}/process-instances/{run.external_run_id}",
+            f"/dolphinscheduler/projects/{project_code}"
+            f"/workflow-instances/{run.external_run_id}",
         )
         data = result.get("data") or {}
         state = str(data.get("state", ""))

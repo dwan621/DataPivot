@@ -20,13 +20,15 @@ def test_ds_adapter_publish_trigger_and_sync(db_session: Any) -> None:
             return httpx.Response(
                 200, json={"code": 0, "data": {"sessionId": "session-1"}}
             )
-        if path.endswith("/process-definition") and request.method == "POST":
+        if path.endswith("/workflow-definition") and request.method == "POST":
             return httpx.Response(200, json={"code": 0, "data": {"code": 9001}})
-        if "/executions/" in path and path.endswith("/start"):
+        if path.endswith("/release"):
+            return httpx.Response(200, json={"code": 0, "data": True})
+        if path.endswith("/executors/start-workflow-instance"):
             return httpx.Response(
-                200, json={"code": 0, "data": {"processInstanceId": 7001}}
+                200, json={"code": 0, "data": {"workflowInstanceId": 7001}}
             )
-        if "/process-instances/" in path:
+        if "/workflow-instances/" in path:
             return httpx.Response(200, json={"code": 0, "data": {"state": "SUCCESS"}})
         return httpx.Response(404, json={"code": 1, "msg": "unexpected"})
 
@@ -60,14 +62,14 @@ def test_ds_adapter_publish_trigger_and_sync(db_session: Any) -> None:
     publish_request = next(
         request
         for request in seen
-        if request.url.path.endswith("/process-definition")
+        if request.url.path.endswith("/workflow-definition")
         and request.method == "POST"
     )
-    body = json.loads(publish_request.content)
+    body = dict(publish_request.url.params)
     task = json.loads(body["taskDefinitionJson"])[0]
     assert task["taskType"] == "SQL"
     assert "INSERT INTO dwd_payment" in task["taskParams"]["sql"]
-    assert publish_request.headers["token"] == "session-1"
+    assert publish_request.headers["sessionId"] == "session-1"
 
     run = adapter.trigger(str(workflow.id), {"biz_date": "2026-11-30"})
     assert run.status == "running"
