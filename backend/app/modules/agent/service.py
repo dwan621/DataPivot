@@ -1,0 +1,79 @@
+from __future__ import annotations
+
+import uuid
+from datetime import UTC, datetime
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.agents.ops.runtime import MockOpsLLM, OpsAgentRuntime, build_graph
+from app.errors import ApiError
+from app.modules.agent.models import AgentRun
+from app.modules.incident.service import IncidentService
+
+
+class AgentService:
+    def __init__(self, db: Session, llm: MockOpsLLM | None = None) -> None:
+        self.db = db
+        self.llm = llm or MockOpsLLM()
+
+    def start(self, incident_id: str) -> AgentRun:
+        incident, _events = IncidentService(self.db).get_incident(incident_id)
+        run = AgentRun(
+            incident_id=incident.id,
+            status="running",
+            stage="triage",
+            started_at=datetime.now(UTC),
+        )
+        self.db.add(run)
+        self.db.commit()
+        self.db.refresh(run)
+
+        runtime = OpsAgentRuntime(self.db, run, llm=self.llm)
+        graph = build_graph(runtime)
+        state = graph.invoke(
+            {
+                "incident_id": str(incident.id),
+                "run_id": str(run.id),
+                "incident": {
+                    "id": str(incident.id),
+                    "title": incident.title,
+                    "source_id": incident.source_id,
+                    "detail": incident.payload,
+                },
+            }
+        )
+
+        run.status = state.get("status", "failed")
+        run.stage = "await_approval" if run.status == "awaiting_approval" else run.stage
+        run.root_cause = state.get("root_cause")
+        run.evidence_ids = state.get("evidence_ids", [])
+        run.plan = state.get("plan")
+        run.risk_review = state.get("risk_review")
+        run.error = state.get("error")
+        run.finished_at = datetime.now(UTC)
+        self.db.commit()
+        self.db.refresh(run)
+        return run
+
+    def get_run(self, run_id: str) -> AgentRun:
+        try:
+            key = uuid.UUID(run_id)
+        except ValueError as exc:
+            raise ApiError("invalid_id", "无效的运行 ID", status_code=400) from exc
+        run = self.db.get(AgentRun, key)
+        if run is None:
+            raise ApiError("not_found", "Agent 运行不存在", status_code=404)
+        return run
+
+    def list_runs(self, limit: int, offset: int) -> tuple[list[AgentRun], int]:
+        total = int(self.db.scalar(select(func.count()).select_from(AgentRun)) or 0)
+        items = list(
+            self.db.scalars(
+                select(AgentRun)
+                .order_by(AgentRun.created_at.desc())
+                .offset(offset)
+                .limit(limit)
+            )
+        )
+        return items, total
