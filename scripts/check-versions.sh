@@ -26,12 +26,12 @@ inspect() {
     return 0
   fi
   local out
-  if out=$(timeout 45 docker manifest inspect "$image" 2>&1); then
+  if out=$(timeout 10 docker manifest inspect "$image" 2>&1); then
     echo "OK $image"
     return 0
   fi
   if [[ "$image" != */* || "$image" == apache/* || "$image" == minio/* ]]; then
-    if out=$(timeout 45 docker manifest inspect "${MIRROR_PREFIX}${image}" 2>&1); then
+    if out=$(timeout 10 docker manifest inspect "${MIRROR_PREFIX}${image}" 2>&1); then
       echo "OK (mirror) $image"
       return 0
     fi
