@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.agents.ops.runtime import MockOpsLLM, OpsAgentRuntime, build_graph
 from app.errors import ApiError
 from app.modules.agent.models import AgentRun
+from app.modules.approval.service import ApprovalService
 from app.modules.incident.service import IncidentService
 
 
@@ -54,6 +55,8 @@ class AgentService:
         run.finished_at = datetime.now(UTC)
         self.db.commit()
         self.db.refresh(run)
+        if run.status == "awaiting_approval":
+            ApprovalService(self.db).create_plan_approval(run)
         return run
 
     def get_run(self, run_id: str) -> AgentRun:
