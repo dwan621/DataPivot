@@ -1,4 +1,17 @@
-import { Button, Card, Col, Empty, Input, List, Row, Space, Table, Tag, Typography, message } from "antd";
+import {
+  Button,
+  Card,
+  Col,
+  Empty,
+  Input,
+  List,
+  Row,
+  Space,
+  Table,
+  Tag,
+  Typography,
+  message,
+} from "antd";
 import type { EChartsOption } from "echarts";
 import ReactECharts from "echarts-for-react";
 import { useState } from "react";
@@ -164,15 +177,8 @@ export function QaPage() {
     }
     setLoading(true);
     try {
-      const answer = await apiPost<QaAnswer>(
-        "/qa/ask",
-        { question, session_id: sessionId },
-        token,
-      );
-      setThread((previous) => [
-        ...previous,
-        { id: answer.message_id, question, answer },
-      ]);
+      const answer = await apiPost<QaAnswer>("/qa/ask", { question, session_id: sessionId }, token);
+      setThread((previous) => [...previous, { id: answer.message_id, question, answer }]);
       setSessionId(answer.session_id);
       setQuestion("");
       await refetchSessions();
@@ -188,11 +194,7 @@ export function QaPage() {
       return;
     }
     try {
-      const history = await apiFetch<QaMessage[]>(
-        `/qa/sessions/${id}/messages`,
-        {},
-        token,
-      );
+      const history = await apiFetch<QaMessage[]>(`/qa/sessions/${id}/messages`, {}, token);
       const pairs: ChatItem[] = [];
       let pendingQuestion = "";
       for (const item of history) {
@@ -222,10 +224,7 @@ export function QaPage() {
               size="small"
               dataSource={sessions}
               renderItem={(session) => (
-                <List.Item
-                  onClick={() => loadSession(session.id)}
-                  style={{ cursor: "pointer" }}
-                >
+                <List.Item onClick={() => loadSession(session.id)} style={{ cursor: "pointer" }}>
                   <Typography.Text
                     strong={session.id === sessionId}
                     ellipsis={{ tooltip: session.title }}

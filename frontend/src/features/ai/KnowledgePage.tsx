@@ -103,11 +103,7 @@ export function KnowledgePage() {
       formData.append("file", file);
       void (async () => {
         try {
-          await apiUpload<KbDocument>(
-            "/ai/knowledge/documents/upload",
-            formData,
-            token,
-          );
+          await apiUpload<KbDocument>("/ai/knowledge/documents/upload", formData, token);
           message.success("文件已入库");
           await documents.refetch();
         } catch (error) {
@@ -139,11 +135,7 @@ export function KnowledgePage() {
 
   const openDetail = async (id: string) => {
     try {
-      const data = await apiFetch<KbDetail>(
-        `/ai/knowledge/documents/${id}`,
-        {},
-        token,
-      );
+      const data = await apiFetch<KbDetail>(`/ai/knowledge/documents/${id}`, {}, token);
       setDetail(data);
       setDetailOpen(true);
     } catch (error) {
@@ -291,9 +283,7 @@ export function KnowledgePage() {
             <Space>
               <Tag>{detail.visibility}</Tag>
               <Tag>{detail.status}</Tag>
-              <Typography.Text type="secondary">
-                {detail.chunk_count} 个分块
-              </Typography.Text>
+              <Typography.Text type="secondary">{detail.chunk_count} 个分块</Typography.Text>
             </Space>
             <List
               size="small"

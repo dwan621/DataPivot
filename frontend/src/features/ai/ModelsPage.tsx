@@ -202,9 +202,7 @@ export function ModelsPage() {
                     title: "状态",
                     dataIndex: "enabled",
                     render: (value: boolean) => (
-                      <Tag color={value ? "green" : "red"}>
-                        {value ? "启用" : "停用"}
-                      </Tag>
+                      <Tag color={value ? "green" : "red"}>{value ? "启用" : "停用"}</Tag>
                     ),
                   },
                   { title: "超时(s)", dataIndex: "timeout_s" },
@@ -231,14 +229,12 @@ export function ModelsPage() {
                     {
                       title: "默认",
                       dataIndex: "is_default",
-                      render: (value: boolean) =>
-                        value ? <Tag color="blue">默认</Tag> : "-",
+                      render: (value: boolean) => (value ? <Tag color="blue">默认</Tag> : "-"),
                     },
                     { title: "优先级", dataIndex: "priority" },
                     {
                       title: "成本/1K",
-                      render: (_, row) =>
-                        `${row.input_cost_per_1k} / ${row.output_cost_per_1k}`,
+                      render: (_, row) => `${row.input_cost_per_1k} / ${row.output_cost_per_1k}`,
                     },
                   ]}
                 />
@@ -260,9 +256,7 @@ export function ModelsPage() {
                     title: "状态",
                     dataIndex: "status",
                     render: (value: string) => (
-                      <Tag color={value === "succeeded" ? "green" : "red"}>
-                        {value}
-                      </Tag>
+                      <Tag color={value === "succeeded" ? "green" : "red"}>{value}</Tag>
                     ),
                   },
                   { title: "耗时(ms)", dataIndex: "latency_ms" },
