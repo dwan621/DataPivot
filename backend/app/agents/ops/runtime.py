@@ -6,12 +6,14 @@ from datetime import UTC, datetime
 from typing import Any
 
 from langgraph.graph import END, StateGraph
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agents.ops.state import OpsState
 from app.modules.agent.evidence import validate_diagnosis
 from app.modules.agent.models import AgentRun, AgentStep
 from app.modules.agent.policy import decide
+from app.modules.approval.models import IncidentMemory
 from app.modules.incident.models import Evidence
 from app.tools.context import ToolContext
 from app.tools.ops_tools import GetIncidentInput, build_registry
@@ -137,11 +139,46 @@ class OpsAgentRuntime:
         self.db.add(evidence)
         self.db.commit()
         self.db.refresh(evidence)
-        state["evidence_ids"] = [str(evidence.id)]
+        evidence_ids = [str(evidence.id)]
+
+        title = str(state.get("incident", {}).get("title", ""))
+        if title:
+            memories = list(
+                self.db.scalars(
+                    select(IncidentMemory)
+                    .order_by(IncidentMemory.created_at.desc())
+                    .limit(50)
+                )
+            )
+            for memory in memories:
+                overlap = len(set(title) & set(memory.symptom))
+                if memory.symptom == title or overlap >= max(3, len(set(title)) // 2):
+                    memory_evidence = Evidence(
+                        incident_id=uuid.UUID(state["incident_id"]),
+                        run_id=uuid.UUID(state["run_id"]),
+                        type="memory",
+                        source="incident_memories",
+                        locator=str(memory.id),
+                        excerpt=json.dumps(
+                            {
+                                "symptom": memory.symptom,
+                                "root_cause": memory.root_cause,
+                            },
+                            ensure_ascii=False,
+                        ),
+                        confidence=0.8,
+                    )
+                    self.db.add(memory_evidence)
+                    self.db.commit()
+                    self.db.refresh(memory_evidence)
+                    evidence_ids.append(str(memory_evidence.id))
+                    break
+
+        state["evidence_ids"] = evidence_ids
         self._record(
             "collect_evidence",
             state,
-            {"evidence_ids": state["evidence_ids"], "tool_result": result},
+            {"evidence_ids": evidence_ids, "tool_result": result},
         )
         return state
 

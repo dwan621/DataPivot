@@ -9,6 +9,7 @@ interface Approval {
   incident_id: string;
   type: string;
   status: string;
+  step_index?: number | null;
   created_at: string;
 }
 
@@ -34,6 +35,11 @@ export function ApprovalsPage() {
         columns={[
           { title: "审批 ID", dataIndex: "id" },
           { title: "类型", dataIndex: "type", render: (value: string) => <Tag>{value}</Tag> },
+          {
+            title: "步骤",
+            dataIndex: "step_index",
+            render: (value: number | null | undefined) => (value == null ? "-" : value),
+          },
           { title: "状态", dataIndex: "status", render: (value: string) => <Tag>{value}</Tag> },
           { title: "创建时间", dataIndex: "created_at" },
           {
