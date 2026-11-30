@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Query, status
 
 from app.errors import ApiError
 from app.models import User
+from app.modules.catalog.lineage_service import LineageService
 from app.modules.catalog.schemas import (
     ColumnRead,
     DataSourceCreate,
@@ -40,6 +41,13 @@ def get_catalog_service(
 
 
 ServiceDep = Annotated[CatalogService, Depends(get_catalog_service)]
+
+
+def get_lineage_service(db: DbDep) -> LineageService:
+    return LineageService(db)
+
+
+LineageDep = Annotated[LineageService, Depends(get_lineage_service)]
 
 
 @router.post(
@@ -103,3 +111,30 @@ def search_tables(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> list[TableRead]:
     return [TableRead.model_validate(item) for item in service.search(q, limit)]
+
+
+
+@router.get("/catalog/lineage/{table}")
+def get_lineage(
+    table: str,
+    _: ReadUser,
+    service: LineageDep,
+    direction: Annotated[str, Query(pattern="^(upstream|downstream)$")] = "downstream",
+    depth: Annotated[int, Query(ge=1, le=10)] = 3,
+) -> dict:
+    graph = (
+        service.upstream(table, depth)
+        if direction == "upstream"
+        else service.downstream(table, depth)
+    )
+    return {"nodes": graph.nodes, "edges": graph.edges}
+
+
+@router.get("/catalog/impact/{table}")
+def impact_analysis(
+    table: str,
+    _: ReadUser,
+    service: LineageDep,
+    depth: Annotated[int, Query(ge=1, le=10)] = 5,
+) -> dict:
+    return service.impact(table, depth)
