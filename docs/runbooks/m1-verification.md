@@ -28,7 +28,7 @@
 make lint          pass
 make typecheck     pass
 
-MySQL 源库实测（本地 mysql:8.0 容器；固定版本 8.4 镜像待拉取）
+MySQL 源库实测（本地 mysql:8.4.13 容器）
   generate_seed --scale 0.2 --months 12
   → 10 张源表；20 projects / 100 contracts / 240 progress
     / 16000 payments / 30000 costs
