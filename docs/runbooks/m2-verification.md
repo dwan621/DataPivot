@@ -26,7 +26,7 @@ Playwright         tests/e2e/m2.spec.ts 1 passed（真实后端 + Vite）
 ## 未验证 / 阻塞
 
 - L1/L2 工具处理器仍为队列桩，真实调度器/Doris 执行属于 M4。
-- Agent 预算限制、紧急停止与 Postgres checkpoint 尚未实现。
+- 紧急停止已实现（`POST /agent-runs/{id}/cancel`，关闭待审批并取消事件）；Agent 预算限制与 Postgres checkpoint 尚未实现。
 - 完整基础设施（MySQL/Doris/Redis/MinIO）未启动；MinIO 镜像仍阻塞。
 
 ## 启动后执行

@@ -1,7 +1,7 @@
 # M1 验证记录
 
 - 日期：2026-11-30
-- 状态：**M1 代码实现完成（10/10 计划任务）；后端测试与前端构建通过；M1 服务级 E2E 待基础设施启动**
+- 状态：**M1 代码实现完成（10/10 计划任务）；后端测试与前端构建通过；MySQL 源库实测通过；M1 服务级 E2E 待 Doris/MinIO**
 - 关联计划：`docs/superpowers/plans/2026-11-30-datapivot-m1-data-platform.md`
 
 ## 已实现
@@ -27,6 +27,13 @@
 前端生产构建       success
 make lint          pass
 make typecheck     pass
+
+MySQL 源库实测（本地 mysql:8.0 容器；固定版本 8.4 镜像待拉取）
+  generate_seed --scale 0.2 --months 12
+  → 10 张源表；20 projects / 100 contracts / 240 progress
+    / 16000 payments / 30000 costs
+  MySqlIntrospector：10 表、payment 11 列、明细抽取正常
+  修复：project_progress 按 (project_id, report_date) 唯一，新增回归测试
 ```
 
 ## 未验证 / 阻塞
