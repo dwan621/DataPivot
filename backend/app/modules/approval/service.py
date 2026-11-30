@@ -103,6 +103,8 @@ class ApprovalService:
         run = self.db.get(AgentRun, approval.run_id)
         if run is None:
             raise ApiError("not_found", "Agent 运行不存在", status_code=404)
+        if run.status in {"cancelled", "succeeded", "failed"}:
+            raise ApiError("run_closed", "运行已结束，不能审批", status_code=409)
 
         if decision != "approve":
             run.status = "cancelled"

@@ -2,6 +2,7 @@ import pytest
 from sqlalchemy import select
 
 from app.agents.ops.runtime import MockOpsLLM
+from app.errors import ApiError
 from app.modules.agent.service import AgentService
 from app.modules.approval.models import Approval, IncidentMemory
 from app.modules.approval.service import ApprovalService
@@ -134,3 +135,28 @@ def test_agent_collects_memory_evidence(db_session):
         db_session.scalars(select(Evidence).where(Evidence.run_id == run.id))
     )
     assert any(item.type == "memory" for item in evidence)
+
+
+def test_cancel_agent_run_closes_pending_approvals(db_session):
+    incident = FaultInjectionService(db_session).inject("job_failed")
+    run = AgentService(db_session).start(str(incident.id))
+
+    cancelled = AgentService(db_session).cancel(str(run.id), "ops")
+    assert cancelled.status == "cancelled"
+    assert cancelled.stage == "cancelled"
+
+    db_session.refresh(incident)
+    assert incident.status == "cancelled"
+
+    approval = db_session.scalar(
+        select(Approval).where(
+            Approval.run_id == run.id, Approval.type == "plan"
+        )
+    )
+    assert approval is not None
+    assert approval.status == "cancelled"
+    with pytest.raises(ApiError) as exc:
+        ApprovalService(db_session).decide(
+            str(approval.id), "ops", "approve", "late approval"
+        )
+    assert exc.value.status_code == 409

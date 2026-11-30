@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.agents.ops.runtime import MockOpsLLM, OpsAgentRuntime, build_graph
 from app.errors import ApiError
 from app.modules.agent.models import AgentRun, AgentStep
+from app.modules.approval.models import Approval
 from app.modules.approval.service import ApprovalService
 from app.modules.incident.service import IncidentService
 
@@ -83,6 +84,32 @@ class AgentService:
             )
         )
         return items, total
+
+    def cancel(self, run_id: str, actor: str) -> AgentRun:
+        run = self.get_run(run_id)
+        if run.status in {"succeeded", "failed", "cancelled"}:
+            raise ApiError("run_closed", "运行已结束，无法停止", status_code=409)
+        now = datetime.now(UTC)
+        run.status = "cancelled"
+        run.stage = "cancelled"
+        run.finished_at = now
+        for approval in self.db.scalars(
+            select(Approval).where(
+                Approval.run_id == run.id, Approval.status == "pending"
+            )
+        ):
+            approval.status = "cancelled"
+            approval.decided_by = actor
+            approval.decided_at = now
+        IncidentService(self.db).transition(
+            str(run.incident_id),
+            "cancelled",
+            "agent_cancelled",
+            {"run_id": str(run.id), "actor": actor},
+        )
+        self.db.commit()
+        self.db.refresh(run)
+        return run
 
 
     def list_steps(self, run_id: str) -> list[AgentStep]:

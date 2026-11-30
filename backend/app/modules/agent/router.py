@@ -54,3 +54,10 @@ def stream_agent_events(
     return StreamingResponse(
         service.event_stream(run_id), media_type="text/event-stream"
     )
+
+
+@router.post("/agent-runs/{run_id}/cancel", response_model=AgentRunRead)
+def cancel_agent_run(
+    run_id: str, user: ApproveUser, service: AgentDep
+) -> AgentRunRead:
+    return AgentRunRead.model_validate(service.cancel(run_id, user.username))
