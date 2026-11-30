@@ -1,6 +1,13 @@
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 
 import { LoginPage } from "../features/auth/LoginPage";
+import { CatalogPage } from "../features/catalog/CatalogPage";
+import { DashboardPage } from "../features/dashboard/DashboardPage";
+import { IntegrationPage } from "../features/integration/IntegrationPage";
+import { MetricsPage } from "../features/metrics/MetricsPage";
+import { QualityPage } from "../features/quality/QualityPage";
+import { ServicesPage } from "../features/services/ServicesPage";
+import { WarehousePage } from "../features/warehouse/WarehousePage";
 import { ProtectedRoute } from "../features/auth/ProtectedRoute";
 import { useAuthStore } from "../features/auth/authStore";
 import { AppLayout } from "./layout/AppLayout";
@@ -39,15 +46,15 @@ const router = createBrowserRouter([
       { path: "ops/incidents", element: page("事件中心") },
       { path: "ops/approvals", element: page("审批中心") },
       { path: "ops/agent-runs", element: page("Agent 运行") },
-      { path: "dev/integration", element: page("数据集成") },
-      { path: "dev/warehouse", element: page("数仓开发") },
+      { path: "dev/integration", element: <IntegrationPage /> },
+      { path: "dev/warehouse", element: <WarehousePage /> },
       { path: "dev/scheduling", element: page("调度中心") },
-      { path: "governance/catalog", element: page("元数据与血缘") },
-      { path: "governance/quality", element: page("数据质量") },
+      { path: "governance/catalog", element: <CatalogPage /> },
+      { path: "governance/quality", element: <QualityPage /> },
       { path: "governance/standards", element: page("数据标准") },
-      { path: "assets/metrics", element: page("指标中心") },
-      { path: "assets/services", element: page("数据服务") },
-      { path: "assets/dashboard", element: page("经营看板") },
+      { path: "assets/metrics", element: <MetricsPage /> },
+      { path: "assets/services", element: <ServicesPage /> },
+      { path: "assets/dashboard", element: <DashboardPage /> },
       { path: "ai/qa", element: page("智能问数") },
       { path: "ai/models", element: page("模型网关") },
       { path: "ai/knowledge", element: page("知识库") },
