@@ -71,17 +71,31 @@ class DorisClient:
             )
             for row in rows
         )
-        response = self._http.put(
-            f"/api/{self.settings.doris_database}/{table}/_stream_load",
-            content=body.encode("utf-8"),
-            headers={
-                "Authorization": self._auth,
-                "label": label,
-                "format": "json",
-                "read_json_by_line": "true",
-                "Expect": "100-continue",
-            },
-        )
+        path = f"/api/{self.settings.doris_database}/{table}/_stream_load"
+        headers = {
+            "Authorization": self._auth,
+            "label": label,
+            "format": "json",
+            "read_json_by_line": "true",
+            "Expect": "100-continue",
+        }
+        content = body.encode("utf-8")
+        response = self._http.put(path, content=content, headers=headers)
+        if response.status_code in (301, 302, 307, 308):
+            location = response.headers.get("location")
+            if not location:
+                raise DorisError("Stream Load 重定向缺少 Location")
+            target = httpx.URL(location)
+            retry_url = str(
+                httpx.URL(
+                    scheme="http",
+                    host=self.settings.doris_host,
+                    port=self.settings.doris_be_http_port,
+                    path=target.path,
+                    query=target.query,
+                )
+            )
+            response = self._http.put(retry_url, content=content, headers=headers)
         response.raise_for_status()
         payload = response.json()
         if payload.get("Status") != "Success":
