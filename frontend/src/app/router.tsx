@@ -1,6 +1,9 @@
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 
 import { LoginPage } from "../features/auth/LoginPage";
+import { KnowledgePage } from "../features/ai/KnowledgePage";
+import { ModelsPage } from "../features/ai/ModelsPage";
+import { QaPage } from "../features/ai/QaPage";
 import { CatalogPage } from "../features/catalog/CatalogPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { IntegrationPage } from "../features/integration/IntegrationPage";
@@ -61,9 +64,9 @@ const router = createBrowserRouter([
       { path: "assets/metrics", element: <MetricsPage /> },
       { path: "assets/services", element: <ServicesPage /> },
       { path: "assets/dashboard", element: <DashboardPage /> },
-      { path: "ai/qa", element: page("智能问数") },
-      { path: "ai/models", element: page("模型网关") },
-      { path: "ai/knowledge", element: page("知识库") },
+      { path: "ai/qa", element: <QaPage /> },
+      { path: "ai/models", element: <ModelsPage /> },
+      { path: "ai/knowledge", element: <KnowledgePage /> },
       { path: "system/users", element: page("用户与角色") },
       { path: "system/policies", element: page("数据权限") },
       { path: "system/audit", element: page("审计日志") },

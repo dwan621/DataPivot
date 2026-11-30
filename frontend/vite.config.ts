@@ -10,12 +10,13 @@ export default defineConfig({
     },
   },
   build: {
-    chunkSizeWarningLimit: 1000,
+    chunkSizeWarningLimit: 1100,
     rollupOptions: {
       output: {
         manualChunks: {
           react: ["react", "react-dom", "react-router-dom"],
           antd: ["antd", "@ant-design/icons"],
+          charts: ["echarts", "echarts-for-react"],
           state: ["@tanstack/react-query", "zustand"],
         },
       },

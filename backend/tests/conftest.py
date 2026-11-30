@@ -28,6 +28,8 @@ from app.modules.admin.health import get_checks
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 TRUNCATE_SQL = (
     "TRUNCATE audit_logs, evidence, incident_events, incidents, alerts, "
+    "model_calls, model_defs, model_providers, model_quotas, "
+    "kb_chunks, kb_documents, qa_messages, qa_sessions, "
     "datasources, table_assets, column_assets, lineage_edges, "
     "user_roles, role_permissions, users, roles, permissions CASCADE"
 )

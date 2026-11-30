@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     object_store: Literal["local", "minio"] = "local"
     object_store_root: str = "var/object_store"
 
+    embedding_dim: int = 1536
+    model_daily_call_limit: int = 1000
+    model_daily_token_limit: int = 200000
+    qa_demo_fallback: bool = True
+
     @field_validator("secret_key")
     @classmethod
     def validate_secret_key(cls, value: str) -> str:
