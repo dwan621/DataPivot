@@ -9,6 +9,18 @@ export default defineConfig({
       "/api": "http://localhost:8000",
     },
   },
+  build: {
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ["react", "react-dom", "react-router-dom"],
+          antd: ["antd", "@ant-design/icons"],
+          state: ["@tanstack/react-query", "zustand"],
+        },
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     globals: true,

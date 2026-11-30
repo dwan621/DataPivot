@@ -1,0 +1,15 @@
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #f5f7f6;
+  color: #1f2937;
+}
+
+* {
+  box-sizing: border-box;
+}
