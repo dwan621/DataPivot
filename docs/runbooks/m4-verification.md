@@ -17,6 +17,7 @@
 ```text
 docker compose ... config   lite OK / full OK
 pytest tests/unit/test_ds_adapter.py   1 passed（MockTransport 覆盖登录/发布/触发/同步）
+Playwright tests/e2e（m0–m3）          4 passed（workers=1，真实后端 + Vite）
 make bench（本地 uvicorn + PostgreSQL，Redis 未运行）
   healthz           p50=  1.6ms  p95=  4.0ms  PASS (<100ms)
   metrics           p50= 23.9ms  p95=111.9ms  PASS (<500ms)

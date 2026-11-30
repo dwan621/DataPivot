@@ -34,6 +34,9 @@ MySQL 源库实测（本地 mysql:8.0 容器；固定版本 8.4 镜像待拉取�
     / 16000 payments / 30000 costs
   MySqlIntrospector：10 表、payment 11 列、明细抽取正常
   修复：project_progress 按 (project_id, report_date) 唯一，新增回归测试
+
+Playwright          tests/e2e/m1.spec.ts 1 passed（7 个 M1 页面加载）
+                    M1 数据链路 E2E 仍待 Doris/MinIO
 ```
 
 ## 未验证 / 阻塞
