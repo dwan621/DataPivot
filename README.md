@@ -11,7 +11,8 @@ DataPivot 把数据中台（采集、治理、数仓、指标、数据服务）�
 - 需求规格：已完成，待评审
 - 架构设计：已完成，待评审
 - 实施计划：M0 已细化；M1–M4 见路线图
-- 代码实现：尚未开始
+- 代码实现：M0 已完成（认证/RBAC/审计/前端壳/OpenAPI/测试/Smoke/E2E）
+- **当前阻塞**：MinIO 镜像不可用；`make up-infra-lite` 冷启动与 `m0-foundation` tag 待提供镜像。详见 [docs/runbooks/m0-verification.md](docs/runbooks/m0-verification.md)
 
 ## 技术栈
 
@@ -55,7 +56,7 @@ DataPivot/
 
 ## 计划中的快速开始
 
-> 以下命令在 M0 完成后可用。
+> 以下命令在 M0 冷启动验收完成后可用；当前 MinIO 镜像阻塞了 `make up-infra-lite`。
 
 ```bash
 cp .env.example .env
