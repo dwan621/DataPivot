@@ -1,7 +1,7 @@
 # M2 验证记录
 
 - 日期：2026-11-30
-- 状态：**M2 Agent 链路代码完成；6 项后端集成测试通过（四类故障场景 + L2 步骤审批恢复 + 记忆证据）；全量后端 83 项通过；UI E2E 待前后端同时运行**
+- 状态：**M2 Agent 链路完成；6 项后端集成测试通过；全量后端 83 项通过；M2 UI E2E（Playwright）通过**
 
 ## 已实现
 
@@ -18,14 +18,13 @@
 
 ```text
 后端 pytest        test_m2_e2e.py 6 passed（四类故障 + L2 步骤恢复 + 记忆证据）
-后端 pytest        test_m2_e2e.py 覆盖：注入 → 诊断 → 方案审批 → L1/L2 执行 → 验证 → 复盘
 后端 pytest        全量 83 passed（含 M0/M1/M2/M3）
 前端 lint/typecheck/test/build 通过
+Playwright         tests/e2e/m2.spec.ts 1 passed（真实后端 + Vite）
 ```
 
 ## 未验证 / 阻塞
 
-- UI E2E（`frontend/tests/e2e/m2.spec.ts`）需要 `uvicorn` + Vite 同时运行；当前未启动。
 - L1/L2 工具处理器仍为队列桩，真实调度器/Doris 执行属于 M4。
 - Agent 预算限制、紧急停止与 Postgres checkpoint 尚未实现。
 - 完整基础设施（MySQL/Doris/Redis/MinIO）未启动；MinIO 镜像仍阻塞。

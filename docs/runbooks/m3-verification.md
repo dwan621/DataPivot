@@ -1,7 +1,7 @@
 # M3 验证记录
 
 - 日期：2026-11-30
-- 状态：**M3 代码完成；后端 7 项 M3 集成测试通过，全量后端 81 项测试通过；前端 lint/typecheck/test/build 通过**
+- 状态：**M3 完成；后端 7 项 M3 集成测试通过、全量 83 项通过；前端质量门禁通过；M3 UI E2E（Playwright）通过**
 
 ## 已实现
 
@@ -28,6 +28,7 @@ pnpm lint       通过
 pnpm typecheck  通过
 pnpm test --run 4 files / 5 tests 通过
 pnpm build      通过（charts vendor chunk 1.05 MB 单独分包）
+Playwright      tests/e2e/m3.spec.ts 1 passed（问数引用 + 知识库检索 + 网关连通性，真实后端 + Vite）
 ```
 
 ## 关键行为说明
