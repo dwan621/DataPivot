@@ -59,9 +59,9 @@ def list_metrics(
 
 @router.post("/metrics/{code}/query", response_model=MetricQueryResponse)
 def query_metric(
-    code: str, payload: MetricQueryRequest, _: ReadUser, service: ServiceDep
+    code: str, payload: MetricQueryRequest, user: ReadUser, service: ServiceDep
 ) -> MetricQueryResponse:
-    return service.query(code, payload)
+    return service.query(code, payload, user)
 
 
 @router.post("/metrics/{code}/versions")

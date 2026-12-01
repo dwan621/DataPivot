@@ -11,6 +11,10 @@ import { WarehousePage } from "../features/warehouse/WarehousePage";
 import { ProtectedRoute } from "../features/auth/ProtectedRoute";
 import { useAuthStore } from "../features/auth/authStore";
 import { AppLayout } from "./layout/AppLayout";
+import { AuditPage } from "../features/system/AuditPage";
+import { PoliciesPage } from "../features/system/PoliciesPage";
+import { SettingsPage } from "../features/system/SettingsPage";
+import { UsersPage } from "../features/system/UsersPage";
 import { PlaceholderPage } from "./PlaceholderPage";
 
 function page(title: string, description?: string) {
@@ -48,10 +52,10 @@ const router = createBrowserRouter([
       { path: "assets/metrics", element: <MetricsPage /> },
       { path: "assets/services", element: <ServicesPage /> },
       { path: "assets/dashboard", element: <DashboardPage /> },
-      { path: "system/users", element: page("用户与角色") },
-      { path: "system/policies", element: page("数据权限") },
-      { path: "system/audit", element: page("审计日志") },
-      { path: "system/settings", element: page("系统设置") },
+      { path: "system/users", element: <UsersPage /> },
+      { path: "system/policies", element: <PoliciesPage /> },
+      { path: "system/audit", element: <AuditPage /> },
+      { path: "system/settings", element: <SettingsPage /> },
     ],
   },
   { path: "*", element: <Navigate to="/" replace /> },

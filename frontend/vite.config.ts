@@ -27,6 +27,12 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     passWithNoTests: true,
+    pool: "threads",
+    poolOptions: {
+      threads: {
+        singleThread: true,
+      },
+    },
     exclude: ["tests/e2e/**", "node_modules/**", "dist/**"],
   },
 });

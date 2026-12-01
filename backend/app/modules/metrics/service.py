@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.errors import ApiError
 from app.integrations.doris import DorisClient
 from app.integrations.sql_guard import validate_readonly
+from app.models import User
 from app.modules.metrics.models import Dimension, Metric, MetricVersion
 from app.modules.metrics.query import build_metric_sql
 from app.modules.metrics.schemas import (
@@ -15,6 +16,7 @@ from app.modules.metrics.schemas import (
     MetricQueryResponse,
     MetricVersionCreate,
 )
+from app.modules.policy.service import PolicyService
 
 
 class MetricService:
@@ -118,8 +120,15 @@ class MetricService:
         self.db.refresh(version)
         return version
 
-    def query(self, code: str, request: MetricQueryRequest) -> MetricQueryResponse:
+    def query(
+        self, code: str, request: MetricQueryRequest, user: User | None = None
+    ) -> MetricQueryResponse:
         metric = self.get_metric(code)
+        masks = (
+            PolicyService(self.db).authorize(user, set(metric.source_tables))
+            if user is not None
+            else {}
+        )
         sql, params = build_metric_sql(
             metric,
             request.dimensions,
@@ -130,8 +139,9 @@ class MetricService:
         guarded = validate_readonly(sql, set(metric.source_tables))
         rows = self.doris.execute(guarded, params)
         columns = list(rows[0].keys()) if rows else []
+        matrix = [[row[column] for column in columns] for row in rows]
         return MetricQueryResponse(
             columns=columns,
-            rows=[[row[column] for column in columns] for row in rows],
+            rows=PolicyService.mask_rows(columns, matrix, masks),
             sql=guarded,
         )

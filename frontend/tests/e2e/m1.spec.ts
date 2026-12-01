@@ -8,6 +8,10 @@ const PAGES: [string, RegExp][] = [
   ["/assets/metrics", /^指标中心$/],
   ["/assets/services", /^数据服务$/],
   ["/assets/dashboard", /通信工程项目经营/],
+  ["/system/users", /^用户与角色$/],
+  ["/system/policies", /^数据权限$/],
+  ["/system/audit", /^审计日志$/],
+  ["/system/settings", /^系统设置$/],
 ];
 
 test("M1 pages load for admin", async ({ page }) => {
