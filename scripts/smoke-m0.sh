@@ -14,7 +14,7 @@ if [ "$READY_STATUS" = "200" ]; then
   jq -e '.status == "ok"' /tmp/datapivot-readyz.json >/dev/null
   echo "OK readyz"
 else
-  echo "WARN readyz=$READY_STATUS (MinIO is blocked until a user-provided image exists)"
+  echo "WARN readyz=$READY_STATUS (optional dependency unavailable, e.g. Doris not started in lite profile)"
   cat /tmp/datapivot-readyz.json
   echo
 fi

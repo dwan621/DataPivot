@@ -1,8 +1,11 @@
 .RECIPEPREFIX = >
+SHELL := /bin/bash
 ifeq ($(OS),Windows_NT)
 PNPM ?= pnpm.cmd
+DOCKER ?= docker.exe
 else
 PNPM ?= pnpm
+DOCKER ?= docker
 endif
 .PHONY: bootstrap lint typecheck test-backend test-frontend test up-infra-lite up-infra-full up-full down down-full api-client smoke-m0 e2e-m0 bench live-e2e-m1 ds-driver minio-image ci
 
@@ -31,21 +34,21 @@ minio-image:
 
 up-infra-lite: minio-image
 > @test -f .env || cp .env.example .env
-> docker compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml --env-file .env --env-file infra/versions.env up -d
+> $(DOCKER) compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml --env-file .env --env-file infra/versions.env up -d
 
 up-infra-full: minio-image ds-driver
 > @test -f .env || cp .env.example .env
-> docker compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml -f infra/compose/compose.full.yaml --env-file .env --env-file infra/versions.env up -d
+> $(DOCKER) compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml -f infra/compose/compose.full.yaml --env-file .env --env-file infra/versions.env up -d
 
 up-full: up-infra-full
 
 down:
 > @test -f .env || cp .env.example .env
-> docker compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml --env-file .env --env-file infra/versions.env down
+> $(DOCKER) compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml --env-file .env --env-file infra/versions.env down
 
 down-full:
 > @test -f .env || cp .env.example .env
-> docker compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml -f infra/compose/compose.full.yaml --env-file .env --env-file infra/versions.env down
+> $(DOCKER) compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml -f infra/compose/compose.full.yaml --env-file .env --env-file infra/versions.env down
 
 api-client:
 > bash scripts/gen-api.sh
