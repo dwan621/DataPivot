@@ -11,6 +11,7 @@ Run: cd backend && uv run python ../scripts/live_m4_ds.py
 
 from __future__ import annotations
 
+import os
 import sys
 import time
 
@@ -21,7 +22,8 @@ from app.db import get_session_factory
 from app.integrations.scheduler.dolphinscheduler import DolphinSchedulerAdapter
 from app.modules.warehouse.models import SchedulerWorkflow
 
-DS_DATASOURCE_ID = 2
+DS_DATASOURCE_ID = int(os.getenv("DS_DATASOURCE_ID", "2"))
+MYSQL_PORT = int(os.getenv("LIVE_MYSQL_PORT", "13307"))
 PROBE_TABLE = "ds_probe"
 
 
@@ -87,7 +89,7 @@ def main() -> int:
 
         connection = pymysql.connect(
             host="127.0.0.1",
-            port=13307,
+            port=MYSQL_PORT,
             user="datapivot_src",
             password="datapivot_src",
             database="datapivot_source",

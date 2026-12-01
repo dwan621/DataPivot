@@ -1,7 +1,7 @@
 # M4 验证记录
 
 - 日期：2026-12-01
-- 状态：**DolphinScheduler 3.4.3 真实发布/触发/执行/状态同步 E2E 通过；compose full profile 与服务配置已对齐；MinIO 与最终 tag 仍阻塞**
+- 状态：**`make up-full` 单命令启动成功；DolphinScheduler 3.4.3 在 Compose 栈上完成真实发布/触发/执行；因 Docker VM 内存紧张，验证后暂停 Doris FE/BE**
 
 ## 已完成
 
@@ -17,13 +17,14 @@
 
 ```text
 docker compose ... config   lite OK / full OK
+make up-full                成功；postgres/mysql/redis/minio/zookeeper/doris/DS 全部 healthy
 pytest                      89 passed（含 DS 适配器 MockTransport 测试）
 Playwright tests/e2e        4 passed（m0–m3）
 make live-e2e-m1            PASS（MySQL 16000 行 → ODS → DWD → 指标 → 问数）
-make live_m4_ds（脚本）     PASS
-  workflowDefinition=191123183591872
-  workflowInstance=8 state=succeeded
-  probe rows=10
+live_m4_ds（Compose 栈）    PASS
+  workflowDefinition=191182322696128
+  workflowInstance=2 state=succeeded
+  probe rows=20
 make bench（uvicorn + PostgreSQL + Redis 7）
   healthz           p50=  2.4ms  p95=  2.8ms  PASS (<100ms)
   metrics           p50= 27.9ms  p95= 35.1ms  PASS (<500ms)
@@ -39,13 +40,13 @@ make bench（uvicorn + PostgreSQL + Redis 7）
 - 启动响应 `data` 是实例 ID 列表（如 `[8]`），需取首元素。
 - Worker 必须启用默认租户：`SPRING_APPLICATION_JSON={"worker":{"tenant-config":{"default-tenant-enabled":true,"auto-create-tenant-enabled":true}}}`。
 - Worker 需要 MySQL JDBC 驱动：`make ds-driver` 下载后由 compose 挂载到 `worker-server/libs`。
-- DS 侧需先创建数据源（示例 `mysql_source`，id=2），`DS_DATASOURCE_ID` 与之一致。
+- DS 侧需先创建数据源（Compose 栈示例 `mysql_source`，id=1），`DS_DATASOURCE_ID` 与之一致。
 
 ## 未验证 / 阻塞
 
-- `make up-full` 未作为一条 compose 命令实际启动：本机 Docker VM 内存不足，且 MinIO 镜像不可用；验证采用手动容器方式（Zookeeper + DS master/worker/api + PostgreSQL 元数据库）。
-- MinIO 三个镜像源均确认不可用（manifest 不存在），M0 Compose 冷启动与最终 tag 仍阻塞。
-- 最终 10 步验收与 release tag 未签署。
+- Docker VM 内存紧张：`make up-full` 全栈可启动，但 Worker 在内存使用率超过 80% 时会拒绝任务；验证 DS 任务时临时暂停 Doris FE/BE。
+- 需要 Doris 的链路（M1 实时 E2E）已在独立验证中通过；全栈同时跑 Doris + DS + Worker 任务需要更大 Docker VM 内存。
+- 最终 10 步验收矩阵见 `docs/runbooks/final-acceptance.md`。
 
 ## 启动命令
 

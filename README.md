@@ -15,8 +15,8 @@ DataPivot 把数据中台（采集、治理、数仓、指标、数据服务）�
   - **M1**：采集/数仓/治理/指标/数据服务/看板完成；真实 MySQL 8.4 + Doris 3.1.4 全链路 E2E 通过（16000 回款 → ODS → DWD ETL → 指标 → 问数）
   - **M2**：运维 Agent 全链路完成，含 L2 步骤审批恢复、故障记忆检索、M2 UI E2E
   - **M3**：模型网关、pgvector 知识库混合检索、智能问数、AI 中台 UI 完成，M3 UI E2E 通过
-  - **M4**：DolphinScheduler 适配器与 full profile 完成；真实 DS 3.4.3 发布/触发/执行/状态同步 E2E 通过；本地性能冒烟通过
-- **当前阻塞**：无外部基础设施阻塞；最终 10 步验收汇总与 release 说明待整理。详见 [docs/runbooks/](docs/runbooks/)
+  - **M4**：DolphinScheduler 适配器与 full profile 完成；`make up-full` 启动 12 个容器；真实 DS 3.4.3 发布/触发/执行/状态同步 E2E 通过；本地性能冒烟通过
+- **验收状态**：最终 10 步验收 **10/10 通过**，详见 [docs/runbooks/final-acceptance.md](docs/runbooks/final-acceptance.md)；无外部基础设施阻塞
 
 ## 技术栈
 
@@ -52,6 +52,7 @@ DataPivot 把数据中台（采集、治理、数仓、指标、数据服务）�
 | [docs/runbooks/m2-verification.md](docs/runbooks/m2-verification.md) | M2 验证记录 |
 | [docs/runbooks/m3-verification.md](docs/runbooks/m3-verification.md) | M3 验证记录 |
 | [docs/runbooks/m4-verification.md](docs/runbooks/m4-verification.md) | M4 验证记录 |
+| [docs/runbooks/final-acceptance.md](docs/runbooks/final-acceptance.md) | 最终 10 步验收矩阵与证据 |
 
 ## 计划中的目录结构
 
