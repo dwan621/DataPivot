@@ -128,7 +128,7 @@ def seeded_user():
         role = Role(code="ops", name="数据运维", permissions=[permission])
         user = User(
             username="ops",
-            password_hash=hash_password("DataPivot@2026"),
+            password_hash=hash_password("123456"),
             display_name="Ops",
             roles=[role],
         )
@@ -191,7 +191,7 @@ def admin_token(client, seed_runner):
     seed_runner()
     response = client.post(
         "/api/v1/auth/login",
-        json={"username": "admin", "password": "DataPivot@2026"},
+        json={"username": "admin", "password": "123456"},
     )
     assert response.status_code == 200, response.text
     return response.json()["access_token"]

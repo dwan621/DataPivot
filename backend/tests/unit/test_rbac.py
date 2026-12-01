@@ -1,4 +1,4 @@
-def login_token(client, username: str, password: str = "DataPivot@2026") -> str:
+def login_token(client, username: str, password: str = "123456") -> str:
     response = client.post(
         "/api/v1/auth/login",
         json={"username": username, "password": password},

@@ -72,7 +72,7 @@ USERS: list[tuple[str, str, list[str]]] = [
 
 
 def seed() -> None:
-    password = os.getenv("SEED_PASSWORD", "DataPivot@2026")
+    password = os.getenv("SEED_PASSWORD", "123456")
 
     with get_session_factory()() as db:
         permissions: dict[str, Permission] = {}
@@ -109,6 +109,8 @@ def seed() -> None:
                 )
                 db.add(user)
                 db.flush()
+            else:
+                user.password_hash = hash_password(password)
             user.roles = [roles[code] for code in role_codes]
 
         db.commit()

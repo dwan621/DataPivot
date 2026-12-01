@@ -19,7 +19,7 @@ def _headers(token: str) -> dict[str, str]:
 def _login(client: Any, username: str) -> str:
     response = client.post(
         "/api/v1/auth/login",
-        json={"username": username, "password": "DataPivot@2026"},
+        json={"username": username, "password": "123456"},
     )
     assert response.status_code == 200, response.text
     return str(response.json()["access_token"])

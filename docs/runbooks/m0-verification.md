@@ -42,7 +42,7 @@ M0 SMOKE OK
 - Redis：Compose 容器 `datapivot-redis-1`，宿主端口 `6379`
 - MinIO：Compose 容器 `datapivot-minio-1`，`9000/9001`（本地构建镜像）
 - 数据库：`datapivot`（5 用户 / 5 角色 / 权限）、`datapivot_test`（测试库）
-- 登录账号：`admin` / `ops` / `engineer` / `analyst` / `viewer`，密码 `DataPivot@2026`
+- 登录账号：`admin` / `ops` / `engineer` / `analyst` / `viewer`，密码 `123456`
 
 停止本地服务：
 

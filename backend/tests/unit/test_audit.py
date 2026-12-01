@@ -4,7 +4,7 @@ from app.db import get_session_factory
 from app.models import AuditLog
 
 
-def _login(client, username: str = "ops", password: str = "DataPivot@2026"):
+def _login(client, username: str = "ops", password: str = "123456"):
     return client.post(
         "/api/v1/auth/login",
         json={"username": username, "password": password},
@@ -35,7 +35,7 @@ def test_audit_redacts_secrets(client, seeded_user):
         payload = db.execute(
             select(AuditLog.after).where(AuditLog.action == "auth.login")
         ).scalar_one()
-        assert "DataPivot@2026" not in str(payload)
+        assert "123456" not in str(payload)
 
 
 def test_audit_service_redacts_password_fields():

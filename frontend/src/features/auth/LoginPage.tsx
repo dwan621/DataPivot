@@ -95,7 +95,7 @@ export function LoginPage({ onSubmit }: LoginPageProps) {
             type="secondary"
             style={{ marginTop: 16, marginBottom: 0, fontSize: 12 }}
           >
-            演示账号：admin / ops / engineer / analyst / viewer，密码 DataPivot@2026
+            演示账号：admin / ops / engineer / analyst / viewer，密码 123456
           </Typography.Paragraph>
         ) : null}
       </Card>

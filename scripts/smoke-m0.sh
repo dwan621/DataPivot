@@ -23,7 +23,7 @@ echo "== five-role login =="
 for user in admin ops engineer analyst viewer; do
   tokens=$(curl -fsS -X POST "$API_BASE/api/v1/auth/login" \
     -H 'Content-Type: application/json' \
-    -d "{\"username\":\"$user\",\"password\":\"DataPivot@2026\"}")
+    -d "{\"username\":\"$user\",\"password\":\"123456\"}")
   access=$(jq -r '.access_token // empty' <<<"$tokens")
   refresh=$(jq -r '.refresh_token // empty' <<<"$tokens")
   test -n "$access"

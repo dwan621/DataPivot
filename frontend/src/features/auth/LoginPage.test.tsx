@@ -15,12 +15,12 @@ describe("LoginPage", () => {
     );
 
     await userEvent.type(screen.getByLabelText("用户名"), "ops");
-    await userEvent.type(screen.getByLabelText("密码"), "DataPivot@2026");
+    await userEvent.type(screen.getByLabelText("密码"), "123456");
     await userEvent.click(screen.getByRole("button", { name: /登\s*录/ }));
 
     expect(onSubmit).toHaveBeenCalledWith({
       username: "ops",
-      password: "DataPivot@2026",
+      password: "123456",
     });
   });
 });

@@ -42,7 +42,7 @@ def main() -> int:
     with httpx.Client(base_url=BASE_URL, timeout=30.0) as client:
         login = client.post(
             "/api/v1/auth/login",
-            json={"username": "admin", "password": "DataPivot@2026"},
+            json={"username": "admin", "password": "123456"},
         )
         login.raise_for_status()
         token = login.json()["access_token"]

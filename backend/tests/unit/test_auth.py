@@ -1,7 +1,7 @@
 from app.security.jwt import create_access_token
 
 
-def login(client, username: str, password: str = "DataPivot@2026") -> dict:
+def login(client, username: str, password: str = "123456") -> dict:
     response = client.post(
         "/api/v1/auth/login",
         json={"username": username, "password": password},
@@ -13,7 +13,7 @@ def login(client, username: str, password: str = "DataPivot@2026") -> dict:
 def test_login_success(client, seeded_user):
     response = client.post(
         "/api/v1/auth/login",
-        json={"username": "ops", "password": "DataPivot@2026"},
+        json={"username": "ops", "password": "123456"},
     )
     assert response.status_code == 200
     body = response.json()

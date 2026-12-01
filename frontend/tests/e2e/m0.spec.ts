@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("ops can log in and log out", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("用户名").fill("ops");
-  await page.getByLabel("密码").fill("DataPivot@2026");
+  await page.getByLabel("密码").fill("123456");
   await page.getByRole("button", { name: /登\s*录/ }).click();
 
   await expect(page).toHaveURL(/\/ops$/);

@@ -133,11 +133,11 @@ AI 中台
 
 - 品牌区 + 登录表单（用户名、密码）。
 - 种子账号提示（仅演示环境显示）：
-  - `admin / DataPivot@2026`
-  - `ops / DataPivot@2026`
-  - `engineer / DataPivot@2026`
-  - `analyst / DataPivot@2026`
-  - `viewer / DataPivot@2026`
+  - `admin / 123456`
+  - `ops / 123456`
+  - `engineer / 123456`
+  - `analyst / 123456`
+  - `viewer / 123456`
 - 登录成功按角色跳转：运维 → `/ops`；工程师 → `/dev/integration`；分析师 → `/assets/dashboard`；业务 → `/assets/dashboard`；管理员 → `/ops`。
 - 错误提示不泄露账号是否存在。
 - 验收：五种角色可登录并进入正确首页；错误密码有提示；退出登录清除会话。

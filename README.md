@@ -98,11 +98,11 @@ make up-full         # 追加 Doris + DolphinScheduler（镜像与资源就绪�
 
 | 角色 | 用户名 | 密码 |
 |---|---|---|
-| 管理员 | `admin` | `DataPivot@2026` |
-| 数据运维工程师 | `ops` | `DataPivot@2026` |
-| 数据工程师 | `engineer` | `DataPivot@2026` |
-| 数据分析师 | `analyst` | `DataPivot@2026` |
-| 业务用户 | `viewer` | `DataPivot@2026` |
+| 管理员 | `admin` | `123456` |
+| 数据运维工程师 | `ops` | `123456` |
+| 数据工程师 | `engineer` | `123456` |
+| 数据分析师 | `analyst` | `123456` |
+| 业务用户 | `viewer` | `123456` |
 
 ## 10 步验收
 

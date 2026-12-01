@@ -50,7 +50,7 @@ cd frontend && pnpm.cmd dev --host 127.0.0.1
 # 登录
 curl -s http://127.0.0.1:8001/api/v1/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"username":"admin","password":"DataPivot@2026"}'
+  -d '{"username":"admin","password":"123456"}'
 
 # 知识库检索
 curl -s http://127.0.0.1:8001/api/v1/ai/knowledge/search \

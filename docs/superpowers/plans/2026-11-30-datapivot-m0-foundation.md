@@ -540,7 +540,7 @@ Tests must cover:
 
 ```python
 def test_login_success(client, seeded_user):
-    response = client.post("/api/v1/auth/login", json={"username": "ops", "password": "DataPivot@2026"})
+    response = client.post("/api/v1/auth/login", json={"username": "ops", "password": "123456"})
     assert response.status_code == 200
     assert response.json()["token_type"] == "bearer"
 
@@ -639,7 +639,7 @@ Role → permission mapping (v1):
 | `analyst` | `metric:write`, `service:write`, `qa:ask` |
 | `viewer` | `qa:ask` |
 
-Seed users: `admin`, `ops`, `engineer`, `analyst`, `viewer`, all with password `DataPivot@2026` by default; allow `SEED_PASSWORD` override. Seed must be idempotent (upsert by username/role code).
+Seed users: `admin`, `ops`, `engineer`, `analyst`, `viewer`, all with password `123456` by default; allow `SEED_PASSWORD` override. Seed must be idempotent (upsert by username/role code).
 
 - [ ] **Step 4: Run tests to verify they pass**
 
@@ -671,7 +671,7 @@ git commit -m "feat: add RBAC and seed users"
 
 ```python
 def test_login_writes_audit(client, seeded_user, db_session):
-    client.post("/api/v1/auth/login", json={"username": "ops", "password": "DataPivot@2026"})
+    client.post("/api/v1/auth/login", json={"username": "ops", "password": "123456"})
     rows = db_session.execute(text("SELECT action, actor_type FROM audit_logs")).all()
     assert ("auth.login", "user") in rows
 
@@ -680,9 +680,9 @@ def test_trace_id_header(client):
     assert response.headers["X-Request-ID"] == "trace-123"
 
 def test_audit_redacts_secrets(client, seeded_user, db_session):
-    client.post("/api/v1/auth/login", json={"username": "ops", "password": "DataPivot@2026"})
+    client.post("/api/v1/auth/login", json={"username": "ops", "password": "123456"})
     payload = db_session.execute(text("SELECT after FROM audit_logs WHERE action='auth.login'")).scalar_one()
-    assert "DataPivot@2026" not in str(payload)
+    assert "123456" not in str(payload)
 ```
 
 - [ ] **Step 2: Run tests to verify they fail**
@@ -739,9 +739,9 @@ it("submits username and password", async () => {
   const onSubmit = vi.fn();
   render(<MemoryRouter><LoginPage onSubmit={onSubmit} /></MemoryRouter>);
   await userEvent.type(screen.getByLabelText("用户名"), "ops");
-  await userEvent.type(screen.getByLabelText("密码"), "DataPivot@2026");
+  await userEvent.type(screen.getByLabelText("密码"), "123456");
   await userEvent.click(screen.getByRole("button", { name: "登录" }));
-  expect(onSubmit).toHaveBeenCalledWith({ username: "ops", password: "DataPivot@2026" });
+  expect(onSubmit).toHaveBeenCalledWith({ username: "ops", password: "123456" });
 });
 ```
 
@@ -866,7 +866,7 @@ import { test, expect } from "@playwright/test";
 test("ops can log in and log out", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("用户名").fill("ops");
-  await page.getByLabel("密码").fill("DataPivot@2026");
+  await page.getByLabel("密码").fill("123456");
   await page.getByRole("button", { name: "登录" }).click();
   await expect(page).toHaveURL(/\/ops/);
   await expect(page.getByText("运维驾驶舱")).toBeVisible();
