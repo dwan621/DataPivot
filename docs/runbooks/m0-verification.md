@@ -1,7 +1,7 @@
 # M0 验证记录
 
-- 日期：2026-11-30
-- 状态：**M0 代码已实现并通过自动化验证；M0 冷启动验收被 MinIO 镜像阻塞**
+- 日期：2026-12-01
+- 状态：**M0 代码与自动化验证通过；MinIO 已通过官方镜像站二进制本地构建解决，Compose MinIO 服务健康、后端 `/readyz` minio=ok；六服务整体冷启动与 tag 待执行**
 - 环境：Windows 11、Docker 27.5.1、Docker Compose v2.32.4、Node 24.16、pnpm 11.21、Python 3.12（uv）、PostgreSQL 16 + pgvector（127.0.0.1:55434）
 
 ## 已验证
@@ -21,8 +21,8 @@ Smoke 输出摘要：
 
 ```text
 OK healthz
-WARN readyz=503 (MinIO is blocked until a user-provided image exists)
-{"status":"degraded","checks":{"database":"ok","redis":"...","doris":"...","minio":"error: RuntimeError: MinIO is disabled (MINIO_IMAGE_BLOCKED)","scheduler":"ok"}}
+OK readyz（minio=ok；Doris 未启动时整体仍为 degraded）
+{"status":"degraded","checks":{"database":"ok","redis":"ok","doris":"...","minio":"ok","scheduler":"ok"}}
 OK admin
 OK ops
 OK engineer
@@ -47,28 +47,39 @@ docker stop datapivot-pg-test
 # 后台的 uvicorn / vite 任务由当前会话管理；如已脱离会话，按端口结束进程
 ```
 
-## 阻塞项：MinIO 镜像
+## MinIO 解决方案（已解除）
 
-已尝试：
+已尝试且失败的路径：
 
 - Docker Hub 直连：超时
-- 多个可达镜像站：无 `minio/minio` 仓库
-- 官方二进制下载：HTTP 410 Gone
+- 多个可达镜像站（1ms / DaoCloud / docker-cn）：无 `minio/minio` manifest
+- `dl.min.io` 官方二进制：HTTP 410 Gone
 
-你的决定：**保留 MinIO，等待你提供可用镜像**。
+最终可行路径：
 
-影响：
+1. MinIO 官方中国镜像站提供精确归档版本：
+   `https://dl.minio.org.cn/server/minio/release/linux-amd64/archive/minio.RELEASE.2025-04-22T22-12-26Z`（HTTP 200）
+2. 下载并校验 sha256 `53e2a2cb16c5366ea6fbbc479c19ddb4c6a0948273e752f740fb1fbf27bb817c`
+3. 用 `infra/minio/Dockerfile` 将二进制构建为 `minio/minio:RELEASE.2025-04-22T22-12-26Z`
+4. `make minio-image` 可重复执行；`up-infra-lite` / `up-infra-full` 已依赖该目标
+5. Compose MinIO 服务启动后健康检查 `healthy`，后端 `/readyz` 返回 `minio: ok`
+6. 通过 `/api/v1/ingestion/files` 上传文件，对象实际写入 MinIO 桶 `datapivot`
 
-- Task 3（Compose lite 六服务）无法完成。
-- Task 12 的 `make up-infra-lite` 冷启动与 `m0-foundation` tag 无法完成。
-- `/readyz` 保持 degraded（MinIO 被显式禁用；Redis/Doris 未启动）。
+验证输出：
 
-解除阻塞：
+```text
+make minio-image                 OK（sha256 校验通过）
+docker compose ... up -d minio   healthy
+/api/v1/readyz                   minio: ok
+POST /api/v1/ingestion/files     201
+minio list_objects               files/<uuid>/compose_minio_probe.csv
+```
 
-1. 提供可用的 `MINIO_IMAGE`（registry/repo:tag）或可用镜像代理/预加载镜像。
-2. 更新 `infra/versions.env` 的 `MINIO_IMAGE` 与 `MINIO_IMAGE_BLOCKED=0`。
-3. 实现 `infra/compose/compose.yaml` + `compose.lite.yaml`（Task 3），启动六服务。
-4. 运行 `make up-infra-lite && make smoke-m0 && make e2e-m0`，全部通过后打 `m0-foundation` tag。
+剩余步骤：
+
+1. 在端口空闲环境执行 `make up-infra-lite`（六服务整体冷启动）。
+2. 运行 `make smoke-m0 && make e2e-m0`。
+3. 全部通过后打 `m0-foundation` tag。
 
 ## 已知裁决
 

@@ -11,12 +11,12 @@ DataPivot 把数据中台（采集、治理、数仓、指标、数据服务）�
 - 需求规格、架构、数据模型、Agent 设计、页面规格：已完成
 - 实施计划：M0–M4 均已细化
 - 代码实现：
-  - **M0**：认证/RBAC/审计/前端壳/OpenAPI/测试/Smoke/E2E 完成（11/12）；Compose lite 编排已落地但未冷启动
+  - **M0**：认证/RBAC/审计/前端壳/OpenAPI/测试/Smoke/E2E 完成；MinIO 已通过官方二进制本地构建解决，Compose MinIO 健康；六服务整体冷启动与 tag 待执行
   - **M1**：采集/数仓/治理/指标/数据服务/看板完成；真实 MySQL 8.4 + Doris 3.1.4 全链路 E2E 通过（16000 回款 → ODS → DWD ETL → 指标 → 问数）
   - **M2**：运维 Agent 全链路完成，含 L2 步骤审批恢复、故障记忆检索、M2 UI E2E
   - **M3**：模型网关、pgvector 知识库混合检索、智能问数、AI 中台 UI 完成，M3 UI E2E 通过
-  - **M4**：DolphinScheduler 适配器与 full profile 完成；真实 DS 3.4.3 发布/触发/执行/状态同步 E2E 通过；本地性能冒烟通过；MinIO 与最终 tag 仍阻塞
-- **当前阻塞**：MinIO 镜像不可用；Doris/DolphinScheduler 镜像尚未拉取，`make up-full` 未实际启动。详见 [docs/runbooks/](docs/runbooks/)
+  - **M4**：DolphinScheduler 适配器与 full profile 完成；真实 DS 3.4.3 发布/触发/执行/状态同步 E2E 通过；本地性能冒烟通过；最终 10 步验收与 tag 待执行
+- **当前阻塞**：解释器/容器端口被本机其它项目占用，六服务 `make up-infra-lite` 单命令冷启动尚未在本机执行；最终 10 步验收与 release tag 待签署。详见 [docs/runbooks/](docs/runbooks/)
 
 ## 技术栈
 

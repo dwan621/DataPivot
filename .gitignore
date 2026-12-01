@@ -26,6 +26,7 @@ playwright-report/
 test-results/
 infra/data/
 infra/drivers/*.jar
+infra/minio/minio
 .superpowers/
 
 # os / editor

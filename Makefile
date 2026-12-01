@@ -4,7 +4,7 @@ PNPM ?= pnpm.cmd
 else
 PNPM ?= pnpm
 endif
-.PHONY: bootstrap lint typecheck test-backend test-frontend test up-infra-lite up-infra-full up-full down down-full api-client smoke-m0 e2e-m0 bench live-e2e-m1 ds-driver ci
+.PHONY: bootstrap lint typecheck test-backend test-frontend test up-infra-lite up-infra-full up-full down down-full api-client smoke-m0 e2e-m0 bench live-e2e-m1 ds-driver minio-image ci
 
 bootstrap:
 > cd backend && uv sync --all-extras
@@ -26,11 +26,14 @@ test-frontend: api-client
 
 test: test-backend test-frontend
 
-up-infra-lite:
+minio-image:
+> bash scripts/fetch-minio.sh
+
+up-infra-lite: minio-image
 > @test -f .env || cp .env.example .env
 > docker compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml --env-file .env --env-file infra/versions.env up -d
 
-up-infra-full:
+up-infra-full: minio-image ds-driver
 > @test -f .env || cp .env.example .env
 > docker compose -f infra/compose/compose.yaml -f infra/compose/compose.lite.yaml -f infra/compose/compose.full.yaml --env-file .env --env-file infra/versions.env up -d
 

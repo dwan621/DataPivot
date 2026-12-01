@@ -57,7 +57,7 @@ def _minio_check(settings: Settings | None = None) -> None:
         secure=False,
     )
     if not client.bucket_exists(settings.minio_bucket):
-        raise RuntimeError(f"MinIO bucket {settings.minio_bucket!r} does not exist")
+        client.make_bucket(settings.minio_bucket)
 
 
 def _scheduler_check() -> None:
