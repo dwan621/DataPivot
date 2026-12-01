@@ -1,7 +1,7 @@
 [project]
 name = "datapivot-backend"
 version = "0.1.0"
-description = "DataPivot backend: Agent-native data middle platform"
+description = "DataPivot backend: data middle platform"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi>=0.115",
@@ -24,8 +24,6 @@ dependencies = [
   "celery[redis]>=5.4",
   "pandas>=2.2",
   "openpyxl>=3.1",
-  "langgraph>=0.2",
-  "pgvector>=0.3",
 ]
 
 [project.optional-dependencies]

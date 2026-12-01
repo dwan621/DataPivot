@@ -234,19 +234,6 @@ def main() -> int:
         if not query_body["rows"]:
             _fail("metric query returned no rows")
 
-        answer = client.post(
-            "/api/v1/qa/ask",
-            headers=headers,
-            json={"question": "回款笔数最近6个月趋势"},
-        )
-        answer.raise_for_status()
-        answer_body = answer.json()
-        print(
-            f"qa: kind={answer_body['kind']} source={answer_body.get('data_source')} "
-            f"chart={answer_body.get('chart', {}).get('type')}"
-        )
-        if answer_body["kind"] != "metric" or answer_body.get("data_source") != "doris":
-            _fail("Q&A did not use the live metric path")
 
     print("M1 live E2E: PASS")
     return 0

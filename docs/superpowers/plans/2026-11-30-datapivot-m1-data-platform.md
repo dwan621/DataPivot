@@ -1,3 +1,5 @@
+> **范围变更（2026-12-01）**：项目已收缩为纯数据中台，M2/M3 的 AI/Agent 内容已移除；本文中的 AI 相关表述仅作历史记录。
+
 # DataPivot M1 Data Platform Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

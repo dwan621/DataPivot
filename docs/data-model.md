@@ -465,47 +465,14 @@ PROPERTIES (
 | `dashboards` | `id`, `code`, `name`, `description`, `layout`, `filters`, `status` |
 | `dashboard_widgets` | `id`, `dashboard_id`, `title`, `chart_type`, `metric_id`, `dimensions`, `filters`, `position`, `config` |
 
-### 7.8 AI 中台
-
-| 表 | 关键字段 |
-|---|---|
-| `model_providers` | `id`, `name`, `type`（openai_compatible/mock）, `base_url`, `api_key_enc`, `status`, `created_at` |
-| `models` | `id`, `provider_id`, `model_name`, `display_name`, `context_window`, `input_price_per_1k`, `output_price_per_1k`, `capabilities`, `status` |
-| `model_routes` | `id`, `purpose`（ops_diagnosis/qa/summary）, `primary_model_id`, `fallback_model_id`, `max_tokens`, `temperature` |
-| `model_call_logs` | `id`, `run_id`, `purpose`, `model_id`, `prompt_tokens`, `completion_tokens`, `cost`, `latency_ms`, `status`, `error`, `created_at` |
-| `quota_policies` | `id`, `scope_type`（user/app/global）, `scope_id`, `daily_requests`, `daily_tokens`, `daily_cost`, `enabled` |
-| `agent_configs` | `id`, `code`, `name`, `type`（ops/qa）, `system_prompt`, `model_route_purpose`, `tool_allowlist`, `max_steps`, `max_tokens`, `max_cost`, `temperature`, `enabled` |
-| `knowledge_docs` | `id`, `title`, `source_type`（table/metric/standard/sop/incident/upload）, `source_id`, `content`, `permission_scope`, `status`, `created_at` |
-| `knowledge_chunks` | `id`, `doc_id`, `chunk_index`, `content`, `tokens`, `embedding`（vector）, `tsv`（tsvector）, `metadata` |
-| `incident_memories` | `id`, `incident_id`, `symptom`, `root_cause`, `actions`, `outcome`, `embedding`, `created_at` |
-
-### 7.9 Agent、事件与审批
-
-| 表 | 关键字段 |
-|---|---|
-| `incidents` | `id`, `code`, `title`, `severity`（P0/P1/P2/P3）, `status`（open/diagnosing/awaiting_approval/executing/verifying/resolved/failed/cancelled）, `source_type`, `source_id`, `summary`, `owner_id`, `created_at`, `resolved_at` |
-| `incident_events` | `id`, `incident_id`, `event_type`（alert/status/comment/action）, `payload`, `created_at` |
-| `alerts` | `id`, `source_type`（quality/job/freshness/metric）, `source_id`, `severity`, `title`, `detail`, `status`, `created_at` |
-| `agent_runs` | `id`, `incident_id`, `agent_config_id`, `status`（queued/running/awaiting_approval/succeeded/failed/cancelled）, `started_at`, `finished_at`, `model_tokens`, `cost`, `summary`, `error` |
-| `agent_steps` | `id`, `run_id`, `step_index`, `node`, `status`, `input`, `output`, `started_at`, `finished_at` |
-| `tool_defs` | `id`, `name`, `description`, `input_schema`, `output_schema`, `risk_level`（L0/L1/L2）, `approval_policy`（auto/approval/confirm）, `enabled` |
-| `tool_calls` | `id`, `run_id`, `step_id`, `tool_name`, `arguments`, `result_summary`, `result_ref`, `risk_level`, `status`, `approval_id`, `latency_ms`, `error`, `created_at` |
-| `approvals` | `id`, `incident_id`, `run_id`, `type`（plan/step）, `status`（pending/approved/rejected/expired）, `requested_by`, `decided_by`, `decision_comment`, `created_at`, `decided_at` |
-| `approval_actions` | `id`, `approval_id`, `action`, `comment`, `created_at` |
-| `evidence` | `id`, `incident_id`, `run_id`, `type`, `source`, `locator`, `excerpt`, `payload_ref`, `confidence`, `created_at` |
-| `remediation_plans` | `id`, `incident_id`, `run_id`, `summary`, `risk_level`, `status`, `created_at` |
-| `remediation_steps` | `id`, `plan_id`, `step_index`, `description`, `tool_name`, `arguments`, `risk_level`, `expected_duration`, `rollback`, `status` |
-| `verifications` | `id`, `incident_id`, `run_id`, `criterion`, `status`, `detail`, `created_at` |
-| `postmortems` | `id`, `incident_id`, `title`, `timeline`, `root_cause`, `impact`, `actions`, `prevention`, `created_by`, `created_at` |
-
-### 7.10 调度
+### 7.8 调度
 
 | 表 | 关键字段 |
 |---|---|
 | `scheduler_workflows` | `id`, `name`, `type`（ingestion/etl/quality）, `adapter`（local/ds）, `external_id`, `definition`, `cron`, `status`, `published_at` |
 | `scheduler_runs` | `id`, `workflow_id`, `external_run_id`, `status`, `params`, `started_at`, `finished_at`, `log_ref`, `error` |
 
-### 7.11 系统设置
+### 7.9 系统设置
 
 | 表 | 关键字段 |
 |---|---|
@@ -586,19 +553,6 @@ WHERE planned_end_date < :stat_date
 - 随机种子：`DATAPIVOT_SEED=20261130`，可复现。
 - 生成脚本：`scripts/generate_seed.py`，支持 `--scale`、`--months`、`--seed`。
 
-### 9.2 故障注入
-
-| 故障 | 注入方式 | 预期告警 |
-|---|---|---|
-| 调度任务失败 | 将采集任务的上游连接改为不可达，或注入失败标记 | `job_failed` |
-| 质量规则失败 | 向 `ods_payment` 写入空 `payment_amount` 或重复 `payment_id` | `quality_failed` |
-| 新鲜度/SLA 超时 | 停止回款采集任务，使 `dws_project_monthly.received` 超过 SLA | `freshness_breach` |
-| 指标异常 | 注入某区域回款率骤降（删除当月回款/写入异常值） | `metric_anomaly` |
-
-故障注入面板只能由管理员/运维角色使用，所有注入记录审计。
-
----
-
 ## 10. 数据权限与脱敏
 
 | 字段 | 敏感级别 | 默认策略 |
@@ -619,7 +573,6 @@ WHERE planned_end_date < :stat_date
 - DWD：保留 24 个月。
 - DWS/ADS：保留 36 个月。
 - 质量结果：保留 12 个月。
-- Agent Trace/审计：保留 12 个月（可配置）。
 - MinIO 文件：原始文件保留 90 天，导出文件 30 天。
 
 ---

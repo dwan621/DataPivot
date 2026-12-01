@@ -14,7 +14,7 @@ DataPivot 需要一套可本地一键启动的基础设施。所有镜像必须�
 
 | 组件 | 镜像 | 版本 | 来源/验证 |
 |---|---|---|---|
-| PostgreSQL + pgvector | `pgvector/pgvector` | `pg16` | 镜像站 manifest 验证通过；`postgres:16-alpine` 不含 vector 扩展，故改用官方 pgvector 镜像 |
+| PostgreSQL | `postgres` | `16-alpine` | 元数据与应用库；不再使用向量扩展 |
 | MySQL 源库 | `mysql` | `8.4` | Docker Hub / 镜像站 manifest 验证通过 |
 | Redis | `redis` | `7-alpine` | Docker Hub / 镜像站 manifest 验证通过 |
 | Apache Doris FE | `apache/doris` | `fe-3.1.4` | 镜像站 tag 列表与 manifest 验证通过（3.x 最新稳定） |

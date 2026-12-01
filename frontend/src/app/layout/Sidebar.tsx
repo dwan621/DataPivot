@@ -4,17 +4,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 const items: MenuProps["items"] = [
   {
-    key: "ops-group",
-    type: "group",
-    label: "运维",
-    children: [
-      { key: "/ops", label: "运维驾驶舱" },
-      { key: "/ops/incidents", label: "事件中心" },
-      { key: "/ops/approvals", label: "审批中心" },
-      { key: "/ops/agent-runs", label: "Agent 运行" },
-    ],
-  },
-  {
     key: "dev-group",
     type: "group",
     label: "数据开发",
@@ -45,16 +34,6 @@ const items: MenuProps["items"] = [
     ],
   },
   {
-    key: "ai-group",
-    type: "group",
-    label: "AI 中台",
-    children: [
-      { key: "/ai/qa", label: "智能问数" },
-      { key: "/ai/models", label: "模型网关" },
-      { key: "/ai/knowledge", label: "知识库" },
-    ],
-  },
-  {
     key: "system-group",
     type: "group",
     label: "系统",
@@ -63,7 +42,6 @@ const items: MenuProps["items"] = [
       { key: "/system/policies", label: "数据权限" },
       { key: "/system/audit", label: "审计日志" },
       { key: "/system/settings", label: "系统设置" },
-      { key: "/system/fault-injection", label: "故障注入" },
     ],
   },
 ];

@@ -63,7 +63,7 @@ export function LoginPage({ onSubmit }: LoginPageProps) {
           DataPivot
         </Typography.Title>
         <Typography.Paragraph type="secondary" style={{ marginBottom: 24 }}>
-          Agent 原生数据中台
+          数据中台
         </Typography.Paragraph>
 
         {error ? (

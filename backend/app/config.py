@@ -59,10 +59,6 @@ class Settings(BaseSettings):
     ds_worker_group: str = "default"
     ds_timeout_s: int = 30
 
-    embedding_dim: int = 1536
-    model_daily_call_limit: int = 1000
-    model_daily_token_limit: int = 200000
-    qa_demo_fallback: bool = True
 
     @field_validator("secret_key")
     @classmethod

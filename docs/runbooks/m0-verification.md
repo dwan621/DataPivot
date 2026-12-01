@@ -2,7 +2,7 @@
 
 - 日期：2026-12-01
 - 状态：**M0 完成。`make up-infra-lite` 六服务冷启动成功；Smoke 与 Playwright E2E 通过；MinIO 本地镜像健康；`m0-foundation` tag 已打**
-- 环境：Windows 11、Docker 27.5.1、Docker Compose v2.32.4、Node 24.16、pnpm 11.21、Python 3.12（uv）、PostgreSQL 16 + pgvector（127.0.0.1:55434）
+- 环境：Windows 11、Docker 27.5.1、Docker Compose v2.32.4、Node 24.16、pnpm 11.21、Python 3.12（uv）、PostgreSQL 16（127.0.0.1:55434）
 
 ## 已验证
 
@@ -89,7 +89,7 @@ Makefile 注意事项：Windows 下 `docker` 是 shell wrapper，`make` 的 sh �
 
 ## 已知裁决
 
-- PostgreSQL 使用 `pgvector/pgvector:pg16`：`postgres:16-alpine` 不含 vector 扩展。
+- PostgreSQL 使用 `postgres:16-alpine`；本项目不再需要向量扩展。
 - 宿主端口使用 55434：本机原生 PostgreSQL 占用 5432。
 - Playwright 使用本机 Chrome；Vitest 排除 `tests/e2e`。
 - MinIO 在 `/readyz` 中显式报错，Smoke 以警告形式放行。

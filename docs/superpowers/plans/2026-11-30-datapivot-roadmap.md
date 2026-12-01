@@ -1,3 +1,5 @@
+> **范围变更（2026-12-01）**：项目已收缩为纯数据中台，M2 运维 Agent 与 M3 AI 中台及其代码、测试、页面、文档已移除。以下 M2/M3 内容仅保留为历史记录。
+
 # DataPivot Implementation Roadmap (M0–M4)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

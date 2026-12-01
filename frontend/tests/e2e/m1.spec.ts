@@ -15,7 +15,7 @@ test("M1 pages load for admin", async ({ page }) => {
   await page.getByLabel("用户名").fill("admin");
   await page.getByLabel("密码").fill("123456");
   await page.getByRole("button", { name: /登\s*录/ }).click();
-  await expect(page).toHaveURL(/\/ops$/);
+  await expect(page).toHaveURL(/\/assets\/dashboard$/);
 
   for (const [path, title] of PAGES) {
     await page.goto(path);

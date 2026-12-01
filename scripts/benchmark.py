@@ -13,8 +13,7 @@ ROUNDS = int(os.getenv("BENCH_ROUNDS", "20"))
 THRESHOLDS_MS: dict[str, float] = {
     "healthz": 100.0,
     "metrics": 500.0,
-    "knowledge_search": 1500.0,
-    "qa_ask": 3000.0,
+    "dashboard": 500.0,
 }
 
 
@@ -49,29 +48,14 @@ def main() -> int:
         headers = {"Authorization": f"Bearer {token}"}
 
         checks = [
-            measure(
-                "healthz",
-                lambda: client.get("/healthz"),
-            ),
+            measure("healthz", lambda: client.get("/healthz")),
             measure(
                 "metrics",
                 lambda: client.get("/api/v1/metrics", headers=headers),
             ),
             measure(
-                "knowledge_search",
-                lambda: client.post(
-                    "/api/v1/ai/knowledge/search",
-                    headers=headers,
-                    json={"query": "回款率口径", "top_k": 3},
-                ),
-            ),
-            measure(
-                "qa_ask",
-                lambda: client.post(
-                    "/api/v1/qa/ask",
-                    headers=headers,
-                    json={"question": "数据分级与共享规范是什么？"},
-                ),
+                "dashboard",
+                lambda: client.get("/api/v1/dashboards/project-ops", headers=headers),
             ),
         ]
     print(f"rounds={ROUNDS} base_url={BASE_URL}")
