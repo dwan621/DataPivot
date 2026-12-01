@@ -1020,7 +1020,7 @@
           "13",
           "15"
         ],
-        "status": "done",
+        "status": "cancelled",
         "subtasks": [
           {
             "id": 1,
@@ -1083,7 +1083,7 @@
             "parentId": "undefined"
           }
         ],
-        "updatedAt": "2026-11-30T14:57:00.339Z"
+        "updatedAt": "2026-12-01T15:22:52.861Z"
       },
       {
         "id": "18",
@@ -1095,7 +1095,7 @@
         "dependencies": [
           "17"
         ],
-        "status": "in-progress",
+        "status": "cancelled",
         "subtasks": [
           {
             "id": 1,
@@ -1156,7 +1156,7 @@
             "parentId": "undefined"
           }
         ],
-        "updatedAt": "2026-11-30T14:57:03.897Z"
+        "updatedAt": "2026-12-01T15:22:52.874Z"
       },
       {
         "id": "19",
@@ -1168,7 +1168,7 @@
         "dependencies": [
           "18"
         ],
-        "status": "in-progress",
+        "status": "cancelled",
         "subtasks": [
           {
             "id": 1,
@@ -1230,7 +1230,7 @@
             "parentId": "undefined"
           }
         ],
-        "updatedAt": "2026-11-30T14:57:03.908Z"
+        "updatedAt": "2026-12-01T15:22:52.885Z"
       },
       {
         "id": "20",
@@ -1243,7 +1243,7 @@
           "18",
           "19"
         ],
-        "status": "in-progress",
+        "status": "cancelled",
         "subtasks": [
           {
             "id": 1,
@@ -1306,7 +1306,7 @@
             "parentId": "undefined"
           }
         ],
-        "updatedAt": "2026-11-30T14:57:03.919Z"
+        "updatedAt": "2026-12-01T15:22:52.895Z"
       },
       {
         "id": "21",
@@ -1318,7 +1318,7 @@
         "dependencies": [
           "15"
         ],
-        "status": "done",
+        "status": "cancelled",
         "subtasks": [
           {
             "id": 1,
@@ -1381,7 +1381,7 @@
             "parentId": "undefined"
           }
         ],
-        "updatedAt": "2026-11-30T14:57:00.349Z"
+        "updatedAt": "2026-12-01T15:22:52.905Z"
       },
       {
         "id": "22",
@@ -1394,7 +1394,7 @@
           "14",
           "21"
         ],
-        "status": "done",
+        "status": "cancelled",
         "subtasks": [
           {
             "id": 1,
@@ -1457,7 +1457,7 @@
             "parentId": "undefined"
           }
         ],
-        "updatedAt": "2026-11-30T14:57:00.358Z"
+        "updatedAt": "2026-12-01T15:22:52.914Z"
       },
       {
         "id": "23",
@@ -1645,9 +1645,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-01T13:33:45.042Z",
+      "lastModified": "2026-12-01T15:22:52.914Z",
       "taskCount": 32,
-      "completedCount": 27,
+      "completedCount": 24,
       "tags": [
         "master"
       ]
