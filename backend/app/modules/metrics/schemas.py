@@ -1,6 +1,6 @@
 import uuid
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -37,6 +37,43 @@ class MetricCreate(BaseModel):
     dimensions: list[str] = Field(default_factory=list)
 
 
+class DimensionUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=128)
+    source_table: str | None = Field(default=None, min_length=1, max_length=128)
+    source_column: str | None = Field(default=None, min_length=1, max_length=128)
+    type: str | None = None
+    description: str | None = None
+
+
+class MetricUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=128)
+    type: str | None = None
+    description: str | None = None
+    formula: str | None = None
+    sql_template: str | None = Field(default=None, min_length=1)
+    source_tables: list[str] | None = None
+    owner: str | None = None
+    dimensions: list[str] | None = None
+    changelog: str | None = None
+
+
+class MetricCertificationUpdate(BaseModel):
+    certification: Literal["draft", "certified", "deprecated"]
+
+
+class MetricVersionRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    metric_id: uuid.UUID
+    version: int
+    formula: str | None
+    sql_template: str
+    source_tables: list[str]
+    changelog: str | None
+    created_at: datetime
+
+
 class MetricRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -52,6 +89,7 @@ class MetricRead(BaseModel):
     certification: str
     current_version: int
     status: str
+    dimensions: list[DimensionRead]
     created_at: datetime
 
 

@@ -29,7 +29,7 @@ TABLE_ORDER = [
 
 DEFAULT_DSN = os.getenv(
     "MYSQL_SOURCE_URL",
-    "mysql+pymysql://datapivot_src:datapivot_src@127.0.0.1:3306/datapivot_source",
+    "mysql+pymysql://datapivot_src:datapivot_src@127.0.0.1:13308/datapivot_source",
 )
 
 

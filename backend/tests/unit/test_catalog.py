@@ -31,9 +31,7 @@ def test_datasource_password_is_encrypted(client, admin_token):
     assert "password" not in body
 
     with get_session_factory()() as db:
-        datasource = db.scalar(
-            select(DataSource).where(DataSource.id == uuid.UUID(body["id"]))
-        )
+        datasource = db.scalar(select(DataSource).where(DataSource.id == uuid.UUID(body["id"])))
         assert datasource is not None
         assert datasource.password_enc != "secret-password"
         assert decrypt_secret(datasource.password_enc) == "secret-password"
@@ -90,3 +88,19 @@ def test_catalog_sync_creates_assets(client, admin_token):
     )
     assert search.status_code == 200
     assert len(search.json()) == 1
+
+    filtered = client.get(
+        "/api/v1/catalog/tables",
+        params={"layer": "ods", "owner": "source:sync-src"},
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert filtered.status_code == 200
+    assert filtered.json()["total"] == 1
+
+    empty = client.get(
+        "/api/v1/catalog/tables",
+        params={"layer": "dws"},
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert empty.status_code == 200
+    assert empty.json()["total"] == 0

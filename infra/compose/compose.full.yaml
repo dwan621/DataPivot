@@ -28,6 +28,11 @@ services:
     environment:
       FE_SERVERS: fe1:172.29.0.2:9010
       FE_ID: "1"
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        sed -i 's|^JAVA_OPTS_FOR_JDK_17=.*|JAVA_OPTS_FOR_JDK_17="-Xms1024m -Xmx1536m -Dfile.encoding=UTF-8"|' /opt/apache-doris/fe/conf/fe.conf
+        exec bash /usr/local/bin/init_fe.sh
     ports:
       - "8030:8030"
       - "9030:9030"
@@ -46,7 +51,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 30
-    mem_limit: 2g
+    mem_limit: 3g
 
   doris-be:
     image: ${DORIS_BE_IMAGE}

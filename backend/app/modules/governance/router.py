@@ -9,8 +9,10 @@ from app.modules.governance.schemas import (
     QualityResultRead,
     QualityRuleCreate,
     QualityRuleRead,
+    QualityRuleUpdate,
     StandardDictCreate,
     StandardDictRead,
+    StandardDictUpdate,
 )
 from app.modules.governance.service import GovernanceService
 from app.security.current_user import DbDep
@@ -34,9 +36,7 @@ ServiceDep = Annotated[GovernanceService, Depends(get_governance_service)]
     response_model=QualityRuleRead,
     status_code=status.HTTP_201_CREATED,
 )
-def create_rule(
-    payload: QualityRuleCreate, _: WriteUser, service: ServiceDep
-) -> QualityRuleRead:
+def create_rule(payload: QualityRuleCreate, _: WriteUser, service: ServiceDep) -> QualityRuleRead:
     return QualityRuleRead.model_validate(service.create_rule(payload))
 
 
@@ -49,6 +49,18 @@ def list_rules(
 ) -> list[QualityRuleRead]:
     items, _total = service.list_rules(limit=page_size, offset=(page - 1) * page_size)
     return [QualityRuleRead.model_validate(item) for item in items]
+
+
+@router.put("/quality/rules/{rule_id}", response_model=QualityRuleRead)
+def update_rule(
+    rule_id: str, payload: QualityRuleUpdate, _: WriteUser, service: ServiceDep
+) -> QualityRuleRead:
+    return QualityRuleRead.model_validate(service.update_rule(rule_id, payload))
+
+
+@router.delete("/quality/rules/{rule_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_rule(rule_id: str, _: WriteUser, service: ServiceDep) -> None:
+    service.delete_rule(rule_id)
 
 
 @router.post("/quality/rules/{rule_id}/run", response_model=QualityResultRead)
@@ -72,12 +84,22 @@ def list_results(
     response_model=StandardDictRead,
     status_code=status.HTTP_201_CREATED,
 )
-def create_dict(
-    payload: StandardDictCreate, _: WriteUser, service: ServiceDep
-) -> StandardDictRead:
+def create_dict(payload: StandardDictCreate, _: WriteUser, service: ServiceDep) -> StandardDictRead:
     return StandardDictRead.model_validate(service.create_dict(payload))
 
 
 @router.get("/standards/dicts", response_model=list[StandardDictRead])
 def list_dicts(_: ReadUser, service: ServiceDep) -> list[StandardDictRead]:
     return [StandardDictRead.model_validate(item) for item in service.list_dicts()]
+
+
+@router.put("/standards/dicts/{dict_id}", response_model=StandardDictRead)
+def update_dict(
+    dict_id: str, payload: StandardDictUpdate, _: WriteUser, service: ServiceDep
+) -> StandardDictRead:
+    return StandardDictRead.model_validate(service.update_dict(dict_id, payload))
+
+
+@router.delete("/standards/dicts/{dict_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_dict(dict_id: str, _: WriteUser, service: ServiceDep) -> None:
+    service.delete_dict(dict_id)

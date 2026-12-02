@@ -1,15 +1,27 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuthStore } from "../features/auth/authStore";
 import { apiFetch } from "./client";
 
-export function useApi<T>(path: string, key: string[] = [path]) {
+interface UseApiOptions {
+  refetchInterval?:
+    number | false | ((query: { state: { data: unknown } }) => number | false | undefined);
+}
+
+export function useApi<T>(path: string, key: string[] = [path], options: UseApiOptions = {}) {
   const token = useAuthStore((state) => state.accessToken);
   return useQuery({
     queryKey: key,
     queryFn: () => apiFetch<T>(path, {}, token),
     enabled: Boolean(token),
+    refetchInterval: options.refetchInterval as never,
   });
+}
+
+/** 任一写操作成功后调用，让所有活跃查询重新拉取，避免跨页数据过期。 */
+export function useRefreshAll() {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries();
 }
 
 export async function apiPost<T>(path: string, body: unknown, token: string | null): Promise<T> {

@@ -6,6 +6,7 @@ import {
   loadTokens,
   loginRequest,
   saveTokens,
+  setUnauthorizedHandler,
   type CurrentUser,
 } from "../../api/client";
 
@@ -90,3 +91,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     return get().user?.permissions.includes(code) ?? false;
   },
 }));
+
+setUnauthorizedHandler(() => {
+  useAuthStore.getState().logout();
+});

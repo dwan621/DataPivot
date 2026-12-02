@@ -12,6 +12,7 @@ from app.errors import ApiError
 from app.integrations.doris import DorisClient
 from app.integrations.doris_ddl import OdsColumnSpec, build_ods_ddl
 from app.integrations.mysql_source import MySqlIntrospector, SourceColumnSpec
+from app.modules.catalog.lineage_service import LineageService
 from app.modules.catalog.models import DataSource
 from app.modules.catalog.service import build_introspector
 from app.modules.ingestion.models import (
@@ -102,10 +103,7 @@ class IngestionService:
         total = int(self.db.scalar(select(func.count()).select_from(IngestionTask)) or 0)
         items = list(
             self.db.scalars(
-                select(IngestionTask)
-                .order_by(IngestionTask.name)
-                .offset(offset)
-                .limit(limit)
+                select(IngestionTask).order_by(IngestionTask.name).offset(offset).limit(limit)
             )
         )
         return items, total
@@ -207,14 +205,10 @@ class IngestionService:
                     table_ready = True
                 mapped = []
                 for row in batch:
-                    mapped_row = self._map_row(
-                        row, columns, task.mapping, task.transform
-                    )
+                    mapped_row = self._map_row(row, columns, task.mapping, task.transform)
                     mapped_row["dt"] = _partition_value(row, columns)
                     mapped.append(mapped_row)
-                rows_written += self.doris.stream_load(
-                    task.target_table, mapped, target_names
-                )
+                rows_written += self.doris.stream_load(task.target_table, mapped, target_names)
                 rows_read += len(batch)
                 if watermark_column:
                     latest = max(str(row[watermark_column]) for row in batch)
@@ -233,4 +227,8 @@ class IngestionService:
             run.finished_at = datetime.now(UTC)
         self.db.commit()
         self.db.refresh(run)
+        if run.status == "succeeded":
+            LineageService(self.db).record_edge(
+                task.source_table, task.target_table, job_id=str(task.id)
+            )
         return run

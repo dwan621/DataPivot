@@ -85,10 +85,18 @@ def list_tables(
     _: ReadUser,
     service: ServiceDep,
     q: str | None = None,
+    layer: str | None = None,
+    owner: str | None = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=200)] = 20,
 ) -> TableList:
-    items, total = service.list_tables(q=q, limit=page_size, offset=(page - 1) * page_size)
+    items, total = service.list_tables(
+        q=q,
+        limit=page_size,
+        offset=(page - 1) * page_size,
+        layer=layer,
+        owner=owner,
+    )
     return TableList(
         items=[TableRead.model_validate(item) for item in items],
         total=total,
@@ -111,7 +119,6 @@ def search_tables(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> list[TableRead]:
     return [TableRead.model_validate(item) for item in service.search(q, limit)]
-
 
 
 @router.get("/catalog/lineage/{table}")

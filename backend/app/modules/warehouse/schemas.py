@@ -26,7 +26,29 @@ class WarehouseModelRead(BaseModel):
     partition_column: str
     bucket_count: int
     status: str
+    owner: str | None = None
     created_at: datetime
+
+
+class WarehouseModelUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=128)
+    layer: Literal["dwd", "dws", "ads"] | None = None
+    description: str | None = None
+    columns: list[dict[str, Any]] | None = None
+    partition_column: str | None = None
+    bucket_count: int | None = Field(default=None, ge=1, le=64)
+    owner: str | None = None
+
+
+class SqlPreviewRequest(BaseModel):
+    sql: str = Field(min_length=1)
+    limit: int = Field(default=100, ge=1, le=500)
+
+
+class QueryResult(BaseModel):
+    columns: list[str]
+    rows: list[list[Any]]
+    sql: str
 
 
 class WarehouseModelList(BaseModel):

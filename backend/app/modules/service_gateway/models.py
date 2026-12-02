@@ -21,9 +21,7 @@ class DataApi(Base, TimestampMixin):
     metric_code: Mapped[str | None] = mapped_column(String(128), nullable=True)
     sql_template: Mapped[str | None] = mapped_column(Text, nullable=True)
     params_schema: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
-    response_schema: Mapped[dict[str, Any]] = mapped_column(
-        JSONB, nullable=False, default=dict
-    )
+    response_schema: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="active")
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     cache_ttl: Mapped[int] = mapped_column(Integer, nullable=False, default=60)

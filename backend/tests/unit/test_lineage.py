@@ -29,3 +29,14 @@ def test_lineage_service_records_and_walks(db_session):
     graph = service.upstream("dwd_project")
     assert "ods_project" in graph.nodes
     assert any(edge["source"] == "ods_project" for edge in graph.edges)
+
+
+def test_lineage_service_records_manual_edge(db_session):
+    from app.modules.catalog.lineage_service import LineageService
+
+    service = LineageService(db_session)
+    service.record_edge("mysql_orders", "ods_orders", job_id="ingest-1")
+    service.record_edge("mysql_orders", "ods_orders", job_id="ingest-1")
+    graph = service.downstream("mysql_orders")
+    assert "ods_orders" in graph.nodes
+    assert len(graph.edges) == 1

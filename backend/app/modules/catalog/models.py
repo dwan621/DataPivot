@@ -58,9 +58,7 @@ class TableAsset(Base, TimestampMixin):
     owner: Mapped[str | None] = mapped_column(String(128), nullable=True)
     tags: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     row_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    last_loaded_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    last_loaded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="active")
 
     datasource: Mapped[DataSource] = relationship(back_populates="tables")

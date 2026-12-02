@@ -7,8 +7,10 @@ from app.modules.service_gateway.schemas import (
     ApiCallLogRead,
     ApiKeyCreate,
     ApiKeyCreated,
+    ApiKeyRead,
     DataApiCreate,
     DataApiRead,
+    DataApiUpdate,
     InvokeRequest,
     InvokeResponse,
 )
@@ -33,9 +35,7 @@ GatewayDep = Annotated[ServiceGateway, Depends(get_gateway)]
     response_model=DataApiRead,
     status_code=status.HTTP_201_CREATED,
 )
-def create_api(
-    payload: DataApiCreate, _: WriteUser, service: GatewayDep
-) -> DataApiRead:
+def create_api(payload: DataApiCreate, _: WriteUser, service: GatewayDep) -> DataApiRead:
     return DataApiRead.model_validate(service.create_api(payload))
 
 
@@ -50,10 +50,28 @@ def list_apis(
     return [DataApiRead.model_validate(item) for item in items]
 
 
+@router.put("/data-apis/{code}", response_model=DataApiRead)
+def update_api(code: str, payload: DataApiUpdate, _: WriteUser, service: GatewayDep) -> DataApiRead:
+    return DataApiRead.model_validate(service.update_api(code, payload))
+
+
+@router.delete("/data-apis/{code}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_api(code: str, _: WriteUser, service: GatewayDep) -> None:
+    service.delete_api(code)
+
+
+@router.get("/data-apis/keys", response_model=list[ApiKeyRead])
+def list_keys(_: ReadUser, service: GatewayDep) -> list[ApiKeyRead]:
+    return [ApiKeyRead.model_validate(item) for item in service.list_keys()]
+
+
+@router.delete("/data-apis/keys/{key_id}", status_code=status.HTTP_204_NO_CONTENT)
+def revoke_key(key_id: str, _: WriteUser, service: GatewayDep) -> None:
+    service.revoke_key(key_id)
+
+
 @router.post("/data-apis/keys", response_model=ApiKeyCreated, status_code=201)
-def create_key(
-    payload: ApiKeyCreate, user: WriteUser, service: GatewayDep
-) -> ApiKeyCreated:
+def create_key(payload: ApiKeyCreate, user: WriteUser, service: GatewayDep) -> ApiKeyCreated:
     return service.create_key(payload.name, user.username)
 
 

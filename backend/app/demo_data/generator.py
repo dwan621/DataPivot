@@ -263,10 +263,13 @@ def _make_settlements(
     rng: random.Random, count: int, contracts: list[dict], start: date, end: date
 ) -> list[dict]:
     rows: list[dict] = []
+    count = min(count, len(contracts) * 4)
     for index in range(1, count + 1):
         contract = contracts[(index - 1) % len(contracts)]
         settlement_date = _random_date(rng, start, end)
-        amount = _amount(rng, 50_000, 6_000_000)
+        amount = round(
+            float(contract["contract_amount"]) * rng.uniform(0.12, 0.28), 2
+        )
         status = "approved" if index % 3 else "submitted"
         rows.append(
             {
@@ -294,6 +297,7 @@ def _make_payments(
     end: date,
 ) -> list[dict]:
     rows: list[dict] = []
+    count = min(count, len(settlements) * 2)
     for index in range(1, count + 1):
         contract = contracts[(index - 1) % len(contracts)]
         settlement = settlements[(index - 1) % len(settlements)]
@@ -304,7 +308,9 @@ def _make_payments(
                 "contract_id": contract["contract_id"],
                 "settlement_id": settlement["settlement_id"],
                 "payment_date": _random_date(rng, start, end),
-                "payment_amount": _amount(rng, 10_000, 3_000_000),
+                "payment_amount": round(
+                    float(settlement["settlement_amount"]) * rng.uniform(0.25, 0.55), 2
+                ),
                 "payment_type": names.PAYMENT_TYPES[index % len(names.PAYMENT_TYPES)],
                 "payer_name": f"{names.CUSTOMER_PREFIXES[index % len(names.CUSTOMER_PREFIXES)]}"
                 f"客户{index:03d}",
@@ -325,6 +331,7 @@ def _make_costs(
     end: date,
 ) -> list[dict]:
     rows: list[dict] = []
+    count = min(count, len(projects) * 20)
     for index in range(1, count + 1):
         project = projects[(index - 1) % len(projects)]
         supplier = suppliers[(index - 1) % len(suppliers)]
@@ -334,7 +341,9 @@ def _make_costs(
                 "project_id": project["project_id"],
                 "cost_date": _random_date(rng, start, end),
                 "cost_type": names.COST_TYPES[index % len(names.COST_TYPES)],
-                "amount": _amount(rng, 1_000, 800_000),
+                "amount": round(
+                    float(project["budget_cost"]) * rng.uniform(0.05, 0.35), 2
+                ),
                 "supplier_id": supplier["supplier_id"],
                 "description": f"{project['project_name']}成本{index:05d}",
                 "created_at": _random_datetime(rng, start, end),

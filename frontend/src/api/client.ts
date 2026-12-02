@@ -15,6 +15,12 @@ export interface CurrentUser {
 
 const TOKEN_KEY = "datapivot.tokens";
 
+let unauthorizedHandler: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -64,6 +70,7 @@ export async function apiFetch<T>(
     }
     if (response.status === 401) {
       clearTokens();
+      unauthorizedHandler?.();
     }
     throw new ApiError(
       response.status,
@@ -77,10 +84,7 @@ export async function apiFetch<T>(
   return (await response.json()) as T;
 }
 
-export async function loginRequest(
-  username: string,
-  password: string,
-): Promise<TokenBundle> {
+export async function loginRequest(username: string, password: string): Promise<TokenBundle> {
   return apiFetch<TokenBundle>("/auth/login", {
     method: "POST",
     body: JSON.stringify({ username, password }),

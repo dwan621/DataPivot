@@ -398,7 +398,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/metrics/{code}/query": {
+    "/api/v1/metrics/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Metric */
+        get: operations["get_metric_api_v1_metrics__code__get"];
+        /** Update Metric */
+        put: operations["update_metric_api_v1_metrics__code__put"];
+        post?: never;
+        /** Delete Metric */
+        delete: operations["delete_metric_api_v1_metrics__code__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/metrics/{code}/certify": {
         parameters: {
             query?: never;
             header?: never;
@@ -407,8 +426,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Query Metric */
-        post: operations["query_metric_api_v1_metrics__code__query_post"];
+        /** Certify Metric */
+        post: operations["certify_metric_api_v1_metrics__code__certify_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -422,10 +441,45 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List Versions */
+        get: operations["list_versions_api_v1_metrics__code__versions_get"];
         put?: never;
         /** Create Version */
         post: operations["create_version_api_v1_metrics__code__versions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/metrics/{code}/lineage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Metric Lineage */
+        get: operations["metric_lineage_api_v1_metrics__code__lineage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/metrics/{code}/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Query Metric */
+        post: operations["query_metric_api_v1_metrics__code__query_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -445,6 +499,24 @@ export interface paths {
         /** Create Dimension */
         post: operations["create_dimension_api_v1_dimensions_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dimensions/{dimension_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Dimension */
+        put: operations["update_dimension_api_v1_dimensions__dimension_id__put"];
+        post?: never;
+        /** Delete Dimension */
+        delete: operations["delete_dimension_api_v1_dimensions__dimension_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -521,7 +593,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/data-apis/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Api */
+        put: operations["update_api_api_v1_data_apis__code__put"];
+        post?: never;
+        /** Delete Api */
+        delete: operations["delete_api_api_v1_data_apis__code__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/data-apis/keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Keys */
+        get: operations["list_keys_api_v1_data_apis_keys_get"];
+        put?: never;
+        /** Create Key */
+        post: operations["create_key_api_v1_data_apis_keys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-apis/keys/{key_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -530,9 +638,9 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create Key */
-        post: operations["create_key_api_v1_data_apis_keys_post"];
-        delete?: never;
+        post?: never;
+        /** Revoke Key */
+        delete: operations["revoke_key_api_v1_data_apis_keys__key_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -642,6 +750,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/quality/rules/{rule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Rule */
+        put: operations["update_rule_api_v1_quality_rules__rule_id__put"];
+        post?: never;
+        /** Delete Rule */
+        delete: operations["delete_rule_api_v1_quality_rules__rule_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/quality/rules/{rule_id}/run": {
         parameters: {
             query?: never;
@@ -694,6 +820,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/standards/dicts/{dict_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Dict */
+        put: operations["update_dict_api_v1_standards_dicts__dict_id__put"];
+        post?: never;
+        /** Delete Dict */
+        delete: operations["delete_dict_api_v1_standards_dicts__dict_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/warehouse/models": {
         parameters: {
             query?: never;
@@ -721,6 +865,57 @@ export interface paths {
         };
         /** Preview Ddl */
         get: operations["preview_ddl_api_v1_warehouse_models__model_id__ddl_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/models/{model_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Model */
+        put: operations["update_model_api_v1_warehouse_models__model_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/sql/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Sql */
+        post: operations["preview_sql_api_v1_warehouse_sql_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouse/tables/{table_name}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Table */
+        get: operations["preview_table_api_v1_warehouse_tables__table_name__preview_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -792,6 +987,40 @@ export interface paths {
         put?: never;
         /** Run Etl Task */
         post: operations["run_etl_task_api_v1_warehouse_etl_tasks__task_id__run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduler/workflows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Workflows */
+        get: operations["list_workflows_api_v1_scheduler_workflows_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scheduler/workflows/{workflow_id}/trigger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trigger Workflow */
+        post: operations["trigger_workflow_api_v1_scheduler_workflows__workflow_id__trigger_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -970,6 +1199,25 @@ export interface components {
             /** Key Prefix */
             key_prefix: string;
         };
+        /** ApiKeyRead */
+        ApiKeyRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Key Prefix */
+            key_prefix: string;
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** AuditLogRead */
         AuditLogRead: {
             /**
@@ -1065,6 +1313,10 @@ export interface components {
             metric_code?: string | null;
             /** Sql Template */
             sql_template?: string | null;
+            /** Params Schema */
+            params_schema?: {
+                [key: string]: unknown;
+            };
             /**
              * Cache Ttl
              * @default 60
@@ -1091,10 +1343,39 @@ export interface components {
             type: string;
             /** Metric Code */
             metric_code: string | null;
+            /** Sql Template */
+            sql_template: string | null;
+            /** Params Schema */
+            params_schema: {
+                [key: string]: unknown;
+            };
             /** Status */
             status: string;
             /** Version */
             version: number;
+            /** Cache Ttl */
+            cache_ttl: number;
+            /** Rate Limit Per Min */
+            rate_limit_per_min: number;
+        };
+        /** DataApiUpdate */
+        DataApiUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Status */
+            status?: string | null;
+            /** Metric Code */
+            metric_code?: string | null;
+            /** Sql Template */
+            sql_template?: string | null;
+            /** Params Schema */
+            params_schema?: {
+                [key: string]: unknown;
+            } | null;
+            /** Cache Ttl */
+            cache_ttl?: number | null;
+            /** Rate Limit Per Min */
+            rate_limit_per_min?: number | null;
         };
         /** DataPolicyCreate */
         DataPolicyCreate: {
@@ -1269,6 +1550,19 @@ export interface components {
             source_column: string;
             /** Type */
             type: string;
+        };
+        /** DimensionUpdate */
+        DimensionUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Source Table */
+            source_table?: string | null;
+            /** Source Column */
+            source_column?: string | null;
+            /** Type */
+            type?: string | null;
+            /** Description */
+            description?: string | null;
         };
         /** EnvironmentInfo */
         EnvironmentInfo: {
@@ -1530,6 +1824,14 @@ export interface components {
             /** Permissions */
             permissions: string[];
         };
+        /** MetricCertificationUpdate */
+        MetricCertificationUpdate: {
+            /**
+             * Certification
+             * @enum {string}
+             */
+            certification: "draft" | "certified" | "deprecated";
+        };
         /** MetricCreate */
         MetricCreate: {
             /** Code */
@@ -1618,11 +1920,34 @@ export interface components {
             current_version: number;
             /** Status */
             status: string;
+            /** Dimensions */
+            dimensions: components["schemas"]["DimensionRead"][];
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+        };
+        /** MetricUpdate */
+        MetricUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Type */
+            type?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Formula */
+            formula?: string | null;
+            /** Sql Template */
+            sql_template?: string | null;
+            /** Source Tables */
+            source_tables?: string[] | null;
+            /** Owner */
+            owner?: string | null;
+            /** Dimensions */
+            dimensions?: string[] | null;
+            /** Changelog */
+            changelog?: string | null;
         };
         /** MetricVersionCreate */
         MetricVersionCreate: {
@@ -1634,6 +1959,34 @@ export interface components {
             source_tables?: string[];
             /** Changelog */
             changelog?: string | null;
+        };
+        /** MetricVersionRead */
+        MetricVersionRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Metric Id
+             * Format: uuid
+             */
+            metric_id: string;
+            /** Version */
+            version: number;
+            /** Formula */
+            formula: string | null;
+            /** Sql Template */
+            sql_template: string;
+            /** Source Tables */
+            source_tables: string[];
+            /** Changelog */
+            changelog: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** PasswordReset */
         PasswordReset: {
@@ -1735,6 +2088,16 @@ export interface components {
             column_name: string | null;
             /** Rule Type */
             rule_type: string;
+            /** Config */
+            config: {
+                [key: string]: unknown;
+            };
+            /** Threshold */
+            threshold: number | null;
+            /** Schedule Cron */
+            schedule_cron: string | null;
+            /** Owner */
+            owner: string | null;
             /** Enabled */
             enabled: boolean;
             /**
@@ -1742,6 +2105,38 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** QualityRuleUpdate */
+        QualityRuleUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Table Name */
+            table_name?: string | null;
+            /** Column Name */
+            column_name?: string | null;
+            /** Rule Type */
+            rule_type?: string | null;
+            /** Config */
+            config?: {
+                [key: string]: unknown;
+            } | null;
+            /** Threshold */
+            threshold?: number | null;
+            /** Schedule Cron */
+            schedule_cron?: string | null;
+            /** Owner */
+            owner?: string | null;
+            /** Enabled */
+            enabled?: boolean | null;
+        };
+        /** QueryResult */
+        QueryResult: {
+            /** Columns */
+            columns: string[];
+            /** Rows */
+            rows: unknown[][];
+            /** Sql */
+            sql: string;
         };
         /** RefreshRequest */
         RefreshRequest: {
@@ -1855,6 +2250,16 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** SqlPreviewRequest */
+        SqlPreviewRequest: {
+            /** Sql */
+            sql: string;
+            /**
+             * Limit
+             * @default 100
+             */
+            limit: number;
+        };
         /** StandardDictCreate */
         StandardDictCreate: {
             /** Code */
@@ -1877,6 +2282,13 @@ export interface components {
             name: string;
             /** Description */
             description: string | null;
+        };
+        /** StandardDictUpdate */
+        StandardDictUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
         };
         /** SyncRequest */
         SyncRequest: {
@@ -2084,11 +2496,32 @@ export interface components {
             bucket_count: number;
             /** Status */
             status: string;
+            /** Owner */
+            owner?: string | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+        };
+        /** WarehouseModelUpdate */
+        WarehouseModelUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Layer */
+            layer?: ("dwd" | "dws" | "ads") | null;
+            /** Description */
+            description?: string | null;
+            /** Columns */
+            columns?: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Partition Column */
+            partition_column?: string | null;
+            /** Bucket Count */
+            bucket_count?: number | null;
+            /** Owner */
+            owner?: string | null;
         };
     };
     responses: never;
@@ -2457,6 +2890,8 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string | null;
+                layer?: string | null;
+                owner?: string | null;
                 page?: number;
                 page_size?: number;
             };
@@ -2914,7 +3349,38 @@ export interface operations {
             };
         };
     };
-    query_metric_api_v1_metrics__code__query_post: {
+    get_metric_api_v1_metrics__code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_metric_api_v1_metrics__code__put: {
         parameters: {
             query?: never;
             header?: never;
@@ -2925,7 +3391,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MetricQueryRequest"];
+                "application/json": components["schemas"]["MetricUpdate"];
             };
         };
         responses: {
@@ -2935,7 +3401,102 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MetricQueryResponse"];
+                    "application/json": components["schemas"]["MetricRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_metric_api_v1_metrics__code__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    certify_metric_api_v1_metrics__code__certify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MetricCertificationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_versions_api_v1_metrics__code__versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricVersionRead"][];
                 };
             };
             /** @description Validation Error */
@@ -2973,6 +3534,74 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    metric_lineage_api_v1_metrics__code__lineage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    query_metric_api_v1_metrics__code__query_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MetricQueryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricQueryResponse"];
                 };
             };
             /** @description Validation Error */
@@ -3027,6 +3656,70 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DimensionRead"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_dimension_api_v1_dimensions__dimension_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dimension_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DimensionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DimensionRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_dimension_api_v1_dimensions__dimension_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dimension_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -3172,7 +3865,10 @@ export interface operations {
     };
     project_ops_dashboard_api_v1_dashboards_project_ops_get: {
         parameters: {
-            query?: never;
+            query?: {
+                start?: string | null;
+                end?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3186,6 +3882,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3255,6 +3960,90 @@ export interface operations {
             };
         };
     };
+    update_api_api_v1_data_apis__code__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataApiUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataApiRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_api_api_v1_data_apis__code__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_keys_api_v1_data_apis_keys_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiKeyRead"][];
+                };
+            };
+        };
+    };
     create_key_api_v1_data_apis_keys_post: {
         parameters: {
             query?: never;
@@ -3276,6 +4065,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiKeyCreated"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_key_api_v1_data_apis_keys__key_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -3519,6 +4337,70 @@ export interface operations {
             };
         };
     };
+    update_rule_api_v1_quality_rules__rule_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QualityRuleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityRuleRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_rule_api_v1_quality_rules__rule_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     run_rule_api_v1_quality_rules__rule_id__run_post: {
         parameters: {
             query?: never;
@@ -3635,6 +4517,70 @@ export interface operations {
             };
         };
     };
+    update_dict_api_v1_standards_dicts__dict_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dict_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StandardDictUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StandardDictRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_dict_api_v1_standards_dicts__dict_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dict_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_models_api_v1_warehouse_models_get: {
         parameters: {
             query?: {
@@ -3718,6 +4664,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DdlResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_model_api_v1_warehouse_models__model_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WarehouseModelUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarehouseModelRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_sql_api_v1_warehouse_sql_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SqlPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueryResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_table_api_v1_warehouse_tables__table_name__preview_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                table_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueryResult"];
                 };
             };
             /** @description Validation Error */
@@ -3889,11 +4936,75 @@ export interface operations {
             };
         };
     };
+    list_workflows_api_v1_scheduler_workflows_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulerWorkflowRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trigger_workflow_api_v1_scheduler_workflows__workflow_id__trigger_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workflow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulerRunRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_scheduler_runs_api_v1_scheduler_runs_get: {
         parameters: {
             query?: {
                 page?: number;
                 page_size?: number;
+                workflow_id?: string | null;
             };
             header?: never;
             path?: never;

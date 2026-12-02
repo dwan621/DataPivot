@@ -227,9 +227,7 @@ class FileService:
             ddl = build_ods_ddl(
                 target_table,
                 [
-                    OdsColumnSpec(
-                        target, _doris_type(column_types.get(source, "string")), True
-                    )
+                    OdsColumnSpec(target, _doris_type(column_types.get(source, "string")), True)
                     for target, source in effective.items()
                 ],
             )
@@ -242,8 +240,7 @@ class FileService:
                 (
                     str(record[source])[:10]
                     for source in effective.values()
-                    if source.endswith(("_date", "_at"))
-                    and record.get(source) is not None
+                    if source.endswith(("_date", "_at")) and record.get(source) is not None
                 ),
                 datetime.now(UTC).date().isoformat(),
             )

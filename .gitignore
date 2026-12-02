@@ -17,6 +17,7 @@ htmlcov/
 # node
 node_modules/
 dist/
+.demo/
 .vite/
 *.tsbuildinfo
 

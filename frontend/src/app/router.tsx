@@ -6,7 +6,9 @@ import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { IntegrationPage } from "../features/integration/IntegrationPage";
 import { MetricsPage } from "../features/metrics/MetricsPage";
 import { QualityPage } from "../features/quality/QualityPage";
+import { SchedulingPage } from "../features/scheduling/SchedulingPage";
 import { ServicesPage } from "../features/services/ServicesPage";
+import { StandardsPage } from "../features/standards/StandardsPage";
 import { WarehousePage } from "../features/warehouse/WarehousePage";
 import { ProtectedRoute } from "../features/auth/ProtectedRoute";
 import { useAuthStore } from "../features/auth/authStore";
@@ -15,11 +17,6 @@ import { AuditPage } from "../features/system/AuditPage";
 import { PoliciesPage } from "../features/system/PoliciesPage";
 import { SettingsPage } from "../features/system/SettingsPage";
 import { UsersPage } from "../features/system/UsersPage";
-import { PlaceholderPage } from "./PlaceholderPage";
-
-function page(title: string, description?: string) {
-  return <PlaceholderPage title={title} description={description} />;
-}
 
 function RoleHomeRedirect() {
   const user = useAuthStore((state) => state.user);
@@ -45,10 +42,10 @@ const router = createBrowserRouter([
       { index: true, element: <RoleHomeRedirect /> },
       { path: "dev/integration", element: <IntegrationPage /> },
       { path: "dev/warehouse", element: <WarehousePage /> },
-      { path: "dev/scheduling", element: page("调度中心") },
+      { path: "dev/scheduling", element: <SchedulingPage /> },
       { path: "governance/catalog", element: <CatalogPage /> },
       { path: "governance/quality", element: <QualityPage /> },
-      { path: "governance/standards", element: page("数据标准") },
+      { path: "governance/standards", element: <StandardsPage /> },
       { path: "assets/metrics", element: <MetricsPage /> },
       { path: "assets/services", element: <ServicesPage /> },
       { path: "assets/dashboard", element: <DashboardPage /> },

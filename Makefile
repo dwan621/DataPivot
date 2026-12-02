@@ -7,7 +7,7 @@ else
 PNPM ?= pnpm
 DOCKER ?= docker
 endif
-.PHONY: bootstrap lint typecheck test-backend test-frontend test up-infra-lite up-infra-full up-full down down-full api-client smoke-m0 e2e-m0 bench live-e2e-m1 ds-driver minio-image ci
+.PHONY: bootstrap lint typecheck test-backend test-frontend test up-infra-lite up-infra-full up-full down down-full api-client smoke-m0 e2e-m0 bench live-e2e-m1 ds-driver minio-image ci demo demo-stop demo-reset
 
 bootstrap:
 > cd backend && uv sync --all-extras
@@ -69,3 +69,13 @@ ds-driver:
 > bash scripts/fetch-ds-driver.sh
 
 ci: lint typecheck test
+
+demo:
+> bash scripts/demo.sh
+
+demo-reset:
+> bash scripts/demo-reset.sh
+
+demo-stop:
+> @if [ -f .demo/backend.pid ]; then kill $$(cat .demo/backend.pid) 2>/dev/null || true; rm -f .demo/backend.pid; fi
+> @if [ -f .demo/frontend.pid ]; then kill $$(cat .demo/frontend.pid) 2>/dev/null || true; rm -f .demo/frontend.pid; fi

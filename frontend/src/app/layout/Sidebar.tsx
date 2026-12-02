@@ -1,54 +1,37 @@
 import { Menu } from "antd";
 import type { MenuProps } from "antd";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-const items: MenuProps["items"] = [
-  {
-    key: "dev-group",
-    type: "group",
-    label: "数据开发",
-    children: [
-      { key: "/dev/integration", label: "数据集成" },
-      { key: "/dev/warehouse", label: "数仓开发" },
-      { key: "/dev/scheduling", label: "调度中心" },
-    ],
-  },
-  {
-    key: "governance-group",
-    type: "group",
-    label: "数据治理",
-    children: [
-      { key: "/governance/catalog", label: "元数据与血缘" },
-      { key: "/governance/quality", label: "数据质量" },
-      { key: "/governance/standards", label: "数据标准" },
-    ],
-  },
-  {
-    key: "assets-group",
-    type: "group",
-    label: "数据资产",
-    children: [
-      { key: "/assets/metrics", label: "指标中心" },
-      { key: "/assets/services", label: "数据服务" },
-      { key: "/assets/dashboard", label: "经营看板" },
-    ],
-  },
-  {
-    key: "system-group",
-    type: "group",
-    label: "系统",
-    children: [
-      { key: "/system/users", label: "用户与角色" },
-      { key: "/system/policies", label: "数据权限" },
-      { key: "/system/audit", label: "审计日志" },
-      { key: "/system/settings", label: "系统设置" },
-    ],
-  },
-];
+import { useAuthStore } from "../../features/auth/authStore";
+import { visibleNavGroups } from "../navigation";
 
-export function Sidebar() {
+export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const user = useAuthStore((state) => state.user);
+
+  const groups = useMemo(() => visibleNavGroups(user), [user]);
+  const groupKeys = useMemo(() => groups.map((group) => group.key), [groups]);
+  const [openKeys, setOpenKeys] = useState<string[]>(groupKeys);
+
+  useEffect(() => {
+    setOpenKeys((current) => {
+      const visible = current.filter((key) => groupKeys.includes(key));
+      return visible.length > 0 ? visible : groupKeys;
+    });
+  }, [groupKeys]);
+
+  const items: MenuProps["items"] = groups.map((group) => ({
+    key: group.key,
+    icon: group.icon,
+    label: group.label,
+    children: group.items.map((item) => ({
+      key: item.path,
+      icon: item.icon,
+      label: item.label,
+    })),
+  }));
 
   return (
     <Menu
@@ -56,8 +39,10 @@ export function Sidebar() {
       mode="inline"
       items={items}
       selectedKeys={[location.pathname]}
+      openKeys={collapsed ? undefined : openKeys}
+      onOpenChange={(keys) => setOpenKeys(keys as string[])}
       onClick={({ key }) => navigate(key)}
-      style={{ borderInlineEnd: 0 }}
+      style={{ borderInlineEnd: 0, background: "transparent" }}
     />
   );
 }

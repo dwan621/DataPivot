@@ -1,9 +1,9 @@
 import os
 
-from sqlalchemy import select
+from sqlalchemy import delete, or_, select
 
 from app.db import get_session_factory
-from app.models import Permission, Role, User
+from app.models import Permission, Role, User, role_permissions
 from app.security.passwords import hash_password
 
 PERMISSIONS: dict[str, str] = {
@@ -16,28 +16,41 @@ PERMISSIONS: dict[str, str] = {
     "catalog:read": "目录只读",
     "catalog:write": "目录管理",
     "metric:read": "指标只读",
+    "dashboard:read": "经营看板只读",
 }
 
 ROLE_PERMISSIONS: dict[str, tuple[str, list[str]]] = {
     "admin": ("平台管理员", list(PERMISSIONS)),
-    "ops": ("数据运维工程师", ["ops:read", "catalog:read", "metric:read"]),
+    "ops": (
+        "数据运维工程师",
+        ["ops:read", "catalog:read", "metric:read", "dashboard:read", "governance:write"],
+    ),
     "engineer": (
         "数据工程师",
         [
             "dev:write",
+            "ops:read",
             "governance:write",
             "metric:write",
             "service:write",
             "catalog:read",
             "catalog:write",
             "metric:read",
+            "dashboard:read",
         ],
     ),
     "analyst": (
         "数据分析师",
-        ["metric:write", "service:write", "catalog:read", "metric:read"],
+        [
+            "metric:write",
+            "service:write",
+            "ops:read",
+            "catalog:read",
+            "metric:read",
+            "dashboard:read",
+        ],
     ),
-    "viewer": ("业务用户", ["catalog:read", "metric:read"]),
+    "viewer": ("业务用户", ["catalog:read", "metric:read", "dashboard:read"]),
 }
 
 USERS: list[tuple[str, str, list[str]]] = [
@@ -63,6 +76,24 @@ def seed() -> None:
             else:
                 permission.name = name
             permissions[code] = permission
+
+        stale_permission_ids = list(
+            db.scalars(
+                select(Permission.id).where(
+                    or_(
+                        Permission.code.like("ai:%"),
+                        Permission.code.like("agent:%"),
+                    )
+                )
+            )
+        )
+        if stale_permission_ids:
+            db.execute(
+                delete(role_permissions).where(
+                    role_permissions.c.permission_id.in_(stale_permission_ids)
+                )
+            )
+            db.execute(delete(Permission).where(Permission.id.in_(stale_permission_ids)))
 
         roles: dict[str, Role] = {}
         for code, (name, permission_codes) in ROLE_PERMISSIONS.items():
@@ -92,7 +123,6 @@ def seed() -> None:
             user.roles = [roles[code] for code in role_codes]
 
         db.commit()
-
 
 
 if __name__ == "__main__":

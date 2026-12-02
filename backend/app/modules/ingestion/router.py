@@ -47,9 +47,7 @@ FileServiceDep = Annotated[FileService, Depends(get_file_service)]
     response_model=IngestionTaskRead,
     status_code=status.HTTP_201_CREATED,
 )
-def create_task(
-    payload: IngestionTaskCreate, _: DevUser, service: ServiceDep
-) -> IngestionTaskRead:
+def create_task(payload: IngestionTaskCreate, _: DevUser, service: ServiceDep) -> IngestionTaskRead:
     return IngestionTaskRead.model_validate(service.create_task(payload))
 
 
@@ -84,7 +82,6 @@ def list_runs(
         items=[IngestionRunRead.model_validate(item) for item in items],
         total=total,
     )
-
 
 
 @router.post(

@@ -25,8 +25,7 @@ class LineageService:
         if job_id:
             self.db.execute(delete(LineageEdge).where(LineageEdge.job_id == job_id))
         existing = {
-            (edge.source_id, edge.target_id)
-            for edge in self.db.scalars(select(LineageEdge))
+            (edge.source_id, edge.target_id) for edge in self.db.scalars(select(LineageEdge))
         }
         for edge in result.edges:
             if (edge.source, edge.target) in existing:
@@ -41,6 +40,27 @@ class LineageService:
                     job_id=job_id,
                 )
             )
+        self.db.commit()
+
+    def record_edge(self, source: str, target: str, job_id: str | None = None) -> None:
+        existing = self.db.scalar(
+            select(LineageEdge).where(
+                LineageEdge.source_id == source,
+                LineageEdge.target_id == target,
+            )
+        )
+        if existing is not None:
+            return
+        self.db.add(
+            LineageEdge(
+                source_type="table",
+                source_id=source,
+                target_type="table",
+                target_id=target,
+                edge_type="table",
+                job_id=job_id,
+            )
+        )
         self.db.commit()
 
     def _walk(self, table: str, depth: int, direction: str) -> LineageGraph:

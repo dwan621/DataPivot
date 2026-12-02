@@ -19,9 +19,7 @@ class WarehouseModel(Base, TimestampMixin):
     layer: Mapped[str] = mapped_column(String(16), nullable=False)
     description: Mapped[str | None] = mapped_column(String(512), nullable=True)
     columns: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, nullable=False, default=list)
-    partition_column: Mapped[str] = mapped_column(
-        String(64), nullable=False, default="stat_month"
-    )
+    partition_column: Mapped[str] = mapped_column(String(64), nullable=False, default="stat_month")
     bucket_count: Mapped[int] = mapped_column(Integer, nullable=False, default=4)
     owner: Mapped[str | None] = mapped_column(String(128), nullable=True)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="draft")

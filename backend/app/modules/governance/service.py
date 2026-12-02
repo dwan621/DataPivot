@@ -14,8 +14,16 @@ from app.modules.governance.models import (
     QualityRun,
     StandardDict,
 )
-from app.modules.governance.quality import evaluate_rule
-from app.modules.governance.schemas import QualityRuleCreate, StandardDictCreate
+from app.modules.governance.quality import (
+    evaluate_rule,
+    validate_rule_definition,
+)
+from app.modules.governance.schemas import (
+    QualityRuleCreate,
+    QualityRuleUpdate,
+    StandardDictCreate,
+    StandardDictUpdate,
+)
 
 
 class GovernanceService:
@@ -24,6 +32,10 @@ class GovernanceService:
         self.doris = doris
 
     def create_rule(self, payload: QualityRuleCreate) -> QualityRule:
+        try:
+            validate_rule_definition(payload.rule_type, payload.column_name, payload.config)
+        except ValueError as exc:
+            raise ApiError("invalid_rule", str(exc), status_code=400) from exc
         if self.db.scalar(select(QualityRule).where(QualityRule.name == payload.name)):
             raise ApiError("conflict", "质量规则名称已存在", status_code=409)
         rule = QualityRule(
@@ -56,13 +68,34 @@ class GovernanceService:
         total = int(self.db.scalar(select(func.count()).select_from(QualityRule)) or 0)
         items = list(
             self.db.scalars(
-                select(QualityRule)
-                .order_by(QualityRule.name)
-                .offset(offset)
-                .limit(limit)
+                select(QualityRule).order_by(QualityRule.name).offset(offset).limit(limit)
             )
         )
         return items, total
+
+    def update_rule(self, rule_id: str, payload: QualityRuleUpdate) -> QualityRule:
+        rule = self.get_rule(rule_id)
+        updates = payload.model_dump(exclude_unset=True)
+        new_name = updates.get("name")
+        if new_name and new_name != rule.name:
+            existing = self.db.scalar(select(QualityRule).where(QualityRule.name == new_name))
+            if existing:
+                raise ApiError("conflict", "质量规则名称已存在", status_code=409)
+        for key, value in updates.items():
+            setattr(rule, key, value)
+        try:
+            validate_rule_definition(rule.rule_type, rule.column_name, rule.config or {})
+        except ValueError as exc:
+            self.db.rollback()
+            raise ApiError("invalid_rule", str(exc), status_code=400) from exc
+        self.db.commit()
+        self.db.refresh(rule)
+        return rule
+
+    def delete_rule(self, rule_id: str) -> None:
+        rule = self.get_rule(rule_id)
+        self.db.delete(rule)
+        self.db.commit()
 
     def run_rule(self, rule_id: str) -> QualityResult:
         rule = self.get_rule(rule_id)
@@ -128,3 +161,26 @@ class GovernanceService:
 
     def list_dicts(self) -> list[StandardDict]:
         return list(self.db.scalars(select(StandardDict).order_by(StandardDict.code)))
+
+    def get_dict(self, dict_id: str) -> StandardDict:
+        try:
+            key = uuid.UUID(dict_id)
+        except ValueError as exc:
+            raise ApiError("invalid_id", "无效的字典 ID", status_code=400) from exc
+        item = self.db.get(StandardDict, key)
+        if item is None:
+            raise ApiError("not_found", "数据标准字典不存在", status_code=404)
+        return item
+
+    def update_dict(self, dict_id: str, payload: StandardDictUpdate) -> StandardDict:
+        item = self.get_dict(dict_id)
+        for key, value in payload.model_dump(exclude_unset=True).items():
+            setattr(item, key, value)
+        self.db.commit()
+        self.db.refresh(item)
+        return item
+
+    def delete_dict(self, dict_id: str) -> None:
+        item = self.get_dict(dict_id)
+        self.db.delete(item)
+        self.db.commit()

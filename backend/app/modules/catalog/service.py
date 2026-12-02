@@ -137,15 +137,24 @@ class CatalogService:
         self.db.commit()
         return SyncResult(tables=len(tables), columns=column_total)
 
-    def list_tables(self, q: str | None, limit: int, offset: int) -> tuple[list[TableAsset], int]:
+    def list_tables(
+        self,
+        q: str | None,
+        limit: int,
+        offset: int,
+        layer: str | None = None,
+        owner: str | None = None,
+    ) -> tuple[list[TableAsset], int]:
         query = select(TableAsset)
         if q:
             query = query.where(TableAsset.table_name.ilike(f"%{q}%"))
+        if layer:
+            query = query.where(TableAsset.layer == layer)
+        if owner:
+            query = query.where(TableAsset.owner == owner)
         total = int(self.db.scalar(select(func.count()).select_from(query.subquery())) or 0)
         items = list(
-            self.db.scalars(
-                query.order_by(TableAsset.table_name).offset(offset).limit(limit)
-            )
+            self.db.scalars(query.order_by(TableAsset.table_name).offset(offset).limit(limit))
         )
         return items, total
 
