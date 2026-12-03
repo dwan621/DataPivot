@@ -35,7 +35,9 @@ TRUNCATE_SQL = (
     "lineage_edges, user_roles, role_permissions, users, roles, "
     "permissions, departments, user_departments, function_resources, "
     "role_function_resources, approval_tickets, approval_actions, "
-    "asset_directories, data_assets, favorites CASCADE"
+    "asset_directories, data_assets, favorites, business_domains, "
+    "workflows, workflow_nodes, workflow_edges, workflow_schedules, "
+    "workflow_runs, workflow_node_runs, data_lakes CASCADE"
 )
 
 

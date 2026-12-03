@@ -4,10 +4,12 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+LayerName = Literal["ods", "dwd", "dws", "dwm", "app", "ads"]
+
 
 class WarehouseModelCreate(BaseModel):
     name: str = Field(min_length=1, max_length=128)
-    layer: Literal["dwd", "dws", "ads"]
+    layer: LayerName
     description: str | None = None
     columns: list[dict[str, Any]]
     partition_column: str = "stat_month"
@@ -32,7 +34,7 @@ class WarehouseModelRead(BaseModel):
 
 class WarehouseModelUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=128)
-    layer: Literal["dwd", "dws", "ads"] | None = None
+    layer: LayerName | None = None
     description: str | None = None
     columns: list[dict[str, Any]] | None = None
     partition_column: str | None = None

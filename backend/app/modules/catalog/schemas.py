@@ -1,12 +1,13 @@
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class DataSourceCreate(BaseModel):
     name: str = Field(min_length=1, max_length=128)
+    type: Literal["mysql", "postgresql", "oracle", "sqlserver"] = "mysql"
     host: str = Field(min_length=1, max_length=255)
     port: int = Field(default=3306, ge=1, le=65535)
     database: str = Field(min_length=1, max_length=128)

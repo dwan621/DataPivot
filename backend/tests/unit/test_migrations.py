@@ -28,6 +28,21 @@ def test_upgrade_creates_f1_foundation_tables(alembic_runner):
     } <= tables
 
 
+def test_upgrade_creates_f2_workflow_tables(alembic_runner):
+    alembic_runner.upgrade("head")
+    tables = alembic_runner.table_names()
+    assert {
+        "business_domains",
+        "workflows",
+        "workflow_nodes",
+        "workflow_edges",
+        "workflow_schedules",
+        "workflow_runs",
+        "workflow_node_runs",
+        "data_lakes",
+    } <= tables
+
+
 def test_upgrade_is_idempotent(alembic_runner):
     alembic_runner.upgrade("head")
     alembic_runner.upgrade("head")

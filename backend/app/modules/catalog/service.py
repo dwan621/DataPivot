@@ -10,21 +10,31 @@ from sqlalchemy.orm import Session
 
 from app.errors import ApiError
 from app.integrations.mysql_source import MySqlIntrospector, SourceTableSpec
+from app.integrations.postgres_source import PostgresIntrospector
+from app.integrations.source import SourceIntrospector
 from app.modules.catalog.models import ColumnAsset, DataSource, TableAsset
 from app.modules.catalog.schemas import DataSourceCreate, SyncResult
 from app.security.secrets import decrypt_secret, encrypt_secret
 
-IntrospectorFactory = Callable[[DataSource], MySqlIntrospector]
+IntrospectorFactory = Callable[[DataSource], SourceIntrospector]
 
 
-def build_introspector(datasource: DataSource) -> MySqlIntrospector:
+def build_introspector(datasource: DataSource) -> SourceIntrospector:
     password = quote_plus(decrypt_secret(datasource.password_enc))
     username = quote_plus(datasource.username)
-    url = (
-        f"mysql+pymysql://{username}:{password}"
-        f"@{datasource.host}:{datasource.port}/{datasource.database}"
-    )
-    return MySqlIntrospector(url)
+    if datasource.type == "postgresql":
+        url = (
+            f"postgresql+psycopg://{username}:{password}"
+            f"@{datasource.host}:{datasource.port}/{datasource.database}"
+        )
+        return PostgresIntrospector(url)
+    if datasource.type == "mysql":
+        url = (
+            f"mysql+pymysql://{username}:{password}"
+            f"@{datasource.host}:{datasource.port}/{datasource.database}"
+        )
+        return MySqlIntrospector(url)
+    raise ApiError("unsupported_source", "该数据源类型演示未接入", status_code=400)
 
 
 def _layer_for(table_name: str) -> str:
@@ -33,7 +43,9 @@ def _layer_for(table_name: str) -> str:
         ("dim_", "dwd"),
         ("fact_", "dwd"),
         ("dws_", "dws"),
-        ("ads_", "ads"),
+        ("dwm_", "dwm"),
+        ("app_", "app"),
+        ("ads_", "app"),
     ):
         if table_name.startswith(prefix):
             return layer
@@ -54,7 +66,7 @@ class CatalogService:
             raise ApiError("conflict", "数据源名称已存在", status_code=status.HTTP_409_CONFLICT)
         datasource = DataSource(
             name=payload.name,
-            type="mysql",
+            type=payload.type,
             host=payload.host,
             port=payload.port,
             database=payload.database,

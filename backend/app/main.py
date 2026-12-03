@@ -15,6 +15,7 @@ from app.modules.catalog.router import router as catalog_router
 from app.modules.dashboard.router import router as dashboard_router
 from app.modules.governance.router import router as governance_router
 from app.modules.ingestion.router import router as ingestion_router
+from app.modules.management.router import router as management_router
 from app.modules.metrics.router import router as metrics_router
 from app.modules.org.router import (
     function_router as function_resource_router,
@@ -32,6 +33,12 @@ from app.modules.users.router import permissions_router, roles_router
 from app.modules.users.router import router as users_router
 from app.modules.warehouse.router import router as warehouse_router
 from app.modules.workbench.router import router as workbench_router
+from app.modules.workflow.router import (
+    router as workflow_router,
+)
+from app.modules.workflow.router import (
+    run_router as workflow_run_router,
+)
 
 
 def create_app() -> FastAPI:
@@ -58,6 +65,9 @@ def create_app() -> FastAPI:
     application.include_router(asset_directory_router, prefix="/api/v1")
     application.include_router(asset_router, prefix="/api/v1")
     application.include_router(workbench_router, prefix="/api/v1")
+    application.include_router(management_router, prefix="/api/v1")
+    application.include_router(workflow_router, prefix="/api/v1")
+    application.include_router(workflow_run_router, prefix="/api/v1")
     application.include_router(catalog_router, prefix="/api/v1")
     application.include_router(ingestion_router, prefix="/api/v1")
     application.include_router(metrics_router, prefix="/api/v1")

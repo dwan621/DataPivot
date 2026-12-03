@@ -11,7 +11,8 @@ from app.config import get_settings
 from app.errors import ApiError
 from app.integrations.doris import DorisClient
 from app.integrations.doris_ddl import OdsColumnSpec, build_ods_ddl
-from app.integrations.mysql_source import MySqlIntrospector, SourceColumnSpec
+from app.integrations.mysql_source import SourceColumnSpec
+from app.integrations.source import SourceIntrospector
 from app.modules.catalog.lineage_service import LineageService
 from app.modules.catalog.models import DataSource
 from app.modules.catalog.service import build_introspector
@@ -22,10 +23,10 @@ from app.modules.ingestion.models import (
 )
 from app.modules.ingestion.schemas import IngestionTaskCreate
 
-SourceFactory = Callable[[DataSource], MySqlIntrospector]
+SourceFactory = Callable[[DataSource], SourceIntrospector]
 
 
-def build_source(datasource: DataSource) -> MySqlIntrospector:
+def build_source(datasource: DataSource) -> SourceIntrospector:
     return build_introspector(datasource)
 
 

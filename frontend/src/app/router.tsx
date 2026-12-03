@@ -22,6 +22,7 @@ import { DepartmentsPage } from "../features/system/DepartmentsPage";
 import { FunctionResourcesPage } from "../features/system/FunctionResourcesPage";
 import { RolePermissionsPage } from "../features/system/RolePermissionsPage";
 import { WorkbenchPage } from "../features/workbench/WorkbenchPage";
+import { WorkflowsPage } from "../features/development/WorkflowsPage";
 
 function RoleHomeRedirect() {
   return <Navigate to="/portal" replace />;
@@ -52,6 +53,7 @@ const router = createBrowserRouter([
       { path: "admin/function-resources", element: <FunctionResourcesPage /> },
       { path: "admin/permissions", element: <RolePermissionsPage /> },
       { path: "admin/users", element: <UsersPage /> },
+      { path: "development/workflows", element: <WorkflowsPage /> },
       { path: "dev/integration", element: <IntegrationPage /> },
       { path: "dev/warehouse", element: <WarehousePage /> },
       { path: "dev/scheduling", element: <SchedulingPage /> },
