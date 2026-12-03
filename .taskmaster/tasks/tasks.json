@@ -1882,7 +1882,7 @@
         "description": "待办聚合、收藏、全局搜索、快捷入口与经营看板卡片。",
         "details": "待办：API 待审核、资产权限待审核、推送工单、质检问题、失败任务；按当前部门过滤。收藏：表/指标/API/资产。搜索：表/字段/指标/API/资产/质量规则，按类型分组。快捷入口按角色。经营看板卡片为扩展。验收：创建待审核 API 后审批人待办出现；收藏持久化；搜索跳转详情。",
         "testStrategy": "",
-        "status": "in-progress",
+        "status": "done",
         "dependencies": [
           "2",
           "3"
@@ -1894,43 +1894,47 @@
             "title": "待办聚合 API",
             "description": "按部门聚合审批、质检问题、失败任务、推送工单。",
             "details": "查询 approval_tickets、quality_issues、workflow_runs、push_work_orders；返回类型/数量/跳转路由；支持工作台卡片。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 4,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:38.912Z"
           },
           {
             "id": 2,
             "title": "收藏与全局搜索 API",
             "description": "收藏与跨资源搜索。",
             "details": "favorites CRUD；搜索表/字段/指标/API/资产/质量规则；结果分类型；分页与关键字高亮。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 4,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:38.925Z"
           },
           {
             "id": 3,
             "title": "工作台前端页面与看板卡片",
             "description": "工作台布局与交互。",
             "details": "待办卡片、收藏区、全局搜索框、快捷入口、经营看板卡片；跳转带筛选；空态。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 4,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:38.935Z"
           },
           {
             "id": 4,
             "title": "工作台 API 集成测试与 E2E",
             "description": "验证聚合与搜索。",
             "details": "pytest 覆盖待办/收藏/搜索；Playwright 覆盖工作台卡片跳转与收藏持久化。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 4,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:38.943Z"
           }
         ],
-        "updatedAt": "2026-12-03T04:03:33.021Z"
+        "updatedAt": "2026-12-03T04:09:38.943Z"
       },
       {
         "id": "5",
@@ -2069,7 +2073,7 @@
         "description": "元模型包/模型/关系、元数据维护三面板、搜索与血缘。",
         "details": "元模型：包树、元模型属性、继承/组合/依赖关系 CRUD。元数据维护：表/字段资产基本信息、组合关系、依赖关系三面板与同步。复用现有表/字段资产、搜索、血缘与影响分析。验收：包树与关系可维护；元数据描述可编辑并同步；血缘可展开。",
         "testStrategy": "",
-        "status": "in-progress",
+        "status": "done",
         "dependencies": [
           "3",
           "5"
@@ -2117,7 +2121,7 @@
             "parentId": "undefined"
           }
         ],
-        "updatedAt": "2026-12-03T03:34:51.552Z"
+        "updatedAt": "2026-12-03T04:09:24.845Z"
       },
       {
         "id": "8",
@@ -2280,83 +2284,91 @@
             "title": "规则库/分类/模板/表规则绑定模型与 API",
             "description": "质量规则配置域。",
             "details": "quality_rule_categories/templates（10 类，系统只读）/rules；table bindings 字段/表/跨表；规则库引用与模板自定义。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 10,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:38.952Z"
           },
           {
             "id": 2,
             "title": "质量任务、执行器、调度、补数、结果与错误数据",
             "description": "质量任务执行闭环。",
             "details": "quality_tasks 一表一任务/批量；执行器按模板生成 SQL；立即/周期/补数；task_runs/rule_results；错误数据查看/下载。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 10,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:38.961Z"
           },
           {
             "id": 3,
             "title": "错误数据归档与全局归档配置",
             "description": "错误明细落表。",
             "details": "quality_archive_configs；规则归档开关；生成错误明细表；归档表链接。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 10,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:38.969Z"
           },
           {
             "id": 4,
             "title": "质检问题管理",
             "description": "问题新建/发布/关联/导入/比对/白名单/归档。",
             "details": "quality_issues/issue_task_links/issue_data/status_history/whitelists；部门可见；主键比对；白名单审批；归档。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 10,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:38.978Z"
           },
           {
             "id": 5,
             "title": "专项任务管理",
             "description": "专项任务核心闭环。",
             "details": "special_tasks/issues/imports；问题清单、整改数据上传、快速建表+字段映射、关联离线开发任务、白名单确认、归档。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 10,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:38.988Z"
           },
           {
             "id": 6,
             "title": "质量任务节点与工作流集成",
             "description": "质量任务作为画布节点。",
             "details": "QualityNodeExecutor 调用质量任务；节点读写统计；实例关联；失败停止下游。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 10,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:38.997Z"
           },
           {
             "id": 7,
             "title": "数据质量前端页面",
             "description": "七个质量子页面。",
             "details": "规则库、模板、表规则三 Tab、质量任务、任务实例、质检问题、专项任务；错误数据下载与审批时间线。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 10,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.006Z"
           },
           {
             "id": 8,
             "title": "数据质量 API 集成测试与 E2E",
             "description": "验证质量闭环。",
             "details": "pytest 覆盖规则/任务/结果/问题比对；Playwright 覆盖配规则→跑任务→看错误数据→建问题→导入比对。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 10,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.014Z"
           }
         ],
-        "updatedAt": "2026-12-03T03:55:32.297Z"
+        "updatedAt": "2026-12-03T04:09:39.014Z"
       },
       {
         "id": "11",
@@ -2364,7 +2376,7 @@
         "description": "离线开发、实时开发、资源库、数据探索。",
         "details": "离线开发：多节点 DAG、全局变量、脚本引用、UDF 选择、立即/周期/补数、实例/日志、启用/禁用。实时开发：新建生成视图物理模型+视图数据表，查看/删除。资源库：脚本文件夹/文件/在线编辑/上传文件/上传文件夹；UDF 注册。数据探索：数据库/表列表、SQL 执行、运行历史。验收：多节点按序执行；脚本引用生效；数据探索返回结果。",
         "testStrategy": "",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "3",
           "9",
@@ -2377,62 +2389,69 @@
             "title": "离线开发任务与画布复用、全局变量、脚本引用、UDF",
             "description": "离线开发工作流。",
             "details": "复用 workflow/canvas；SQL/同步/质量/推送节点；全局变量；脚本资源引用；UDF 选择；启停/调度/补数。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 11,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.022Z"
           },
           {
             "id": 2,
             "title": "实时开发任务与视图模型/表",
             "description": "实时开发任务。",
             "details": "realtime_dev_tasks；保存生成视图物理模型与视图数据表；查看/删除；与规范设计联动。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 11,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.030Z"
           },
           {
             "id": 3,
             "title": "资源库",
             "description": "脚本与 UDF 资源管理。",
             "details": "resource_folders/files；文件夹/在线编辑/上传文件/上传文件夹；UDF 文件夹/注册/查看/删除；MinIO 存储。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 11,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.038Z"
           },
           {
             "id": 4,
             "title": "数据探索",
             "description": "SQL 探索与历史。",
             "details": "选择数据库/表；SQL 执行（只读/限行/超时）；exploration_runs 历史；结果下载。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 11,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.048Z"
           },
           {
             "id": 5,
             "title": "数据开发前端页面",
             "description": "四个子页面。",
             "details": "离线开发列表/画布、实时开发、资源库、数据探索；实例抽屉与日志。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 11,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.057Z"
           },
           {
             "id": 6,
             "title": "数据开发 API 集成测试与 E2E",
             "description": "验证开发闭环。",
             "details": "pytest 覆盖任务/执行/资源/探索；Playwright 覆盖建工作流→执行→查看日志；SQL 探索 E2E。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 11,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.065Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-12-03T04:09:39.065Z"
       },
       {
         "id": "12",
@@ -2451,43 +2470,47 @@
             "title": "资产目录/资产/发布模型与 API",
             "description": "资产登记与发布。",
             "details": "asset_directories/data_assets；表/视图/指标/API 发布；目录筛选；有效授权禁止下架。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 12,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.073Z"
           },
           {
             "id": 2,
             "title": "权限申请/授权/有效期/撤销与数据权限联动",
             "description": "资产授权闭环。",
             "details": "asset_permission_requests/grants；查询/下载+有效期；我的申请/审核；到期失效/撤销；查询与下载校验。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 12,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.081Z"
           },
           {
             "id": 3,
             "title": "资产管理与资产权限前端页面",
             "description": "两个子页面。",
             "details": "目录树/资产列表/详情/发布入口；我的申请与资产审核标签页；申请弹窗与详情。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 12,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.089Z"
           },
           {
             "id": 4,
             "title": "数据资产 API 集成测试与 E2E",
             "description": "验证授权闭环。",
             "details": "pytest 覆盖发布/申请/审批/授权/过期；Playwright 覆盖发布→申请→审核→预览→过期拒绝。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 12,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.096Z"
           }
         ],
-        "updatedAt": "2026-12-03T03:58:33.438Z"
+        "updatedAt": "2026-12-03T04:09:39.096Z"
       },
       {
         "id": "13",
@@ -2507,73 +2530,80 @@
             "title": "接口目录/API/版本/应用模型与 API",
             "description": "数据服务基础模型。",
             "details": "service_directories/data_apis/api_versions/applications；目录 CRUD；应用 AppKey/AppSecret。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 13,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.104Z"
           },
           {
             "id": 2,
             "title": "资产/脚本模式、参数、测试与审核发布",
             "description": "接口定义与生命周期。",
             "details": "两种模式；请求 path、返回 list/map、字段 default/camel、分页、变量；测试；提交审核/通过/拒绝；发布/下线/恢复；移动/删除。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 13,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.120Z"
           },
           {
             "id": 3,
             "title": "集市/我的申请/工单审批/应用管理",
             "description": "消费侧流程。",
             "details": "接口集市仅发布可见；按应用申请；我的申请状态；工单审批历史；应用 CRUD。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 13,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.128Z"
           },
           {
             "id": 4,
             "title": "订阅/API Key/鉴权/审计/中止/日志",
             "description": "调用侧闭环。",
             "details": "审批通过生成订阅+Key；X-API-Key 鉴权/限流/缓存；调用日志按应用；中止订阅；服务日志页面。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 13,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.136Z"
           },
           {
             "id": 5,
             "title": "推送服务",
             "description": "推送申请到模拟投递。",
             "details": "push_applications/work_orders/tasks/deliveries；我的申请/工单审核/配置/完结/重启；任务启停与执行；模拟投递记录。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 13,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.143Z"
           },
           {
             "id": 6,
             "title": "数据服务前端页面",
             "description": "八个子页面。",
             "details": "接口管理、集市、我的申请、工单审批、目录、日志、推送、应用；接口编辑器与测试面板。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 13,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.152Z"
           },
           {
             "id": 7,
             "title": "数据服务 API 集成测试与 E2E",
             "description": "验证服务闭环。",
             "details": "pytest 覆盖接口/审核/订阅/调用/日志；Playwright 覆盖建 API→审核→发布→申请→调用→中止。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 13,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.162Z"
           }
         ],
-        "updatedAt": "2026-12-03T04:03:18.264Z"
+        "updatedAt": "2026-12-03T04:09:39.162Z"
       },
       {
         "id": "14",
@@ -2581,7 +2611,7 @@
         "description": "用户、角色、部门、权限、功能资源管理，含审计/数据权限/系统设置扩展。",
         "details": "用户 CRUD/启停/重置密码；角色 CRUD/用户列表；部门树 CRUD/移动；角色功能权限授权（并集）；功能资源菜单/按钮树 CRUD（仅超管）；用户多部门分配。扩展：审计日志、数据权限策略、系统设置。验收：部门移动；角色授权后菜单变化；多部门用户登录可选部门；停用用户无法登录。",
         "testStrategy": "",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "1",
           "2"
@@ -2593,42 +2623,47 @@
             "title": "用户/角色/部门/功能资源管理与授权 API",
             "description": "统一大后台核心管理能力。",
             "details": "用户 CRUD/启停/重置密码；角色 CRUD/用户列表；部门树 CRUD/移动/校验；功能资源树 CRUD；role_function_resources 授权；用户多部门分配。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 14,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.169Z"
           },
           {
             "id": 2,
             "title": "统一大后台前端页面",
             "description": "用户/角色/部门/权限/功能资源页面。",
             "details": "AdminLayout 菜单；用户、角色、部门、权限、功能资源五个页面；树形/表格/弹窗；仅超管可见。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 14,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.177Z"
           },
           {
             "id": 3,
             "title": "审计/数据权限/系统设置扩展",
             "description": "保留并接入现有扩展能力。",
             "details": "审计日志查询/导出；数据权限策略 CRUD；系统设置与健康检查；统一大后台入口与权限。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 14,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.184Z"
           },
           {
             "id": 4,
             "title": "统一大后台 API 集成测试与 E2E",
             "description": "验证组织权限。",
             "details": "pytest 覆盖用户/角色/部门/授权；Playwright 覆盖建部门→建角色→授权菜单→用户登录可见。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 14,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.193Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-12-03T04:09:39.193Z"
       },
       {
         "id": "15",
@@ -2636,7 +2671,7 @@
         "description": "指标中心/经营看板 APP 层适配、全链路回归、白皮书验收清单。",
         "details": "指标来源与 SQL 改为 APP 层；看板数据源改为 APP 层；指标可发布资产、可作为服务资产模式；全链路 E2E（登录→入口→同步→建表→质量→资产→服务调用）；白皮书 13 章手工验收清单逐项打勾；性能与文档更新。验收：make test 全绿；关键 E2E 全绿；验收清单无未解释项。",
         "testStrategy": "",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "4",
           "5",
@@ -2657,49 +2692,54 @@
             "title": "指标中心与经营看板 APP 层适配",
             "description": "更新扩展模块到 APP 层。",
             "details": "指标来源表/SQL 改 app_*；看板查询改 app_*；种子指标版本更新；回归指标查询与看板。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 15,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.202Z"
           },
           {
             "id": 2,
             "title": "指标/API 发布资产与服务资产模式打通",
             "description": "扩展模块与白皮书模块集成。",
             "details": "指标发布为资产；指标作为服务资产模式数据源；API 发布资产；资产详情跳转。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 15,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.211Z"
           },
           {
             "id": 3,
             "title": "全链路 E2E 与性能检查",
             "description": "端到端回归。",
             "details": "登录→部门→入口→离线同步→建表→质量→资产→服务申请→API 调用；首屏/列表性能检查。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 15,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.218Z"
           },
           {
             "id": 4,
             "title": "白皮书 13 章手工验收清单与文档收尾",
             "description": "完成验收与文档。",
             "details": "逐项执行 acceptance checklist；记录结果；更新 README/OpenAPI/追踪矩阵；整理排除项。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 15,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T04:09:39.225Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-12-03T04:09:39.225Z"
       }
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-03T04:03:33.022Z",
+      "lastModified": "2026-12-03T04:09:39.226Z",
       "taskCount": 15,
-      "completedCount": 10,
+      "completedCount": 15,
       "tags": [
         "whitepaper-v1"
       ]

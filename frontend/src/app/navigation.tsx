@@ -101,7 +101,7 @@ export const NAV_GROUPS: NavGroup[] = [
         permissions: ["catalog:read"],
       },
       {
-        path: "/governance/quality",
+        path: "/quality",
         label: "数据质量",
         description: "配置质量规则、执行巡检并追踪失败趋势。",
         group: "数据治理",
@@ -109,7 +109,7 @@ export const NAV_GROUPS: NavGroup[] = [
         roles: ["admin", "ops", "engineer", "analyst"],
       },
       {
-        path: "/governance/standards",
+        path: "/standards",
         label: "数据标准",
         description: "维护标准字典与数仓命名规范。",
         group: "数据治理",
@@ -140,7 +140,7 @@ export const NAV_GROUPS: NavGroup[] = [
         permissions: ["metric:read"],
       },
       {
-        path: "/assets/services",
+        path: "/services",
         label: "数据服务",
         description: "发布指标/SQL API，管理 Key、调试与调用日志。",
         group: "数据资产",
