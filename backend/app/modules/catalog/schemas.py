@@ -16,6 +16,18 @@ class DataSourceCreate(BaseModel):
     options: dict[str, Any] = Field(default_factory=dict)
 
 
+class DataSourceUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=128)
+    type: Literal["mysql", "postgresql", "oracle", "sqlserver"] | None = None
+    host: str | None = Field(default=None, min_length=1, max_length=255)
+    port: int | None = Field(default=None, ge=1, le=65535)
+    database: str | None = Field(default=None, min_length=1, max_length=128)
+    username: str | None = Field(default=None, min_length=1, max_length=128)
+    password: str | None = Field(default=None, min_length=1, max_length=256)
+    options: dict[str, Any] | None = None
+    status: str | None = Field(default=None, max_length=32)
+
+
 class DataSourceRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

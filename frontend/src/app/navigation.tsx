@@ -150,6 +150,21 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: "management",
+    label: "管理中心",
+    icon: <DatabaseOutlined />,
+    items: [
+      {
+        path: "/management",
+        label: "数据源与数据湖",
+        description: "管理数据源连接、数据湖与全局配置。",
+        group: "管理中心",
+        icon: <DatabaseOutlined />,
+        permissions: ["system:admin"],
+      },
+    ],
+  },
+  {
     key: "system",
     label: "系统",
     icon: <SettingOutlined />,

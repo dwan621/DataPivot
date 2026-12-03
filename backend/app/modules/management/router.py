@@ -5,12 +5,18 @@ from fastapi import APIRouter, Depends, Request, status
 from app.audit.service import AuditService
 from app.deps import get_client_ip, get_trace_id
 from app.models import User
-from app.modules.management.schemas import DataLakeCreate, DataLakeRead
+from app.modules.management.schemas import (
+    DataLakeCreate,
+    DataLakeRead,
+    QualityArchiveConfigRead,
+    QualityArchiveConfigUpdate,
+)
 from app.modules.management.service import DataLakeService
 from app.security.current_user import CurrentUser, DbDep
 from app.security.rbac import require_permission
 
 router = APIRouter(prefix="/data-lakes", tags=["management"])
+config_router = APIRouter(prefix="/global-config", tags=["management"])
 
 AdminUser = Annotated[User, Depends(require_permission("system:admin"))]
 
@@ -69,3 +75,37 @@ def delete_lake(
         user_agent=request.headers.get("user-agent"),
         trace_id=get_trace_id(request),
     )
+
+
+@config_router.get(
+    "/quality-archive", response_model=QualityArchiveConfigRead
+)
+def get_quality_archive_config(
+    _: CurrentUser, service: ServiceDep
+) -> QualityArchiveConfigRead:
+    return QualityArchiveConfigRead.model_validate(service.get_archive_config())
+
+
+@config_router.put(
+    "/quality-archive", response_model=QualityArchiveConfigRead
+)
+def update_quality_archive_config(
+    payload: QualityArchiveConfigUpdate,
+    admin: AdminUser,
+    service: ServiceDep,
+    db: DbDep,
+    request: Request,
+) -> QualityArchiveConfigRead:
+    config = service.update_archive_config(payload)
+    AuditService(db).record(
+        actor_type="user",
+        actor_id=str(admin.id),
+        action="global_config.quality_archive",
+        resource_type="quality_archive_config",
+        resource_id=str(config.id),
+        after=payload.model_dump(exclude_unset=True),
+        ip=get_client_ip(request),
+        user_agent=request.headers.get("user-agent"),
+        trace_id=get_trace_id(request),
+    )
+    return QualityArchiveConfigRead.model_validate(config)

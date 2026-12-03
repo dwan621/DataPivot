@@ -21,3 +21,22 @@ class DataLakeRead(BaseModel):
     description: str | None
     status: str
     created_at: datetime
+
+
+class QualityArchiveConfigUpdate(BaseModel):
+    data_lake_id: uuid.UUID | None = None
+    table_prefix: str | None = Field(default=None, min_length=1, max_length=64)
+    retention_days: int | None = Field(default=None, ge=1, le=3650)
+    enabled: bool | None = None
+
+
+class QualityArchiveConfigRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    data_lake_id: uuid.UUID | None
+    table_prefix: str
+    retention_days: int
+    enabled: bool
+    created_at: datetime
+    updated_at: datetime

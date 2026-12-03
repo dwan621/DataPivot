@@ -40,6 +40,7 @@ def test_upgrade_creates_f2_workflow_tables(alembic_runner):
         "workflow_runs",
         "workflow_node_runs",
         "data_lakes",
+        "quality_archive_configs",
     } <= tables
 
 

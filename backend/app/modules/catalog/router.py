@@ -9,6 +9,7 @@ from app.modules.catalog.schemas import (
     ColumnRead,
     DataSourceCreate,
     DataSourceRead,
+    DataSourceUpdate,
     SyncRequest,
     SyncResult,
     TableDetail,
@@ -64,6 +65,32 @@ def create_datasource(
 @router.get("/datasources", response_model=list[DataSourceRead])
 def list_datasources(_: ReadUser, service: ServiceDep) -> list[DataSourceRead]:
     return [DataSourceRead.model_validate(item) for item in service.list_datasources()]
+
+
+@router.get("/datasources/{datasource_id}", response_model=DataSourceRead)
+def get_datasource(
+    datasource_id: str, _: ReadUser, service: ServiceDep
+) -> DataSourceRead:
+    return DataSourceRead.model_validate(service.get_datasource(datasource_id))
+
+
+@router.put("/datasources/{datasource_id}", response_model=DataSourceRead)
+def update_datasource(
+    datasource_id: str,
+    payload: DataSourceUpdate,
+    _: WriteUser,
+    service: ServiceDep,
+) -> DataSourceRead:
+    return DataSourceRead.model_validate(
+        service.update_datasource(datasource_id, payload)
+    )
+
+
+@router.delete("/datasources/{datasource_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_datasource(
+    datasource_id: str, _: WriteUser, service: ServiceDep
+) -> None:
+    service.delete_datasource(datasource_id)
 
 
 @router.post("/datasources/{datasource_id}/test")

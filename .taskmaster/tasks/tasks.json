@@ -1801,7 +1801,7 @@
         "description": "通用工作流引擎与 React Flow 画布；MySQL/PostgreSQL 数据源；数据湖；ADS→APP 迁移。",
         "details": "数据模型：workflows/workflow_nodes/workflow_edges/workflow_schedules/workflow_runs/workflow_node_runs/data_lakes。后端：DAG 校验（无环/必填/连通）、拓扑执行、节点执行器接口（data_sync/sql_script/quality_task/data_push 骨架）、本地调度触发、MySQL/PG 数据源连接测试与元数据采集。前端：WorkflowCanvas、WorkflowNodeConfig、节点组件区。迁移：layer=ads→app，种子/指标 SQL/看板同步更新，保留兼容读取。验收：画布可保存/回显；拓扑顺序执行；MySQL/PG 连接测试成功；APP 层表可查询。",
         "testStrategy": "",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "2"
         ],
@@ -1812,62 +1812,69 @@
             "title": "工作流引擎数据模型与迁移",
             "description": "workflow 定义、节点、边、调度、运行表。",
             "details": "Alembic：workflows/workflow_nodes/workflow_edges/workflow_schedules/workflow_runs/workflow_node_runs；模型与索引。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 3,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T02:20:57.364Z"
           },
           {
             "id": 2,
             "title": "DAG 校验、拓扑执行与节点执行器接口",
             "description": "工作流保存校验与运行执行器。",
             "details": "无环/必填/连通校验；拓扑排序；并行独立节点；节点执行器注册表；状态与日志回写；重试/停止/补数参数。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 3,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T02:20:57.377Z"
           },
           {
             "id": 3,
             "title": "通用 WorkflowCanvas 与节点配置组件",
             "description": "React Flow 画布与节点配置抽屉。",
             "details": "组件区（数据同步/SQL/质量/推送）、拖拽、连线、删除、fit view、保存/回显；按节点类型渲染配置表单；校验错误定位。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 3,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T02:20:57.398Z"
           },
           {
             "id": 4,
             "title": "数据源 MySQL/PostgreSQL、数据湖与元数据采集",
             "description": "扩展数据源与数据湖。",
             "details": "MySQL/PG 连接测试与表/字段采集；Oracle/SQL Server 占位；data_lakes CRUD；密码加密。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 3,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T02:20:57.408Z"
           },
           {
             "id": 5,
             "title": "分层 ADS→APP 迁移、种子与指标/看板适配",
             "description": "统一五层命名并迁移数据。",
             "details": "table_layers 预置 ODS/DWD/DWS/DWM/APP；layer=ads→app；种子、指标 SQL、看板查询更新；兼容读取。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 3,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T02:20:57.417Z"
           },
           {
             "id": 6,
             "title": "引擎 API 集成测试与画布 E2E",
             "description": "保障引擎与画布基本可用。",
             "details": "pytest 覆盖 DAG 校验/执行/状态；Playwright 覆盖画布拖拽/保存/回显；节点日志断言。",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "parentTaskId": 3,
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-03T02:58:13.095Z"
           }
-        ]
+        ],
+        "updatedAt": "2026-12-03T02:58:13.095Z"
       },
       {
         "id": "4",
@@ -1930,7 +1937,7 @@
         "description": "数据源管理、数据湖、全局配置（质量归档）。",
         "details": "数据源：列表/详情/新增/编辑/删除/连接测试；MySQL/PostgreSQL 真实；Oracle/SQL Server 占位提示；密码加密不回显。数据湖：名称+关联数据源，表分层可关联。全局配置：质量归档开关、数据湖、表前缀、保留天数。验收：MySQL/PG 测试成功；Oracle 提示未接入；数据湖可被表分层选择。",
         "testStrategy": "",
-        "status": "pending",
+        "status": "in-progress",
         "dependencies": [
           "3"
         ],
@@ -1976,7 +1983,8 @@
             "parentTaskId": 5,
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-12-03T02:58:26.682Z"
       },
       {
         "id": "6",
@@ -2681,9 +2689,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-03T02:09:15.096Z",
+      "lastModified": "2026-12-03T02:58:26.683Z",
       "taskCount": 15,
-      "completedCount": 2,
+      "completedCount": 3,
       "tags": [
         "whitepaper-v1"
       ]

@@ -13,7 +13,7 @@ from app.integrations.mysql_source import MySqlIntrospector, SourceTableSpec
 from app.integrations.postgres_source import PostgresIntrospector
 from app.integrations.source import SourceIntrospector
 from app.modules.catalog.models import ColumnAsset, DataSource, TableAsset
-from app.modules.catalog.schemas import DataSourceCreate, SyncResult
+from app.modules.catalog.schemas import DataSourceCreate, DataSourceUpdate, SyncResult
 from app.security.secrets import decrypt_secret, encrypt_secret
 
 IntrospectorFactory = Callable[[DataSource], SourceIntrospector]
@@ -92,6 +92,56 @@ class CatalogService:
         if datasource is None:
             raise ApiError("not_found", "数据源不存在", status_code=404)
         return datasource
+
+    def update_datasource(
+        self, datasource_id: str, payload: DataSourceUpdate
+    ) -> DataSource:
+        datasource = self.get_datasource(datasource_id)
+        updates = payload.model_dump(exclude_unset=True)
+        if (
+            "name" in updates
+            and updates["name"] != datasource.name
+            and self.db.scalar(
+                select(DataSource).where(DataSource.name == updates["name"])
+            )
+        ):
+            raise ApiError("conflict", "数据源名称已存在", status_code=409)
+        password = updates.pop("password", None)
+        for key, value in updates.items():
+            setattr(datasource, key, value)
+        if password:
+            datasource.password_enc = encrypt_secret(password)
+        self.db.commit()
+        self.db.refresh(datasource)
+        return datasource
+
+    def delete_datasource(self, datasource_id: str) -> None:
+        datasource = self.get_datasource(datasource_id)
+        from app.modules.ingestion.models import IngestionTask
+        from app.modules.management.models import DataLake
+
+        tasks = int(
+            self.db.scalar(
+                select(func.count())
+                .select_from(IngestionTask)
+                .where(IngestionTask.datasource_id == datasource.id)
+            )
+            or 0
+        )
+        lakes = int(
+            self.db.scalar(
+                select(func.count())
+                .select_from(DataLake)
+                .where(DataLake.datasource_id == datasource.id)
+            )
+            or 0
+        )
+        if tasks or lakes:
+            raise ApiError(
+                "in_use", "数据源已被任务或数据湖引用，不能删除", status_code=409
+            )
+        self.db.delete(datasource)
+        self.db.commit()
 
     def test_connection(self, datasource_id: str) -> bool:
         datasource = self.get_datasource(datasource_id)
