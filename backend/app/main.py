@@ -17,6 +17,7 @@ from app.modules.governance.router import router as governance_router
 from app.modules.ingestion.router import router as ingestion_router
 from app.modules.management.router import config_router as management_config_router
 from app.modules.management.router import router as management_router
+from app.modules.metamodel.router import router as metamodel_router
 from app.modules.metrics.router import router as metrics_router
 from app.modules.org.router import (
     function_router as function_resource_router,
@@ -68,6 +69,7 @@ def create_app() -> FastAPI:
     application.include_router(workbench_router, prefix="/api/v1")
     application.include_router(management_router, prefix="/api/v1")
     application.include_router(management_config_router, prefix="/api/v1")
+    application.include_router(metamodel_router, prefix="/api/v1")
     application.include_router(workflow_router, prefix="/api/v1")
     application.include_router(workflow_run_router, prefix="/api/v1")
     application.include_router(catalog_router, prefix="/api/v1")

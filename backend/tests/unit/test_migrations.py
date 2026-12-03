@@ -43,6 +43,9 @@ def test_upgrade_creates_f2_workflow_tables(alembic_runner):
         "quality_archive_configs",
         "file_import_tasks",
         "file_import_records",
+        "metamodel_packages",
+        "metamodels",
+        "metamodel_relations",
     } <= tables
 
 

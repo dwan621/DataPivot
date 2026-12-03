@@ -15,6 +15,7 @@ from app.modules.catalog.schemas import (
     TableDetail,
     TableList,
     TableRead,
+    TableUpdate,
 )
 from app.modules.catalog.service import (
     CatalogService,
@@ -172,3 +173,10 @@ def impact_analysis(
     depth: Annotated[int, Query(ge=1, le=10)] = 5,
 ) -> dict:
     return service.impact(table, depth)
+
+
+@router.put("/catalog/tables/{table_id}", response_model=TableRead)
+def update_catalog_table(
+    table_id: str, payload: TableUpdate, _: WriteUser, service: ServiceDep
+) -> TableRead:
+    return TableRead.model_validate(service.update_table_asset(table_id, payload))

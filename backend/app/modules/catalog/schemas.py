@@ -83,3 +83,9 @@ class TableDetail(TableRead):
 class TableList(BaseModel):
     items: list[TableRead]
     total: int
+
+
+class TableUpdate(BaseModel):
+    description: str | None = Field(default=None, max_length=512)
+    owner: str | None = Field(default=None, max_length=128)
+    tags: list[str] | None = None

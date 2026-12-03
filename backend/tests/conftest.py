@@ -39,7 +39,8 @@ TRUNCATE_SQL = (
     "asset_directories, data_assets, favorites, business_domains, "
     "workflows, workflow_nodes, workflow_edges, workflow_schedules, "
     "workflow_runs, workflow_node_runs, data_lakes, "
-    "quality_archive_configs, file_import_tasks, file_import_records CASCADE"
+    "quality_archive_configs, file_import_tasks, file_import_records, "
+    "metamodel_relations, metamodels, metamodel_packages CASCADE"
 )
 
 

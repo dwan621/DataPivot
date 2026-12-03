@@ -1992,7 +1992,7 @@
         "description": "业务板块、离线同步、实时同步、数据导入、实例与日志。",
         "details": "业务板块 CRUD。离线同步：列表/画布/节点配置/字段映射/清洗/水位/启用禁用/立即/周期/实例/节点日志。实时同步：微批轮询模拟 CDC，执行/停止/计数。数据导入：excel/txt/csv/log，新建/更新/更新记录/下载原文件/详情/日志。验收：MySQL 表同步到 ODS 并显示行数；实时计数增长；CSV 导入成功并可下载原文件。",
         "testStrategy": "",
-        "status": "in-progress",
+        "status": "done",
         "dependencies": [
           "3",
           "5"
@@ -2060,7 +2060,7 @@
             "parentId": "undefined"
           }
         ],
-        "updatedAt": "2026-12-03T03:29:09.938Z"
+        "updatedAt": "2026-12-03T03:34:35.849Z"
       },
       {
         "id": "7",
@@ -2068,7 +2068,7 @@
         "description": "元模型包/模型/关系、元数据维护三面板、搜索与血缘。",
         "details": "元模型：包树、元模型属性、继承/组合/依赖关系 CRUD。元数据维护：表/字段资产基本信息、组合关系、依赖关系三面板与同步。复用现有表/字段资产、搜索、血缘与影响分析。验收：包树与关系可维护；元数据描述可编辑并同步；血缘可展开。",
         "testStrategy": "",
-        "status": "pending",
+        "status": "in-progress",
         "dependencies": [
           "3",
           "5"
@@ -2115,7 +2115,8 @@
             "parentTaskId": 7,
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-12-03T03:34:51.552Z"
       },
       {
         "id": "8",
@@ -2690,9 +2691,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-03T03:29:09.938Z",
+      "lastModified": "2026-12-03T03:34:51.553Z",
       "taskCount": 15,
-      "completedCount": 4,
+      "completedCount": 5,
       "tags": [
         "whitepaper-v1"
       ]

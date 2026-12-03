@@ -150,6 +150,21 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: "metadata",
+    label: "元数据管理",
+    icon: <PartitionOutlined />,
+    items: [
+      {
+        path: "/metadata",
+        label: "元模型与元数据",
+        description: "维护元模型包、元模型关系与表/字段元数据。",
+        group: "元数据管理",
+        icon: <PartitionOutlined />,
+        permissions: ["catalog:read"],
+      },
+    ],
+  },
+  {
     key: "management",
     label: "管理中心",
     icon: <DatabaseOutlined />,

@@ -13,7 +13,12 @@ from app.integrations.mysql_source import MySqlIntrospector, SourceTableSpec
 from app.integrations.postgres_source import PostgresIntrospector
 from app.integrations.source import SourceIntrospector
 from app.modules.catalog.models import ColumnAsset, DataSource, TableAsset
-from app.modules.catalog.schemas import DataSourceCreate, DataSourceUpdate, SyncResult
+from app.modules.catalog.schemas import (
+    DataSourceCreate,
+    DataSourceUpdate,
+    SyncResult,
+    TableUpdate,
+)
 from app.security.secrets import decrypt_secret, encrypt_secret
 
 IntrospectorFactory = Callable[[DataSource], SourceIntrospector]
@@ -246,3 +251,17 @@ class CatalogService:
                 .limit(limit)
             )
         )
+
+    def update_table_asset(self, table_id: str, payload: TableUpdate) -> TableAsset:
+        try:
+            key = uuid.UUID(table_id)
+        except ValueError as exc:
+            raise ApiError("invalid_id", "无效的表 ID", status_code=400) from exc
+        table = self.db.get(TableAsset, key)
+        if table is None:
+            raise ApiError("not_found", "数据表不存在", status_code=404)
+        for field, value in payload.model_dump(exclude_unset=True).items():
+            setattr(table, field, value)
+        self.db.commit()
+        self.db.refresh(table)
+        return table
