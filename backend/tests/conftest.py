@@ -45,7 +45,8 @@ TRUNCATE_SQL = (
     "code_table_categories, code_tables, code_table_items, word_root_categories, word_roots, "
     "design_models, table_layers, theme_domains, theme_domain_layers, "
     "quality_tasks, quality_task_runs, quality_rule_results, quality_issues, "
-    "quality_issue_data, quality_whitelists, special_tasks CASCADE"
+    "quality_issue_data, quality_whitelists, special_tasks, "
+    "resource_folders, resource_files, udf_functions, exploration_runs CASCADE"
 )
 
 

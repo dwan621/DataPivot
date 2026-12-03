@@ -150,6 +150,21 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: "development",
+    label: "数据开发",
+    icon: <CodeOutlined />,
+    items: [
+      {
+        path: "/development",
+        label: "开发任务与资源",
+        description: "离线/实时开发任务、资源库与数据探索。",
+        group: "数据开发",
+        icon: <CodeOutlined />,
+        permissions: ["dev:write"],
+      },
+    ],
+  },
+  {
     key: "design",
     label: "规范设计",
     icon: <DatabaseOutlined />,

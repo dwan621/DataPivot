@@ -66,6 +66,10 @@ def test_upgrade_creates_f2_workflow_tables(alembic_runner):
         "quality_issue_data",
         "quality_whitelists",
         "special_tasks",
+        "resource_folders",
+        "resource_files",
+        "udf_functions",
+        "exploration_runs",
     } <= tables
 
 
