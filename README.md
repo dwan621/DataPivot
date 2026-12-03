@@ -40,6 +40,7 @@ DataPivot 覆盖数据中台的完整链路：
 
 | 文档 | 内容 |
 |---|---|
+| [docs/project-architecture-guide.md](docs/project-architecture-guide.md) | 项目架构讲解书：技术选型、前后端与数据架构、关键流程、安全、操作手册与开发手册 |
 | [docs/requirements.md](docs/requirements.md) | 产品定位、角色、功能需求、非功能需求、验收标准 |
 | [docs/architecture.md](docs/architecture.md) | 总体架构、模块划分、存储、调度、安全、部署 |
 | [docs/data-model.md](docs/data-model.md) | MySQL 源模型、Doris 分层模型、PostgreSQL 元数据、指标口径 |
