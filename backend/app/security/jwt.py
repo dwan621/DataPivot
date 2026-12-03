@@ -15,6 +15,7 @@ class TokenPayload(BaseModel):
     type: TokenType
     roles: list[str] = []
     permissions: list[str] = []
+    department_id: str | None = None
     iat: int
     exp: int
     jti: str
@@ -35,6 +36,7 @@ def create_access_token(
     subject: str,
     roles: list[str],
     permissions: list[str],
+    department_id: str | None = None,
     ttl_minutes: int | None = None,
 ) -> str:
     settings = get_settings()
@@ -45,16 +47,21 @@ def create_access_token(
             "type": "access",
             "roles": roles,
             "permissions": permissions,
+            "department_id": department_id,
         },
         timedelta(minutes=minutes),
     )
 
 
-def create_refresh_token(subject: str, ttl_days: int | None = None) -> str:
+def create_refresh_token(
+    subject: str,
+    department_id: str | None = None,
+    ttl_days: int | None = None,
+) -> str:
     settings = get_settings()
     days = settings.jwt_refresh_ttl_days if ttl_days is None else ttl_days
     return _encode(
-        {"sub": subject, "type": "refresh"},
+        {"sub": subject, "type": "refresh", "department_id": department_id},
         timedelta(days=days),
     )
 

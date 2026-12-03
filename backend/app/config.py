@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     jwt_access_ttl_minutes: int = 15
     jwt_refresh_ttl_days: int = 7
 
+    captcha_enabled: bool = True
+    require_department_selection: bool = True
+    registration_enabled: bool = False
+
     doris_host: str = "localhost"
     doris_port: int = 9030
     doris_http_port: int = 8030

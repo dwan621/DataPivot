@@ -1,6 +1,8 @@
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 
 import { LoginPage } from "../features/auth/LoginPage";
+import { RegisterPage } from "../features/auth/RegisterPage";
+import { PortalPage } from "../features/portal/PortalPage";
 import { CatalogPage } from "../features/catalog/CatalogPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { IntegrationPage } from "../features/integration/IntegrationPage";
@@ -22,11 +24,20 @@ import { RolePermissionsPage } from "../features/system/RolePermissionsPage";
 import { WorkbenchPage } from "../features/workbench/WorkbenchPage";
 
 function RoleHomeRedirect() {
-  return <Navigate to="/workbench" replace />;
+  return <Navigate to="/portal" replace />;
 }
 
 const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
+  { path: "/register", element: <RegisterPage /> },
+  {
+    path: "/portal",
+    element: (
+      <ProtectedRoute>
+        <PortalPage />
+      </ProtectedRoute>
+    ),
+  },
   {
     path: "/",
     element: (
@@ -40,6 +51,7 @@ const router = createBrowserRouter([
       { path: "admin/departments", element: <DepartmentsPage /> },
       { path: "admin/function-resources", element: <FunctionResourcesPage /> },
       { path: "admin/permissions", element: <RolePermissionsPage /> },
+      { path: "admin/users", element: <UsersPage /> },
       { path: "dev/integration", element: <IntegrationPage /> },
       { path: "dev/warehouse", element: <WarehousePage /> },
       { path: "dev/scheduling", element: <SchedulingPage /> },

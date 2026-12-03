@@ -9,6 +9,8 @@ const viewer: CurrentUser = {
   display_name: "业务用户",
   roles: ["viewer"],
   permissions: ["catalog:read", "metric:read", "dashboard:read"],
+  departments: [],
+  active_department_id: null,
 };
 
 const admin: CurrentUser = {
@@ -17,6 +19,8 @@ const admin: CurrentUser = {
   display_name: "管理员",
   roles: ["admin"],
   permissions: [],
+  departments: [],
+  active_department_id: null,
 };
 
 function item(path: string) {

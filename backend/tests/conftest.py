@@ -15,6 +15,9 @@ os.environ.setdefault(
 )
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/15")
 os.environ.setdefault("CORS_ORIGINS", '["http://localhost:5173"]')
+os.environ.setdefault("CAPTCHA_ENABLED", "false")
+os.environ.setdefault("REQUIRE_DEPARTMENT_SELECTION", "false")
+os.environ.setdefault("REGISTRATION_ENABLED", "false")
 
 import pytest
 from alembic.config import Config

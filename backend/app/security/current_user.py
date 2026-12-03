@@ -2,7 +2,7 @@ import uuid
 from typing import Annotated
 
 import jwt as pyjwt
-from fastapi import Depends, status
+from fastapi import Depends, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -33,6 +33,7 @@ def load_user(db: Session, subject: str) -> User:
 def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
     db: DbDep,
+    request: Request,
 ) -> User:
     if credentials is None:
         raise _unauthorized("缺少访问令牌")
@@ -40,6 +41,7 @@ def get_current_user(
         payload = decode_token(credentials.credentials, "access")
     except pyjwt.InvalidTokenError as exc:
         raise _unauthorized("无效或过期的访问令牌") from exc
+    request.state.token_payload = payload
     return load_user(db, payload.sub)
 
 
