@@ -124,6 +124,14 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: <AppstoreOutlined />,
     items: [
       {
+        path: "/assets",
+        label: "资产目录与权限",
+        description: "资产目录、资产发布、权限申请与审核。",
+        group: "数据资产",
+        icon: <AppstoreOutlined />,
+        permissions: ["catalog:read"],
+      },
+      {
         path: "/assets/metrics",
         label: "指标中心",
         description: "定义指标口径、版本、认证与查询预览。",

@@ -127,9 +127,7 @@ def delete_directory(
     request: Request,
 ) -> None:
     service.delete_directory(directory_id)
-    _audit(
-        db, user, request, "asset_directory.delete", "asset_directory", directory_id
-    )
+    _audit(db, user, request, "asset_directory.delete", "asset_directory", directory_id)
 
 
 @asset_router.get("", response_model=AssetList)

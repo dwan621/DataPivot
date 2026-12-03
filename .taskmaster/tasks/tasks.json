@@ -2267,7 +2267,7 @@
         "description": "规则库/模板、表规则三 Tab、质量任务、结果、问题管理、专项任务。",
         "details": "规则库分类与系统/自定义规则；10 类模板；字段/表/跨表规则配置；质量任务单表+批量、启用/禁用、立即/周期/补数、实例重跑/停止；结果与错误数据下载；归档配置与错误明细表；质检问题导入/主键比对/白名单/归档；专项任务核心闭环；质量任务作为工作流节点。验收：规则执行失败可下载错误数据；问题导入比对状态变化；质量任务嵌入工作流可执行。",
         "testStrategy": "",
-        "status": "in-progress",
+        "status": "done",
         "dependencies": [
           "3",
           "9"
@@ -2355,7 +2355,7 @@
             "parentId": "undefined"
           }
         ],
-        "updatedAt": "2026-12-03T03:52:15.901Z"
+        "updatedAt": "2026-12-03T03:55:32.297Z"
       },
       {
         "id": "11",
@@ -2439,7 +2439,7 @@
         "description": "资产目录、显式发布、权限申请与审核、有时效授权。",
         "details": "资产目录树 CRUD；表/视图/指标/API 详情发布为资产；有效授权时禁止下架；资产列表/详情/搜索；权限申请（查询/下载+有效期）；我的申请撤销/重新申请；资产审核通过/不通过；授权生效/过期/撤销；与数据权限联动。验收：发布→申请→审核→有效期预览→过期拒绝全流程。",
         "testStrategy": "",
-        "status": "pending",
+        "status": "in-progress",
         "dependencies": [
           "9"
         ],
@@ -2485,7 +2485,8 @@
             "parentTaskId": 12,
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-12-03T03:55:47.381Z"
       },
       {
         "id": "13",
@@ -2694,9 +2695,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-03T03:52:15.901Z",
+      "lastModified": "2026-12-03T03:55:47.381Z",
       "taskCount": 15,
-      "completedCount": 7,
+      "completedCount": 8,
       "tags": [
         "whitepaper-v1"
       ]

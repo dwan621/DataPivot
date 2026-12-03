@@ -8,6 +8,7 @@ from app.errors import install_exception_handlers
 from app.logging import configure_logging
 from app.modules.admin.router import router as admin_router
 from app.modules.approval.router import router as approval_router
+from app.modules.asset.permission_router import router as asset_permission_router
 from app.modules.asset.router import asset_router
 from app.modules.asset.router import router as asset_directory_router
 from app.modules.auth.router import router as auth_router
@@ -70,6 +71,7 @@ def create_app() -> FastAPI:
     application.include_router(approval_router, prefix="/api/v1")
     application.include_router(asset_directory_router, prefix="/api/v1")
     application.include_router(asset_router, prefix="/api/v1")
+    application.include_router(asset_permission_router, prefix="/api/v1")
     application.include_router(workbench_router, prefix="/api/v1")
     application.include_router(management_router, prefix="/api/v1")
     application.include_router(management_config_router, prefix="/api/v1")

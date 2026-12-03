@@ -33,9 +33,7 @@ class AssetService:
     def list_directories(self) -> list[AssetDirectory]:
         return list(
             self.db.scalars(
-                select(AssetDirectory).order_by(
-                    AssetDirectory.sort_order, AssetDirectory.name
-                )
+                select(AssetDirectory).order_by(AssetDirectory.sort_order, AssetDirectory.name)
             )
         )
 
@@ -46,13 +44,9 @@ class AssetService:
         return directory
 
     def create_directory(self, payload: DirectoryCreate) -> AssetDirectory:
-        if self.db.scalar(
-            select(AssetDirectory).where(AssetDirectory.code == payload.code)
-        ):
+        if self.db.scalar(select(AssetDirectory).where(AssetDirectory.code == payload.code)):
             raise ApiError("conflict", "资产目录编码已存在", status_code=409)
-        if payload.parent_id is not None and self.db.get(
-            AssetDirectory, payload.parent_id
-        ) is None:
+        if payload.parent_id is not None and self.db.get(AssetDirectory, payload.parent_id) is None:
             raise ApiError("invalid_parent", "上级目录不存在", status_code=400)
         directory = AssetDirectory(**payload.model_dump())
         self.db.add(directory)
@@ -60,17 +54,13 @@ class AssetService:
         self.db.refresh(directory)
         return directory
 
-    def update_directory(
-        self, directory_id: str, payload: DirectoryUpdate
-    ) -> AssetDirectory:
+    def update_directory(self, directory_id: str, payload: DirectoryUpdate) -> AssetDirectory:
         directory = self.get_directory(directory_id)
         updates = payload.model_dump(exclude_unset=True)
         if (
             "code" in updates
             and updates["code"] != directory.code
-            and self.db.scalar(
-                select(AssetDirectory).where(AssetDirectory.code == updates["code"])
-            )
+            and self.db.scalar(select(AssetDirectory).where(AssetDirectory.code == updates["code"]))
         ):
             raise ApiError("conflict", "资产目录编码已存在", status_code=409)
         for key, value in updates.items():
@@ -129,9 +119,7 @@ class AssetService:
             count = count.where(condition)
         total = int(self.db.scalar(count) or 0)
         items = list(
-            self.db.scalars(
-                base.order_by(DataAsset.created_at.desc()).offset(offset).limit(limit)
-            )
+            self.db.scalars(base.order_by(DataAsset.created_at.desc()).offset(offset).limit(limit))
         )
         return items, total
 
@@ -147,9 +135,10 @@ class AssetService:
         directory = self.db.get(AssetDirectory, payload.directory_id)
         if directory is None:
             raise ApiError("invalid_directory", "资产目录不存在", status_code=400)
-        if payload.department_id is not None and self.db.get(
-            Department, payload.department_id
-        ) is None:
+        if (
+            payload.department_id is not None
+            and self.db.get(Department, payload.department_id) is None
+        ):
             raise ApiError("invalid_department", "部门不存在", status_code=400)
         asset = DataAsset(
             **payload.model_dump(),

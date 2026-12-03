@@ -27,6 +27,7 @@ import { ManagementPage } from "../features/management/ManagementPage";
 import { MetadataPage } from "../features/metadata/MetadataPage";
 import { DesignPage } from "../features/design/DesignPage";
 import { DevelopmentPage } from "../features/development/DevelopmentPage";
+import { AssetsPage } from "../features/assets/AssetsPage";
 
 function RoleHomeRedirect() {
   return <Navigate to="/portal" replace />;
@@ -62,6 +63,7 @@ const router = createBrowserRouter([
       { path: "metadata", element: <MetadataPage /> },
       { path: "design", element: <DesignPage /> },
       { path: "development", element: <DevelopmentPage /> },
+      { path: "assets", element: <AssetsPage /> },
       { path: "dev/integration", element: <IntegrationPage /> },
       { path: "dev/warehouse", element: <WarehousePage /> },
       { path: "dev/scheduling", element: <SchedulingPage /> },

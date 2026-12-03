@@ -77,3 +77,37 @@ class AssetRead(BaseModel):
 class AssetList(BaseModel):
     items: list[AssetRead]
     total: int
+
+
+class PermissionRequestCreate(BaseModel):
+    permissions: list[Literal["query", "download"]] = Field(default_factory=lambda: ["query"])
+    valid_from: datetime
+    valid_to: datetime
+    reason: str | None = Field(default=None, max_length=512)
+
+
+class PermissionRequestRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    asset_id: uuid.UUID
+    applicant_id: uuid.UUID
+    department_id: uuid.UUID | None
+    permissions: list[str]
+    valid_from: datetime
+    valid_to: datetime
+    reason: str | None
+    status: str
+    approved_at: datetime | None
+    created_at: datetime
+
+
+class GrantRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    asset_id: uuid.UUID
+    subject_type: str
+    subject_id: str
+    permissions: list[str]
+    valid_from: datetime
+    valid_to: datetime
+    status: str

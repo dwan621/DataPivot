@@ -70,6 +70,8 @@ def test_upgrade_creates_f2_workflow_tables(alembic_runner):
         "resource_files",
         "udf_functions",
         "exploration_runs",
+        "asset_permission_requests",
+        "asset_grants",
     } <= tables
 
 
