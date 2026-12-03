@@ -4,6 +4,7 @@ from sqlalchemy import delete, or_, select
 
 from app.db import get_session_factory
 from app.models import Permission, Role, User, role_permissions
+from app.modules.design.models import TableLayer, ThemeDomainLayer
 from app.modules.org.models import Department
 from app.security.passwords import hash_password
 
@@ -77,6 +78,15 @@ DEPARTMENTS: list[tuple[str, str, str | None]] = [
     ("south", "华南大区", "hq"),
 ]
 
+THEME_LAYERS = [("L1", "主题域分组", 1), ("L2", "主题域", 2), ("L3", "业务对象", 3)]
+TABLE_LAYERS = [
+    ("ODS", "贴源数据层", 1),
+    ("DWD", "数据明细层", 2),
+    ("DWS", "数据服务层", 3),
+    ("DWM", "标签数据层", 4),
+    ("APP", "应用数据层", 5),
+]
+
 
 def seed() -> None:
     password = os.getenv("SEED_PASSWORD", "123456")
@@ -140,6 +150,33 @@ def seed() -> None:
             department = departments[code]
             prefix = departments[parent_code].path if parent_code else ""
             department.path = f"{prefix}/{code}"
+
+        for code, name, level in THEME_LAYERS:
+            layer = db.scalar(
+                select(ThemeDomainLayer).where(ThemeDomainLayer.code == code)
+            )
+            if layer is None:
+                db.add(
+                    ThemeDomainLayer(
+                        level=level,
+                        code=code,
+                        name=name,
+                        custom_attributes=[],
+                        locked=True,
+                    )
+                )
+        for code, name, sort_order in TABLE_LAYERS:
+            layer = db.scalar(select(TableLayer).where(TableLayer.code == code))
+            if layer is None:
+                db.add(
+                    TableLayer(
+                        code=code,
+                        name=name,
+                        description=name,
+                        sort_order=sort_order,
+                        locked=True,
+                    )
+                )
 
         for username, display_name, role_codes, department_codes in USERS:
             user = db.scalar(select(User).where(User.username == username))

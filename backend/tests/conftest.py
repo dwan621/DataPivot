@@ -42,7 +42,8 @@ TRUNCATE_SQL = (
     "quality_archive_configs, file_import_tasks, file_import_records, "
     "metamodel_relations, metamodels, metamodel_packages, "
     "standard_norms, standard_norm_links, data_element_categories, data_elements, "
-    "code_table_categories, code_tables, code_table_items, word_root_categories, word_roots CASCADE"
+    "code_table_categories, code_tables, code_table_items, word_root_categories, word_roots, "
+    "design_models, table_layers, theme_domains, theme_domain_layers CASCADE"
 )
 
 

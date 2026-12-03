@@ -2124,7 +2124,7 @@
         "description": "标准规范、数据元分类、基础/指标数据元、码表、词根。",
         "details": "标准规范 CRUD + 关联规范/数据元/码表/词根。数据元分类三级树与关联。基础类/指标类数据元 CRUD。码表目录+码表+代码项。词根目录+词根（多中文全称）+英文名建议。逻辑模型属性引用数据元 API。验收：标准规范可关联四类对象；三级分类关联数据元；模型新建属性可选择数据元。",
         "testStrategy": "",
-        "status": "pending",
+        "status": "done",
         "dependencies": [
           "2",
           "5"
@@ -2181,7 +2181,8 @@
             "parentTaskId": 8,
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-12-03T03:43:22.593Z"
       },
       {
         "id": "9",
@@ -2189,7 +2190,7 @@
         "description": "主题域分层/设计、表分层、逻辑/物理模型、实例化、建表、数据表。",
         "details": "主题域分层 2-7 层、最多 10 自定义属性、保存锁定。主题域三级 CRUD。表分层默认 ODS/DWD/DWS/DWM/APP、关联数据湖、保存锁定。逻辑模型属性/关系/版本/实例化。物理模型表单/DDL/模型建模、索引、关系、执行建表。数据表列表/详情/预览/血缘/删除规则。模型审批与执行对比置灰提示待开发。验收：逻辑→物理→Doris 建表全链路；数据表可预览；删除引用检查生效。",
         "testStrategy": "",
-        "status": "pending",
+        "status": "in-progress",
         "dependencies": [
           "3",
           "7",
@@ -2257,7 +2258,8 @@
             "parentTaskId": 9,
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-12-03T03:43:36.355Z"
       },
       {
         "id": "10",
@@ -2691,9 +2693,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-03T03:34:51.553Z",
+      "lastModified": "2026-12-03T03:43:36.355Z",
       "taskCount": 15,
-      "completedCount": 5,
+      "completedCount": 6,
       "tags": [
         "whitepaper-v1"
       ]

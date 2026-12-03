@@ -55,6 +55,10 @@ def test_upgrade_creates_f2_workflow_tables(alembic_runner):
         "code_table_items",
         "word_root_categories",
         "word_roots",
+        "theme_domain_layers",
+        "theme_domains",
+        "table_layers",
+        "design_models",
     } <= tables
 
 

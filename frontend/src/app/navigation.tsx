@@ -150,6 +150,21 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: "design",
+    label: "规范设计",
+    icon: <DatabaseOutlined />,
+    items: [
+      {
+        path: "/design",
+        label: "主题域与模型",
+        description: "主题域分层/设计、表分层、逻辑/物理模型与数据表。",
+        group: "规范设计",
+        icon: <DatabaseOutlined />,
+        permissions: ["catalog:read"],
+      },
+    ],
+  },
+  {
     key: "metadata",
     label: "元数据管理",
     icon: <PartitionOutlined />,
