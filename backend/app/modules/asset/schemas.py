@@ -80,7 +80,7 @@ class AssetList(BaseModel):
 
 
 class PermissionRequestCreate(BaseModel):
-    permissions: list[Literal["query", "download"]] = Field(default_factory=lambda: ["query"])
+    permissions: list[Literal["query", "download"]] = ["query"]
     valid_from: datetime
     valid_to: datetime
     reason: str | None = Field(default=None, max_length=512)
