@@ -52,3 +52,8 @@ def search(
 ) -> SearchResponse:
     items = service.search(q, limit)
     return SearchResponse(items=items, total=len(items))
+
+
+@router.get("/workbench/todos")
+def workbench_todos(user: CurrentUser, service: ServiceDep) -> list[dict]:
+    return service.todos(user)

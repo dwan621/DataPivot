@@ -176,3 +176,94 @@ class WorkbenchService:
             )
 
         return items
+
+    def todos(self, user: User) -> list[dict[str, object]]:
+        from sqlalchemy import func as sql_func
+
+        from app.modules.approval.models import ApprovalTicket
+        from app.modules.asset.models import AssetPermissionRequest
+        from app.modules.governance.models import QualityIssue
+        from app.modules.service_gateway.models import (
+            ApiSubscription,
+            PushApplication,
+        )
+        from app.modules.workflow.models import WorkflowRun
+
+        admin = "admin" in {role.code for role in user.roles}
+        dept_ids = {department.id for department in user.departments}
+
+        approval_query = select(sql_func.count()).select_from(ApprovalTicket).where(
+            ApprovalTicket.status == "pending"
+        )
+        if not admin:
+            conditions = [ApprovalTicket.applicant_id == user.id]
+            if dept_ids:
+                conditions.append(ApprovalTicket.department_id.in_(dept_ids))
+            approval_query = approval_query.where(or_(*conditions))
+
+        issue_query = select(sql_func.count()).select_from(QualityIssue).where(
+            QualityIssue.status.in_(["published", "in_progress"])
+        )
+        if not admin and dept_ids:
+            issue_query = issue_query.where(QualityIssue.department_id.in_(dept_ids))
+
+        asset_query = select(sql_func.count()).select_from(AssetPermissionRequest).where(
+            AssetPermissionRequest.status == "pending"
+        )
+        if not admin:
+            asset_query = asset_query.where(
+                AssetPermissionRequest.applicant_id == user.id
+            )
+
+        subscription_query = select(sql_func.count()).select_from(ApiSubscription).where(
+            ApiSubscription.status == "pending"
+        )
+        push_query = select(sql_func.count()).select_from(PushApplication).where(
+            PushApplication.status == "pending"
+        )
+        failed_runs = int(
+            self.db.scalar(
+                select(sql_func.count())
+                .select_from(WorkflowRun)
+                .where(WorkflowRun.status == "failed")
+            )
+            or 0
+        )
+        return [
+            {
+                "key": "approvals",
+                "label": "待审批",
+                "count": int(self.db.scalar(approval_query) or 0),
+                "route": "/workbench",
+            },
+            {
+                "key": "quality_issues",
+                "label": "待处理质检问题",
+                "count": int(self.db.scalar(issue_query) or 0),
+                "route": "/quality/issues",
+            },
+            {
+                "key": "asset_requests",
+                "label": "待审核资产权限",
+                "count": int(self.db.scalar(asset_query) or 0),
+                "route": "/assets",
+            },
+            {
+                "key": "service_subscriptions",
+                "label": "待审批服务订阅",
+                "count": int(self.db.scalar(subscription_query) or 0),
+                "route": "/services",
+            },
+            {
+                "key": "push_applications",
+                "label": "待审批推送工单",
+                "count": int(self.db.scalar(push_query) or 0),
+                "route": "/services",
+            },
+            {
+                "key": "failed_runs",
+                "label": "失败任务实例",
+                "count": failed_runs,
+                "route": "/development/workflows",
+            },
+        ]

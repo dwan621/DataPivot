@@ -1882,7 +1882,7 @@
         "description": "待办聚合、收藏、全局搜索、快捷入口与经营看板卡片。",
         "details": "待办：API 待审核、资产权限待审核、推送工单、质检问题、失败任务；按当前部门过滤。收藏：表/指标/API/资产。搜索：表/字段/指标/API/资产/质量规则，按类型分组。快捷入口按角色。经营看板卡片为扩展。验收：创建待审核 API 后审批人待办出现；收藏持久化；搜索跳转详情。",
         "testStrategy": "",
-        "status": "pending",
+        "status": "in-progress",
         "dependencies": [
           "2",
           "3"
@@ -1929,7 +1929,8 @@
             "parentTaskId": 4,
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-12-03T04:03:33.021Z"
       },
       {
         "id": "5",
@@ -2494,7 +2495,7 @@
         "description": "接口生命周期、集市、工单、应用、订阅、推送、日志。",
         "details": "接口目录 CRUD；资产/脚本模式；请求 path、返回形式 list/map、字段格式 default/camel、分页、变量、测试；提交审核/发布/下线/恢复/移动/删除；接口集市；我的申请；工单审批；应用管理 AppKey/AppSecret；订阅+API Key；调用审计/中止；服务日志；推送服务申请/审核/配置/任务/模拟投递。验收：脚本 API 创建测试→审核发布→应用订阅→Key 调用→日志→中止拒绝；推送工单闭环。",
         "testStrategy": "",
-        "status": "in-progress",
+        "status": "done",
         "dependencies": [
           "3",
           "12"
@@ -2572,7 +2573,7 @@
             "parentId": "undefined"
           }
         ],
-        "updatedAt": "2026-12-03T03:58:49.774Z"
+        "updatedAt": "2026-12-03T04:03:18.264Z"
       },
       {
         "id": "14",
@@ -2696,9 +2697,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-03T03:58:49.774Z",
+      "lastModified": "2026-12-03T04:03:33.022Z",
       "taskCount": 15,
-      "completedCount": 9,
+      "completedCount": 10,
       "tags": [
         "whitepaper-v1"
       ]

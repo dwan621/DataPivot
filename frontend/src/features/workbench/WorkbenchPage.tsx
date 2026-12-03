@@ -29,6 +29,13 @@ import { QueryError } from "../../components/QueryFeedback";
 import { StatusTag } from "../../components/StatusTag";
 import { useAuthStore } from "../auth/authStore";
 
+interface Todo {
+  key: string;
+  label: string;
+  count: number;
+  route: string;
+}
+
 const TYPE_LABELS: Record<string, string> = {
   table: "表",
   column: "字段",
@@ -44,6 +51,7 @@ export function WorkbenchPage() {
   const refreshAll = useRefreshAll();
   const favorites = useApi<Favorite[]>("/favorites");
   const tickets = useApi<TicketList>("/approvals?status=pending&page_size=8");
+  const todos = useApi<Todo[]>("/workbench/todos");
   const [keyword, setKeyword] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [searching, setSearching] = useState(false);
@@ -132,6 +140,18 @@ export function WorkbenchPage() {
           </Card>
         </Col>
       </Row>
+
+      <Card title="待办聚合" style={{ marginTop: 16 }}>
+        <Row gutter={[12, 12]}>
+          {(todos.data ?? []).map((todo) => (
+            <Col xs={12} sm={8} lg={4} key={todo.key}>
+              <Card size="small" hoverable onClick={() => window.location.assign(todo.route)}>
+                <Statistic title={todo.label} value={todo.count} />
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      </Card>
 
       <Card style={{ marginTop: 16 }}>
         <Input.Search

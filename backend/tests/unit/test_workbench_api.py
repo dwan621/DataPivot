@@ -116,3 +116,18 @@ def test_favorites_roundtrip(client, admin_token):
 
     listed = client.get("/api/v1/favorites", headers=headers)
     assert all(item["id"] != favorite_id for item in listed.json())
+
+
+def test_workbench_todos_aggregation(client, admin_token):
+    headers = _headers(admin_token)
+    response = client.get("/api/v1/workbench/todos", headers=headers)
+    assert response.status_code == 200, response.text
+    keys = {item["key"] for item in response.json()}
+    assert {
+        "approvals",
+        "quality_issues",
+        "asset_requests",
+        "service_subscriptions",
+        "push_applications",
+        "failed_runs",
+    } <= keys
