@@ -75,16 +75,10 @@ class DesignService:
         self.doris = doris
 
     def list_layers(self) -> list[ThemeDomainLayer]:
-        return list(
-            self.db.scalars(
-                select(ThemeDomainLayer).order_by(ThemeDomainLayer.level)
-            )
-        )
+        return list(self.db.scalars(select(ThemeDomainLayer).order_by(ThemeDomainLayer.level)))
 
     def create_layer(self, payload: LayerCreate) -> ThemeDomainLayer:
-        if self.db.scalar(
-            select(ThemeDomainLayer).where(ThemeDomainLayer.code == payload.code)
-        ):
+        if self.db.scalar(select(ThemeDomainLayer).where(ThemeDomainLayer.code == payload.code)):
             raise ApiError("conflict", "分层编码已存在", status_code=409)
         layer = ThemeDomainLayer(**payload.model_dump())
         self.db.add(layer)
@@ -191,9 +185,7 @@ class DesignService:
         logical = self.get_model(logical_id)
         if logical.model_type != "logical":
             raise ApiError("invalid_model", "只能实例化逻辑模型", status_code=400)
-        if self.db.scalar(
-            select(DesignModel).where(DesignModel.code == payload.code)
-        ):
+        if self.db.scalar(select(DesignModel).where(DesignModel.code == payload.code)):
             raise ApiError("conflict", "物理模型编码已存在", status_code=409)
         physical = DesignModel(
             model_type="physical",
@@ -302,8 +294,6 @@ class DesignService:
             count = count.where(TableAsset.layer == layer)
         total = int(self.db.scalar(count) or 0)
         items = list(
-            self.db.scalars(
-                base.order_by(TableAsset.table_name).offset(offset).limit(limit)
-            )
+            self.db.scalars(base.order_by(TableAsset.table_name).offset(offset).limit(limit))
         )
         return items, total

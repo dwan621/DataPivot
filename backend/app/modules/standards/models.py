@@ -1,5 +1,4 @@
 import uuid
-from typing import Any
 
 from sqlalchemy import Boolean, ForeignKey, Integer, String, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
@@ -76,9 +75,7 @@ class DataElement(Base, TimestampMixin):
     nullable: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     default_value: Mapped[str | None] = mapped_column(String(128), nullable=True)
     description: Mapped[str | None] = mapped_column(String(512), nullable=True)
-    code_table_id: Mapped[uuid.UUID | None] = mapped_column(
-        UUID(as_uuid=True), nullable=True
-    )
+    code_table_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
     owner: Mapped[str | None] = mapped_column(String(128), nullable=True)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="active")
 
@@ -120,9 +117,7 @@ class CodeTable(Base, TimestampMixin):
 
 class CodeTableItem(Base):
     __tablename__ = "code_table_items"
-    __table_args__ = (
-        UniqueConstraint("code_table_id", "code", name="uq_code_table_item"),
-    )
+    __table_args__ = (UniqueConstraint("code_table_id", "code", name="uq_code_table_item"),)
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")

@@ -142,9 +142,7 @@ def seed() -> None:
                 db.flush()
             else:
                 department.name = name
-            department.parent_id = (
-                departments[parent_code].id if parent_code is not None else None
-            )
+            department.parent_id = departments[parent_code].id if parent_code is not None else None
             departments[code] = department
         for code, _, parent_code in DEPARTMENTS:
             department = departments[code]
@@ -152,9 +150,7 @@ def seed() -> None:
             department.path = f"{prefix}/{code}"
 
         for code, name, level in THEME_LAYERS:
-            layer = db.scalar(
-                select(ThemeDomainLayer).where(ThemeDomainLayer.code == code)
-            )
+            layer = db.scalar(select(ThemeDomainLayer).where(ThemeDomainLayer.code == code))
             if layer is None:
                 db.add(
                     ThemeDomainLayer(
@@ -166,8 +162,8 @@ def seed() -> None:
                     )
                 )
         for code, name, sort_order in TABLE_LAYERS:
-            layer = db.scalar(select(TableLayer).where(TableLayer.code == code))
-            if layer is None:
+            table_layer = db.scalar(select(TableLayer).where(TableLayer.code == code))
+            if table_layer is None:
                 db.add(
                     TableLayer(
                         code=code,

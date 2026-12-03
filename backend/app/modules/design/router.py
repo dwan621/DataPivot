@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Query, status
 from app.config import get_settings
 from app.integrations.doris import DorisClient
 from app.models import User
+from app.modules.design.models import ThemeDomain
 from app.modules.design.schemas import (
     ExecuteResult,
     InstantiateRequest,
@@ -32,14 +33,16 @@ def get_doris_client() -> DorisClient:
     return DorisClient(get_settings())
 
 
-def get_service(db: DbDep, doris: Annotated[DorisClient, Depends(get_doris_client)]) -> DesignService:
+def get_service(
+    db: DbDep, doris: Annotated[DorisClient, Depends(get_doris_client)]
+) -> DesignService:
     return DesignService(db, doris)
 
 
 ServiceDep = Annotated[DesignService, Depends(get_service)]
 
 
-def _domain_tree(items) -> list[ThemeDomainRead]:
+def _domain_tree(items: list[ThemeDomain]) -> list[ThemeDomainRead]:
     nodes = {item.id: ThemeDomainRead.model_validate(item) for item in items}
     roots: list[ThemeDomainRead] = []
     for item in items:
@@ -92,7 +95,9 @@ def list_table_layers(_: ReadUser, service: ServiceDep) -> list[TableLayerRead]:
 
 
 @router.post("/table-layers", response_model=TableLayerRead, status_code=status.HTTP_201_CREATED)
-def create_table_layer(payload: TableLayerCreate, _: WriteUser, service: ServiceDep) -> TableLayerRead:
+def create_table_layer(
+    payload: TableLayerCreate, _: WriteUser, service: ServiceDep
+) -> TableLayerRead:
     return TableLayerRead.model_validate(service.create_table_layer(payload))
 
 
@@ -119,7 +124,9 @@ def get_model(model_id: str, _: ReadUser, service: ServiceDep) -> ModelRead:
 
 
 @router.put("/design-models/{model_id}", response_model=ModelRead)
-def update_model(model_id: str, payload: ModelUpdate, _: WriteUser, service: ServiceDep) -> ModelRead:
+def update_model(
+    model_id: str, payload: ModelUpdate, _: WriteUser, service: ServiceDep
+) -> ModelRead:
     return ModelRead.model_validate(service.update_model(model_id, payload))
 
 
@@ -128,7 +135,11 @@ def delete_model(model_id: str, _: WriteUser, service: ServiceDep) -> None:
     service.delete_model(model_id)
 
 
-@router.post("/design-models/{model_id}/instantiate", response_model=ModelRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/design-models/{model_id}/instantiate",
+    response_model=ModelRead,
+    status_code=status.HTTP_201_CREATED,
+)
 def instantiate_model(
     model_id: str, payload: InstantiateRequest, _: WriteUser, service: ServiceDep
 ) -> ModelRead:
