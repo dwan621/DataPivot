@@ -1,17 +1,5 @@
 import { PlusOutlined, ReloadOutlined } from "@ant-design/icons";
-import {
-  Button,
-  Card,
-  Form,
-  Input,
-  Modal,
-  Select,
-  Space,
-  Table,
-  Tabs,
-  Tag,
-  message,
-} from "antd";
+import { Button, Card, Form, Input, Modal, Select, Space, Table, Tabs, Tag, message } from "antd";
 import { useState } from "react";
 
 import { apiPost, useApi } from "../../api/hooks";
@@ -159,9 +147,7 @@ function ApiTab() {
           {
             title: "模式",
             dataIndex: "mode",
-            render: (value: string) => (
-              <Tag>{value === "asset" ? "资产模式" : "脚本模式"}</Tag>
-            ),
+            render: (value: string) => <Tag>{value === "asset" ? "资产模式" : "脚本模式"}</Tag>,
           },
           { title: "请求路径", dataIndex: "request_path" },
           {
@@ -179,10 +165,7 @@ function ApiTab() {
             key: "actions",
             render: (_, row) => (
               <Space wrap>
-                <Button
-                  size="small"
-                  onClick={() => act(row.code, "submit-review")}
-                >
+                <Button size="small" onClick={() => act(row.code, "submit-review")}>
                   提交审核
                 </Button>
                 <Button size="small" onClick={() => act(row.code, "approve")}>
@@ -191,11 +174,7 @@ function ApiTab() {
                 <Button size="small" onClick={() => act(row.code, "publish")}>
                   发布
                 </Button>
-                <Button
-                  size="small"
-                  danger
-                  onClick={() => act(row.code, "offline")}
-                >
+                <Button size="small" danger onClick={() => act(row.code, "offline")}>
                   下线
                 </Button>
               </Space>
@@ -230,11 +209,7 @@ function ApiTab() {
           <Form.Item name="request_path" label="请求 path">
             <Input placeholder="/contract" />
           </Form.Item>
-          <Form.Item
-            name="sql_template"
-            label="SQL 模板"
-            initialValue="SELECT 1"
-          >
+          <Form.Item name="sql_template" label="SQL 模板" initialValue="SELECT 1">
             <Input.TextArea rows={5} style={{ fontFamily: "monospace" }} />
           </Form.Item>
           <Form.Item name="response_mode" label="返回形式" initialValue="list">
@@ -245,11 +220,7 @@ function ApiTab() {
               ]}
             />
           </Form.Item>
-          <Form.Item
-            name="field_format"
-            label="字段格式"
-            initialValue="default"
-          >
+          <Form.Item name="field_format" label="字段格式" initialValue="default">
             <Select
               options={[
                 { value: "default", label: "默认格式" },
@@ -334,11 +305,7 @@ function MarketTab() {
         destroyOnHidden
       >
         <Form form={form} layout="vertical" onFinish={subscribe}>
-          <Form.Item
-            name="application_id"
-            label="应用"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="application_id" label="应用" rules={[{ required: true }]}>
             <Select
               options={(apps.data ?? []).map((item) => ({
                 value: item.id,
@@ -346,18 +313,10 @@ function MarketTab() {
               }))}
             />
           </Form.Item>
-          <Form.Item
-            name="valid_from"
-            label="有效期开始"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="valid_from" label="有效期开始" rules={[{ required: true }]}>
             <Input placeholder="2026-12-01T00:00:00Z" />
           </Form.Item>
-          <Form.Item
-            name="valid_to"
-            label="有效期结束"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="valid_to" label="有效期结束" rules={[{ required: true }]}>
             <Input placeholder="2026-12-31T00:00:00Z" />
           </Form.Item>
           <Form.Item name="reason" label="申请说明">
@@ -390,10 +349,7 @@ function SubscriptionTab({ mine = false }: { mine?: boolean }) {
           刷新
         </Button>
       </Space>
-      <QueryError
-        error={subscriptions.error}
-        onRetry={() => subscriptions.refetch()}
-      />
+      <QueryError error={subscriptions.error} onRetry={() => subscriptions.refetch()} />
       <Table<Subscription>
         rowKey="id"
         loading={subscriptions.isLoading}
@@ -423,17 +379,10 @@ function SubscriptionTab({ mine = false }: { mine?: boolean }) {
                   key: "actions",
                   render: (_: unknown, row: Subscription) => (
                     <Space>
-                      <Button
-                        size="small"
-                        onClick={() => act(row.id, "approve")}
-                      >
+                      <Button size="small" onClick={() => act(row.id, "approve")}>
                         通过
                       </Button>
-                      <Button
-                        size="small"
-                        danger
-                        onClick={() => act(row.id, "reject")}
-                      >
+                      <Button size="small" danger onClick={() => act(row.id, "reject")}>
                         拒绝
                       </Button>
                     </Space>
@@ -564,11 +513,7 @@ function PushTab() {
     if (!activeApplication) return;
     setSaving(true);
     try {
-      await apiPost(
-        `/push-tasks?application_id=${activeApplication}`,
-        values,
-        token,
-      );
+      await apiPost(`/push-tasks?application_id=${activeApplication}`, values, token);
       message.success("推送任务已创建");
       setTaskOpen(false);
       taskForm.resetFields();
@@ -590,10 +535,7 @@ function PushTab() {
           刷新
         </Button>
       </Space>
-      <QueryError
-        error={applications.error}
-        onRetry={() => applications.refetch()}
-      />
+      <QueryError error={applications.error} onRetry={() => applications.refetch()} />
       <Table<PushApplication>
         rowKey="id"
         loading={applications.isLoading}
@@ -615,11 +557,7 @@ function PushTab() {
                 <Button
                   size="small"
                   onClick={async () => {
-                    await apiPost(
-                      `/push-applications/${row.id}/approve`,
-                      {},
-                      token,
-                    );
+                    await apiPost(`/push-applications/${row.id}/approve`, {}, token);
                     await applications.refetch();
                   }}
                 >
@@ -683,18 +621,10 @@ function PushTab() {
           <Form.Item name="target_application_id" label="目标应用">
             <Input />
           </Form.Item>
-          <Form.Item
-            name="valid_from"
-            label="有效期开始"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="valid_from" label="有效期开始" rules={[{ required: true }]}>
             <Input placeholder="2026-12-01T00:00:00Z" />
           </Form.Item>
-          <Form.Item
-            name="valid_to"
-            label="有效期结束"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="valid_to" label="有效期结束" rules={[{ required: true }]}>
             <Input placeholder="2026-12-31T00:00:00Z" />
           </Form.Item>
           <Form.Item name="reason" label="申请说明">

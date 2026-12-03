@@ -18,13 +18,7 @@ import {
 } from "antd";
 import { useState } from "react";
 
-import {
-  apiDelete,
-  apiPost,
-  apiPut,
-  useApi,
-  useRefreshAll,
-} from "../../api/hooks";
+import { apiDelete, apiPost, apiPut, useApi, useRefreshAll } from "../../api/hooks";
 import { PageHeader } from "../../components/PageHeader";
 import { QueryError } from "../../components/QueryFeedback";
 import { StatusTag } from "../../components/StatusTag";
@@ -248,16 +242,9 @@ export function ManagementPage() {
               label: `数据源 (${datasources.data?.length ?? 0})`,
               children: (
                 <>
-                  <QueryError
-                    error={datasources.error}
-                    onRetry={() => datasources.refetch()}
-                  />
+                  <QueryError error={datasources.error} onRetry={() => datasources.refetch()} />
                   <Space style={{ marginBottom: 16 }}>
-                    <Button
-                      type="primary"
-                      icon={<PlusOutlined />}
-                      onClick={() => openSource(null)}
-                    >
+                    <Button type="primary" icon={<PlusOutlined />} onClick={() => openSource(null)}>
                       新增数据源
                     </Button>
                   </Space>
@@ -320,10 +307,7 @@ export function ManagementPage() {
               label: `数据湖 (${lakes.data?.length ?? 0})`,
               children: (
                 <>
-                  <QueryError
-                    error={lakes.error}
-                    onRetry={() => lakes.refetch()}
-                  />
+                  <QueryError error={lakes.error} onRetry={() => lakes.refetch()} />
                   <Space style={{ marginBottom: 16 }}>
                     <Button
                       type="primary"
@@ -347,8 +331,7 @@ export function ManagementPage() {
                         title: "关联数据源",
                         dataIndex: "datasource_id",
                         render: (value: string) =>
-                          datasources.data?.find((item) => item.id === value)
-                            ?.name ?? value,
+                          datasources.data?.find((item) => item.id === value)?.name ?? value,
                       },
                       { title: "类型", dataIndex: "type" },
                       {
@@ -360,10 +343,7 @@ export function ManagementPage() {
                         title: "操作",
                         key: "actions",
                         render: (_, row) => (
-                          <Popconfirm
-                            title="删除该数据湖？"
-                            onConfirm={() => removeLake(row)}
-                          >
+                          <Popconfirm title="删除该数据湖？" onConfirm={() => removeLake(row)}>
                             <Button size="small" danger>
                               删除
                             </Button>
@@ -380,10 +360,7 @@ export function ManagementPage() {
               label: "全局配置",
               children: (
                 <>
-                  <QueryError
-                    error={archive.error}
-                    onRetry={() => archive.refetch()}
-                  />
+                  <QueryError error={archive.error} onRetry={() => archive.refetch()} />
                   <Typography.Paragraph type="secondary">
                     质量错误数据归档：开启后，配置了归档开关的规则会将错误明细写入数据湖。
                   </Typography.Paragraph>
@@ -400,11 +377,7 @@ export function ManagementPage() {
                     onFinish={saveArchive}
                     key={archive.data?.id ?? "archive"}
                   >
-                    <Form.Item
-                      name="enabled"
-                      label="启用质量归档"
-                      valuePropName="checked"
-                    >
+                    <Form.Item name="enabled" label="启用质量归档" valuePropName="checked">
                       <Switch />
                     </Form.Item>
                     <Form.Item name="data_lake_id" label="归档数据湖">
@@ -443,28 +416,16 @@ export function ManagementPage() {
         destroyOnHidden
       >
         <Form form={sourceForm} layout="vertical" onFinish={submitSource}>
-          <Form.Item
-            name="name"
-            label="名称"
-            rules={[{ required: true, message: "请输入名称" }]}
-          >
+          <Form.Item name="name" label="名称" rules={[{ required: true, message: "请输入名称" }]}>
             <Input />
           </Form.Item>
           <Form.Item name="type" label="类型" rules={[{ required: true }]}>
             <Select options={SOURCE_TYPES} />
           </Form.Item>
-          <Form.Item
-            name="host"
-            label="主机"
-            rules={[{ required: true, message: "请输入主机" }]}
-          >
+          <Form.Item name="host" label="主机" rules={[{ required: true, message: "请输入主机" }]}>
             <Input />
           </Form.Item>
-          <Form.Item
-            name="port"
-            label="端口"
-            rules={[{ required: true, message: "请输入端口" }]}
-          >
+          <Form.Item name="port" label="端口" rules={[{ required: true, message: "请输入端口" }]}>
             <InputNumber min={1} max={65535} style={{ width: "100%" }} />
           </Form.Item>
           <Form.Item
@@ -484,9 +445,7 @@ export function ManagementPage() {
           <Form.Item
             name="password"
             label={editingSource ? "密码（留空不修改）" : "密码"}
-            rules={
-              editingSource ? [] : [{ required: true, message: "请输入密码" }]
-            }
+            rules={editingSource ? [] : [{ required: true, message: "请输入密码" }]}
           >
             <Input.Password />
           </Form.Item>

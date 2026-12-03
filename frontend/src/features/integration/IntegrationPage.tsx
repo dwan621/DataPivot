@@ -27,13 +27,7 @@ import type { UploadFile } from "antd";
 import { useMemo, useState } from "react";
 
 import { apiFetch } from "../../api/client";
-import {
-  apiDelete,
-  apiPost,
-  apiUpload,
-  useApi,
-  useRefreshAll,
-} from "../../api/hooks";
+import { apiDelete, apiPost, apiUpload, useApi, useRefreshAll } from "../../api/hooks";
 import { PageHeader } from "../../components/PageHeader";
 import { QueryError } from "../../components/QueryFeedback";
 import { StatusTag } from "../../components/StatusTag";
@@ -106,28 +100,20 @@ interface FileAsset {
 export function IntegrationPage() {
   const token = useAuthStore((state) => state.accessToken);
   const refreshAll = useRefreshAll();
-  const workflows = useApi<{ items: Workflow[]; total: number }>(
-    "/workflows?page_size=200",
-  );
+  const workflows = useApi<{ items: Workflow[]; total: number }>("/workflows?page_size=200");
   const datasources = useApi<DataSource[]>("/datasources");
   const domains = useApi<BusinessDomain[]>("/business-domains");
   const [syncForm] = Form.useForm();
   const [domainForm] = Form.useForm();
   const [syncOpen, setSyncOpen] = useState(false);
-  const [syncType, setSyncType] = useState<"offline_sync" | "realtime_sync">(
-    "offline_sync",
-  );
+  const [syncType, setSyncType] = useState<"offline_sync" | "realtime_sync">("offline_sync");
   const [domainOpen, setDomainOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const grouped = useMemo(
     () => ({
-      offline_sync: (workflows.data?.items ?? []).filter(
-        (item) => item.type === "offline_sync",
-      ),
-      realtime_sync: (workflows.data?.items ?? []).filter(
-        (item) => item.type === "realtime_sync",
-      ),
+      offline_sync: (workflows.data?.items ?? []).filter((item) => item.type === "offline_sync"),
+      realtime_sync: (workflows.data?.items ?? []).filter((item) => item.type === "realtime_sync"),
     }),
     [workflows.data],
   );
@@ -223,9 +209,7 @@ export function IntegrationPage() {
         {},
         token,
       );
-      message.success(
-        `本批读取 ${result.rows_read} 行，写入 ${result.rows_written} 行`,
-      );
+      message.success(`本批读取 ${result.rows_read} 行，写入 ${result.rows_written} 行`);
     } catch (error) {
       message.error(error instanceof Error ? error.message : "执行失败");
     }
@@ -280,27 +264,15 @@ export function IntegrationPage() {
       render: (_: unknown, row: Workflow) => (
         <Space wrap>
           {row.type === "offline_sync" ? (
-            <Button
-              size="small"
-              icon={<PlayCircleOutlined />}
-              onClick={() => runWorkflow(row)}
-            >
+            <Button size="small" icon={<PlayCircleOutlined />} onClick={() => runWorkflow(row)}>
               立即执行
             </Button>
           ) : (
             <>
-              <Button
-                size="small"
-                icon={<PlayCircleOutlined />}
-                onClick={() => startRealtime(row)}
-              >
+              <Button size="small" icon={<PlayCircleOutlined />} onClick={() => startRealtime(row)}>
                 执行
               </Button>
-              <Button
-                size="small"
-                icon={<StopOutlined />}
-                onClick={() => stopRealtime(row)}
-              >
+              <Button size="small" icon={<StopOutlined />} onClick={() => stopRealtime(row)}>
                 停止
               </Button>
               <Button size="small" onClick={() => tickRealtime(row)}>
@@ -360,10 +332,7 @@ export function IntegrationPage() {
               label: `离线同步任务 (${grouped.offline_sync.length})`,
               children: (
                 <>
-                  <QueryError
-                    error={workflows.error}
-                    onRetry={() => workflows.refetch()}
-                  />
+                  <QueryError error={workflows.error} onRetry={() => workflows.refetch()} />
                   <Space style={{ marginBottom: 16 }}>
                     <Button
                       type="primary"
@@ -388,10 +357,7 @@ export function IntegrationPage() {
               label: `实时同步任务 (${grouped.realtime_sync.length})`,
               children: (
                 <>
-                  <QueryError
-                    error={workflows.error}
-                    onRetry={() => workflows.refetch()}
-                  />
+                  <QueryError error={workflows.error} onRetry={() => workflows.refetch()} />
                   <Space style={{ marginBottom: 16 }}>
                     <Button
                       type="primary"
@@ -424,9 +390,7 @@ export function IntegrationPage() {
       </Card>
 
       <Modal
-        title={
-          syncType === "offline_sync" ? "新建离线同步任务" : "新建实时同步任务"
-        }
+        title={syncType === "offline_sync" ? "新建离线同步任务" : "新建实时同步任务"}
         open={syncOpen}
         confirmLoading={saving}
         onOk={() => syncForm.submit()}
@@ -450,11 +414,7 @@ export function IntegrationPage() {
               }))}
             />
           </Form.Item>
-          <Form.Item
-            name="datasource_id"
-            label="数据源"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="datasource_id" label="数据源" rules={[{ required: true }]}>
             <Select
               options={(datasources.data ?? []).map((source) => ({
                 value: source.id,
@@ -465,11 +425,7 @@ export function IntegrationPage() {
           <Form.Item name="source_table" label="源表" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
-          <Form.Item
-            name="target_table"
-            label="目标表"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="target_table" label="目标表" rules={[{ required: true }]}>
             <Input placeholder="例如 ods_contract" />
           </Form.Item>
           <Form.Item name="mode" label="同步模式">
@@ -613,10 +569,9 @@ function FileImportTab() {
     if (!token) {
       return;
     }
-    const response = await fetch(
-      `/api/v1/ingestion/file-imports/records/${record.id}/download`,
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
+    const response = await fetch(`/api/v1/ingestion/file-imports/records/${record.id}/download`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
     if (!response.ok) {
       message.error("下载失败");
       return;
@@ -634,11 +589,7 @@ function FileImportTab() {
     <>
       <QueryError error={tasks.error} onRetry={() => tasks.refetch()} />
       <Space style={{ marginBottom: 16 }}>
-        <Button
-          type="primary"
-          icon={<CloudUploadOutlined />}
-          onClick={() => setOpen(true)}
-        >
+        <Button type="primary" icon={<CloudUploadOutlined />} onClick={() => setOpen(true)}>
           新建导入任务
         </Button>
       </Space>
@@ -688,11 +639,7 @@ function FileImportTab() {
           <Form.Item name="code" label="任务编码" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
-          <Form.Item
-            name="target_table"
-            label="目标表"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="target_table" label="目标表" rules={[{ required: true }]}>
             <Input placeholder="例如 ods_project_ledger_file" />
           </Form.Item>
           <Form.Item name="business_domain_id" label="业务板块">

@@ -84,15 +84,11 @@ export function DevelopmentPage() {
 
 function OfflineTab() {
   const token = useAuthStore((state) => state.accessToken);
-  const workflows = useApi<{ items: Workflow[]; total: number }>(
-    "/workflows?page_size=200",
-  );
+  const workflows = useApi<{ items: Workflow[]; total: number }>("/workflows?page_size=200");
   const [form] = Form.useForm();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const offline = (workflows.data?.items ?? []).filter(
-    (item) => item.type === "offline_dev",
-  );
+  const offline = (workflows.data?.items ?? []).filter((item) => item.type === "offline_dev");
 
   const submit = async (values: Record<string, unknown>) => {
     setSaving(true);
@@ -163,17 +159,11 @@ function OfflineTab() {
                   icon={<PlayCircleOutlined />}
                   onClick={async () => {
                     try {
-                      await apiPost(
-                        `/workflows/${row.id}/run`,
-                        { params: {} },
-                        token,
-                      );
+                      await apiPost(`/workflows/${row.id}/run`, { params: {} }, token);
                       message.success("已提交执行");
                       await workflows.refetch();
                     } catch (error) {
-                      message.error(
-                        error instanceof Error ? error.message : "执行失败",
-                      );
+                      message.error(error instanceof Error ? error.message : "执行失败");
                     }
                   }}
                 >
@@ -291,11 +281,7 @@ function RealtimeTab() {
           <Form.Item name="code" label="编码" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
-          <Form.Item
-            name="table_name"
-            label="视图表名"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="table_name" label="视图表名" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
           <Form.Item name="description" label="描述">
@@ -344,11 +330,7 @@ function ResourceTab() {
         <Card
           title="资源目录"
           extra={
-            <Button
-              size="small"
-              icon={<PlusOutlined />}
-              onClick={() => setFolderOpen(true)}
-            >
+            <Button size="small" icon={<PlusOutlined />} onClick={() => setFolderOpen(true)}>
               新建文件夹
             </Button>
           }
@@ -567,12 +549,7 @@ function ExploreTab() {
         style={{ fontFamily: "monospace" }}
       />
       <Space style={{ margin: "12px 0" }}>
-        <Button
-          type="primary"
-          icon={<PlayCircleOutlined />}
-          loading={running}
-          onClick={run}
-        >
+        <Button type="primary" icon={<PlayCircleOutlined />} loading={running} onClick={run}>
           执行
         </Button>
       </Space>

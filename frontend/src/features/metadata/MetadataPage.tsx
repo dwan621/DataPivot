@@ -20,13 +20,7 @@ import {
 } from "antd";
 import { useMemo, useState } from "react";
 
-import {
-  apiDelete,
-  apiPost,
-  apiPut,
-  useApi,
-  useRefreshAll,
-} from "../../api/hooks";
+import { apiDelete, apiPost, apiPut, useApi, useRefreshAll } from "../../api/hooks";
 import { PageHeader } from "../../components/PageHeader";
 import { QueryError } from "../../components/QueryFeedback";
 import { useAuthStore } from "../auth/authStore";
@@ -92,10 +86,7 @@ export function MetadataPage() {
   );
 }
 
-function flattenPackages(
-  items: Package[],
-  depth = 0,
-): Array<Package & { depth: number }> {
+function flattenPackages(items: Package[], depth = 0): Array<Package & { depth: number }> {
   return items.flatMap((item) => [
     { ...item, depth },
     ...flattenPackages(item.children ?? [], depth + 1),
@@ -163,9 +154,7 @@ function MetamodelTab() {
   const openModel = (model: Metamodel | null) => {
     setEditingModel(model);
     modelForm.resetFields();
-    modelForm.setFieldsValue(
-      model ?? { package_id: selectedPackage, show_children: true },
-    );
+    modelForm.setFieldsValue(model ?? { package_id: selectedPackage, show_children: true });
     setModelOpen(true);
   };
 
@@ -340,9 +329,7 @@ function MetamodelTab() {
                           await apiDelete(`/metamodels/${row.id}`, token);
                           await models.refetch();
                         } catch (error) {
-                          message.error(
-                            error instanceof Error ? error.message : "删除失败",
-                          );
+                          message.error(error instanceof Error ? error.message : "删除失败");
                         }
                       }}
                     >
@@ -518,9 +505,7 @@ function MetamodelTab() {
 
 function MaintenanceTab() {
   const token = useAuthStore((state) => state.accessToken);
-  const tables = useApi<{ items: TableAsset[]; total: number }>(
-    "/catalog/tables?page_size=200",
-  );
+  const tables = useApi<{ items: TableAsset[]; total: number }>("/catalog/tables?page_size=200");
   const datasources = useApi<Array<{ id: string; name: string }>>("/datasources");
   const [keyword, setKeyword] = useState("");
   const [editing, setEditing] = useState<TableAsset | null>(null);

@@ -21,6 +21,7 @@ import { apiPost, apiPut, useApi, useRefreshAll } from "../../api/hooks";
 import { PageHeader } from "../../components/PageHeader";
 import { QueryError } from "../../components/QueryFeedback";
 import {
+  WORKFLOW_EDGE_OPTIONS,
   WorkflowCanvas,
   WorkflowNodeConfigDrawer,
   WorkflowPalette,
@@ -79,16 +80,14 @@ function toCanvasEdges(edges: WorkflowDetail["edges"]): WorkflowCanvasEdge[] {
     id: `${edge.source_node_key}-${edge.target_node_key}`,
     source: edge.source_node_key,
     target: edge.target_node_key,
-    animated: true,
+    ...WORKFLOW_EDGE_OPTIONS,
   }));
 }
 
 export function WorkflowsPage() {
   const token = useAuthStore((state) => state.accessToken);
   const refreshAll = useRefreshAll();
-  const workflows = useApi<{ items: WorkflowSummary[]; total: number }>(
-    "/workflows?page_size=200",
-  );
+  const workflows = useApi<{ items: WorkflowSummary[]; total: number }>("/workflows?page_size=200");
   const [selected, setSelected] = useState<WorkflowDetail | null>(null);
   const [nodes, setNodes] = useState<WorkflowCanvasNode[]>([]);
   const [edges, setEdges] = useState<WorkflowCanvasEdge[]>([]);
@@ -144,21 +143,25 @@ export function WorkflowsPage() {
     if (!selected) {
       return;
     }
-    const key = `node_${Date.now()}`;
+    const key = `node_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const paletteLabel = {
       data_sync: "数据同步",
       sql_script: "SQL 脚本",
       quality_task: "质量任务",
       data_push: "数据推送",
     }[nodeType];
-    setNodes((current) => [
-      ...current,
-      {
-        id: key,
-        position: { x: 120 + current.length * 40, y: 120 + current.length * 30 },
-        data: { label: paletteLabel ?? nodeType, nodeType, config: {} },
-      },
-    ]);
+    setNodes((current) => {
+      const index = current.length;
+      return [
+        ...current,
+        {
+          id: key,
+          // 网格布局，避免新节点相互重叠或落在画布之外。
+          position: { x: (index % 4) * 220, y: Math.floor(index / 4) * 140 },
+          data: { label: paletteLabel ?? nodeType, nodeType, config: {} },
+        },
+      ];
+    });
   };
 
   const save = async () => {
@@ -214,9 +217,7 @@ export function WorkflowsPage() {
   };
 
   const saveNode = (updated: WorkflowCanvasNode) => {
-    setNodes((current) =>
-      current.map((node) => (node.id === updated.id ? updated : node)),
-    );
+    setNodes((current) => current.map((node) => (node.id === updated.id ? updated : node)));
   };
 
   return (
@@ -229,20 +230,10 @@ export function WorkflowsPage() {
             <Button icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
               新建工作流
             </Button>
-            <Button
-              icon={<SaveOutlined />}
-              loading={saving}
-              disabled={!selected}
-              onClick={save}
-            >
+            <Button icon={<SaveOutlined />} loading={saving} disabled={!selected} onClick={save}>
               保存
             </Button>
-            <Button
-              type="primary"
-              icon={<PlayCircleOutlined />}
-              disabled={!selected}
-              onClick={run}
-            >
+            <Button type="primary" icon={<PlayCircleOutlined />} disabled={!selected} onClick={run}>
               立即执行
             </Button>
           </Space>
@@ -252,10 +243,7 @@ export function WorkflowsPage() {
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={7}>
           <Card title="工作流">
-            <QueryError
-              error={workflows.error}
-              onRetry={() => workflows.refetch()}
-            />
+            <QueryError error={workflows.error} onRetry={() => workflows.refetch()} />
             <Table<WorkflowSummary>
               rowKey="id"
               size="small"
@@ -290,9 +278,7 @@ export function WorkflowsPage() {
           <Card
             title={selected ? `画布 · ${selected.name}` : "画布"}
             extra={
-              selected ? (
-                <Typography.Text type="secondary">{selected.code}</Typography.Text>
-              ) : null
+              selected ? <Typography.Text type="secondary">{selected.code}</Typography.Text> : null
             }
           >
             <Row gutter={12}>
@@ -302,6 +288,7 @@ export function WorkflowsPage() {
               <Col span={20}>
                 {selected ? (
                   <WorkflowCanvas
+                    key={selected.id}
                     nodes={canvasNodes}
                     edges={edges}
                     onChange={(nextNodes, nextEdges) => {
@@ -311,9 +298,7 @@ export function WorkflowsPage() {
                     onNodeClick={setEditingNode}
                   />
                 ) : (
-                  <Typography.Text type="secondary">
-                    从左侧选择一个工作流开始编辑。
-                  </Typography.Text>
+                  <Typography.Text type="secondary">从左侧选择一个工作流开始编辑。</Typography.Text>
                 )}
               </Col>
             </Row>
@@ -336,18 +321,10 @@ export function WorkflowsPage() {
         destroyOnHidden
       >
         <Form form={createForm} layout="vertical" onFinish={createWorkflow}>
-          <Form.Item
-            name="name"
-            label="名称"
-            rules={[{ required: true, message: "请输入名称" }]}
-          >
+          <Form.Item name="name" label="名称" rules={[{ required: true, message: "请输入名称" }]}>
             <Input />
           </Form.Item>
-          <Form.Item
-            name="code"
-            label="编码"
-            rules={[{ required: true, message: "请输入编码" }]}
-          >
+          <Form.Item name="code" label="编码" rules={[{ required: true, message: "请输入编码" }]}>
             <Input placeholder="例如 wf_demo" />
           </Form.Item>
           <Form.Item

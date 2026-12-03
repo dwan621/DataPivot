@@ -19,11 +19,7 @@ interface AuthState {
   accessToken: string | null;
   refreshToken: string | null;
   status: AuthStatus;
-  login: (
-    username: string,
-    password: string,
-    options?: LoginOptions,
-  ) => Promise<CurrentUser>;
+  login: (username: string, password: string, options?: LoginOptions) => Promise<CurrentUser>;
   switchDepartment: (departmentId: string) => Promise<CurrentUser>;
   loadMe: () => Promise<void>;
   logout: () => void;

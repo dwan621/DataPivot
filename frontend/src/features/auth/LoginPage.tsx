@@ -1,15 +1,4 @@
-import {
-  Alert,
-  Button,
-  Card,
-  Divider,
-  Form,
-  Input,
-  Modal,
-  Select,
-  Space,
-  Typography,
-} from "antd";
+import { Alert, Button, Card, Divider, Form, Input, Modal, Select, Space, Typography } from "antd";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -90,9 +79,7 @@ export function LoginPage({ onSubmit }: LoginPageProps) {
       await doLogin(values);
     } catch (reason) {
       if (reason instanceof ApiError && reason.code === "department_required") {
-        const details = reason.details as
-          | { departments?: DepartmentOption[] }
-          | undefined;
+        const details = reason.details as { departments?: DepartmentOption[] } | undefined;
         setPending(values);
         setDepartments(details?.departments ?? []);
         setSelectedDepartment(undefined);
@@ -164,11 +151,7 @@ export function LoginPage({ onSubmit }: LoginPageProps) {
             name="password"
             rules={[{ required: true, message: "请输入密码" }]}
           >
-            <Input.Password
-              autoComplete="current-password"
-              size="large"
-              placeholder="请输入密码"
-            />
+            <Input.Password autoComplete="current-password" size="large" placeholder="请输入密码" />
           </Form.Item>
           {!onSubmit && captcha ? (
             <Form.Item

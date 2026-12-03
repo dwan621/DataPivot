@@ -88,6 +88,47 @@ def test_workflow_crud_validate_and_run(client, admin_token, app):
     assert any(item["id"] == body["id"] for item in runs.json()["items"])
 
 
+def test_workflow_update_replaces_definition_with_same_keys(client, admin_token):
+    headers = _headers(admin_token)
+    created = client.post(
+        "/api/v1/workflows", json=_payload("wf_update"), headers=headers
+    )
+    assert created.status_code == 201, created.text
+    workflow_id = created.json()["id"]
+
+    updated = _payload("wf_update")
+    updated["nodes"].append(
+        {
+            "node_key": "report",
+            "node_type": "sql_script",
+            "name": "报表",
+            "config": {"sql": "SELECT 3"},
+            "position_x": 120,
+            "position_y": 80,
+        }
+    )
+    updated["edges"].append(
+        {"source_node_key": "load", "target_node_key": "report"}
+    )
+    response = client.put(
+        f"/api/v1/workflows/{workflow_id}",
+        json={"nodes": updated["nodes"], "edges": updated["edges"]},
+        headers=headers,
+    )
+    assert response.status_code == 200, response.text
+    detail = client.get(f"/api/v1/workflows/{workflow_id}", headers=headers).json()
+    assert [node["node_key"] for node in detail["nodes"]] == [
+        "extract",
+        "load",
+        "report",
+    ]
+    assert detail["edges"] == [
+        {"source_node_key": "extract", "target_node_key": "load"},
+        {"source_node_key": "load", "target_node_key": "report"},
+    ]
+    assert detail["nodes"][2]["position_x"] == 120
+
+
 def test_cycle_and_invalid_edges_are_rejected(client, admin_token):
     headers = _headers(admin_token)
     payload = _payload("wf_cycle")

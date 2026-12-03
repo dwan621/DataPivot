@@ -214,6 +214,12 @@ class WorkflowService:
             (edge.source_node_key, edge.target_node_key) for edge in edges
         ]
         validate_dag(node_keys, edge_pairs)
+        # 先删除旧定义并 flush，避免同一次事务中先 INSERT 后 DELETE 触发
+        # (workflow_id, node_key) / (workflow_id, source, target) 唯一约束。
+        if workflow.nodes or workflow.edges:
+            workflow.nodes.clear()
+            workflow.edges.clear()
+            self.db.flush()
         workflow.nodes = [
             WorkflowNode(
                 node_key=node.node_key,

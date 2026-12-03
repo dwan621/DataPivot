@@ -60,10 +60,7 @@ interface Grant {
 export function AssetsPage() {
   return (
     <>
-      <PageHeader
-        title="数据资产"
-        description="资产目录、资产发布、权限申请与审核。"
-      />
+      <PageHeader title="数据资产" description="资产目录、资产发布、权限申请与审核。" />
       <Card>
         <Tabs
           items={[
@@ -80,14 +77,8 @@ export function AssetsPage() {
   );
 }
 
-function flatten(
-  items: Directory[],
-  depth = 0,
-): Array<Directory & { depth: number }> {
-  return items.flatMap((item) => [
-    { ...item, depth },
-    ...flatten(item.children ?? [], depth + 1),
-  ]);
+function flatten(items: Directory[], depth = 0): Array<Directory & { depth: number }> {
+  return items.flatMap((item) => [{ ...item, depth }, ...flatten(item.children ?? [], depth + 1)]);
 }
 
 function CatalogTab() {
@@ -137,19 +128,12 @@ function CatalogTab() {
         <Card
           title="资产目录"
           extra={
-            <Button
-              size="small"
-              icon={<PlusOutlined />}
-              onClick={() => setDirectoryOpen(true)}
-            >
+            <Button size="small" icon={<PlusOutlined />} onClick={() => setDirectoryOpen(true)}>
               新增目录
             </Button>
           }
         >
-          <QueryError
-            error={directories.error}
-            onRetry={() => directories.refetch()}
-          />
+          <QueryError error={directories.error} onRetry={() => directories.refetch()} />
           <Tree
             treeData={(directories.data ?? []).map((item) => ({
               key: item.id,
@@ -160,9 +144,7 @@ function CatalogTab() {
               })),
             }))}
             selectedKeys={selectedDirectory ? [selectedDirectory] : []}
-            onSelect={(keys) =>
-              setSelectedDirectory(keys[0] as string | undefined)
-            }
+            onSelect={(keys) => setSelectedDirectory(keys[0] as string | undefined)}
           />
         </Card>
       </Col>
@@ -171,11 +153,7 @@ function CatalogTab() {
           title="资产列表"
           extra={
             <Space>
-              <Button
-                size="small"
-                icon={<ReloadOutlined />}
-                onClick={() => assets.refetch()}
-              >
+              <Button size="small" icon={<ReloadOutlined />} onClick={() => assets.refetch()}>
                 刷新
               </Button>
               <Button
@@ -206,9 +184,7 @@ function CatalogTab() {
               {
                 title: "状态",
                 dataIndex: "status",
-                render: (value: string) => (
-                  <Tag>{value === "published" ? "已发布" : "已下架"}</Tag>
-                ),
+                render: (value: string) => <Tag>{value === "published" ? "已发布" : "已下架"}</Tag>,
               },
               { title: "负责人", dataIndex: "owner" },
             ]}
@@ -275,11 +251,7 @@ function CatalogTab() {
             )
           }
         >
-          <Form.Item
-            name="directory_id"
-            label="资产目录"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="directory_id" label="资产目录" rules={[{ required: true }]}>
             <Select options={options} />
           </Form.Item>
           <Form.Item name="name" label="名称" rules={[{ required: true }]}>
@@ -298,11 +270,7 @@ function CatalogTab() {
               ]}
             />
           </Form.Item>
-          <Form.Item
-            name="resource_id"
-            label="来源对象 ID"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="resource_id" label="来源对象 ID" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
           <Form.Item name="owner" label="负责人">
@@ -411,11 +379,7 @@ function PermissionTab() {
                     <Button
                       size="small"
                       onClick={async () => {
-                        await apiPost(
-                          `/asset-permission-requests/${row.id}/approve`,
-                          {},
-                          token,
-                        );
+                        await apiPost(`/asset-permission-requests/${row.id}/approve`, {}, token);
                         await requests.refetch();
                       }}
                     >
@@ -425,11 +389,7 @@ function PermissionTab() {
                       size="small"
                       danger
                       onClick={async () => {
-                        await apiPost(
-                          `/asset-permission-requests/${row.id}/reject`,
-                          {},
-                          token,
-                        );
+                        await apiPost(`/asset-permission-requests/${row.id}/reject`, {}, token);
                         await requests.refetch();
                       }}
                     >
@@ -507,18 +467,10 @@ function PermissionTab() {
               ]}
             />
           </Form.Item>
-          <Form.Item
-            name="valid_from"
-            label="有效期开始"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="valid_from" label="有效期开始" rules={[{ required: true }]}>
             <Input placeholder="2026-12-01T00:00:00Z" />
           </Form.Item>
-          <Form.Item
-            name="valid_to"
-            label="有效期结束"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="valid_to" label="有效期结束" rules={[{ required: true }]}>
             <Input placeholder="2026-12-31T00:00:00Z" />
           </Form.Item>
           <Form.Item name="reason" label="申请说明">

@@ -1,28 +1,22 @@
 import {
   Background,
   Controls,
+  MarkerType,
   ReactFlow,
   addEdge,
-  useEdgesState,
-  useNodesState,
+  applyEdgeChanges,
+  applyNodeChanges,
   type Connection,
   type Edge,
+  type EdgeChange,
   type Node,
+  type NodeChange,
   type NodeMouseHandler,
+  type ReactFlowInstance,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import {
-  Button,
-  Drawer,
-  Form,
-  Input,
-  Select,
-  Space,
-  Tag,
-  Typography,
-  message,
-} from "antd";
-import { useCallback, useEffect, useState } from "react";
+import { Button, Drawer, Form, Input, Select, Space, Tag, Typography, message } from "antd";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface WorkflowNodeData extends Record<string, unknown> {
   label: string;
@@ -32,6 +26,14 @@ export interface WorkflowNodeData extends Record<string, unknown> {
 
 export type WorkflowCanvasNode = Node<WorkflowNodeData>;
 export type WorkflowCanvasEdge = Edge;
+
+/** 统一的连线样式：保证连线在画布上清晰可见，并带方向箭头。 */
+export const WORKFLOW_EDGE_OPTIONS: Partial<WorkflowCanvasEdge> = {
+  animated: true,
+  type: "smoothstep",
+  style: { strokeWidth: 2, stroke: "#0f6b5c" },
+  markerEnd: { type: MarkerType.ArrowClosed, color: "#0f6b5c" },
+};
 
 export const NODE_TYPES = [
   { value: "data_sync", label: "数据同步", color: "#1677ff" },
@@ -64,46 +66,87 @@ export function WorkflowCanvas({
   onChange: (nodes: WorkflowCanvasNode[], edges: WorkflowCanvasEdge[]) => void;
   onNodeClick?: (node: WorkflowCanvasNode) => void;
 }) {
-  const [localNodes, setNodes, onNodesChange] = useNodesState(nodes);
-  const [localEdges, setEdges, onEdgesChange] = useEdgesState(edges);
+  const [localNodes, setLocalNodes] = useState(nodes);
+  const [localEdges, setLocalEdges] = useState(edges);
+  const nodesRef = useRef(nodes);
+  const edgesRef = useRef(edges);
+  // 记录最近一次回传给父组件的数组，避免父组件回传同一份数据时重置画布状态。
+  const emittedNodesRef = useRef<WorkflowCanvasNode[] | null>(null);
+  const emittedEdgesRef = useRef<WorkflowCanvasEdge[] | null>(null);
+  const instanceRef = useRef<ReactFlowInstance<WorkflowCanvasNode, WorkflowCanvasEdge> | null>(
+    null,
+  );
+  const nodeCountRef = useRef(nodes.length);
 
   useEffect(() => {
-    setNodes(nodes);
-  }, [nodes, setNodes]);
+    if (emittedNodesRef.current === nodes) {
+      return;
+    }
+    nodesRef.current = nodes;
+    setLocalNodes(nodes);
+  }, [nodes]);
 
   useEffect(() => {
-    setEdges(edges);
-  }, [edges, setEdges]);
+    if (emittedEdgesRef.current === edges) {
+      return;
+    }
+    edgesRef.current = edges;
+    setLocalEdges(edges);
+  }, [edges]);
+
+  // 增删节点后重新适配视口，确保新节点始终可见（拖拽不会触发）。
+  useEffect(() => {
+    if (nodeCountRef.current === nodes.length) {
+      return;
+    }
+    nodeCountRef.current = nodes.length;
+    const timer = window.setTimeout(() => {
+      void instanceRef.current?.fitView({ padding: 0.25, maxZoom: 1.15, duration: 200 });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [nodes.length]);
+
+  const emitChange = useCallback(
+    (nextNodes: WorkflowCanvasNode[], nextEdges: WorkflowCanvasEdge[]) => {
+      emittedNodesRef.current = nextNodes;
+      emittedEdgesRef.current = nextEdges;
+      onChange(nextNodes, nextEdges);
+    },
+    [onChange],
+  );
 
   const handleNodesChange = useCallback(
-    (changes: Parameters<typeof onNodesChange>[0]) => {
-      onNodesChange(changes);
-      setNodes((current) => {
-        const next = current.map((node) => {
-          const change = changes.find(
-            (item) => item.type === "position" && item.id === node.id,
-          );
-          if (change && change.type === "position" && change.position) {
-            return { ...node, position: change.position };
-          }
-          return node;
-        });
-        onChange(next, localEdges);
-        return next;
-      });
+    (changes: NodeChange<WorkflowCanvasNode>[]) => {
+      const nextNodes = applyNodeChanges(changes, nodesRef.current);
+      nodesRef.current = nextNodes;
+      setLocalNodes(nextNodes);
+      if (changes.some((change) => change.type !== "select")) {
+        emitChange(nextNodes, edgesRef.current);
+      }
     },
-    [localEdges, onChange, onNodesChange, setNodes],
+    [emitChange],
+  );
+
+  const handleEdgesChange = useCallback(
+    (changes: EdgeChange<WorkflowCanvasEdge>[]) => {
+      const nextEdges = applyEdgeChanges(changes, edgesRef.current);
+      edgesRef.current = nextEdges;
+      setLocalEdges(nextEdges);
+      if (changes.some((change) => change.type !== "select")) {
+        emitChange(nodesRef.current, nextEdges);
+      }
+    },
+    [emitChange],
   );
 
   const handleConnect = useCallback(
     (connection: Connection) => {
-      setEdges((current) => {
-        const next = addEdge({ ...connection, animated: true }, current);
-        onChange(localNodes, next);
-        return next;
-      });
+      const nextEdges = addEdge({ ...connection, ...WORKFLOW_EDGE_OPTIONS }, edgesRef.current);
+      edgesRef.current = nextEdges;
+      setLocalEdges(nextEdges);
+      emitChange(nodesRef.current, nextEdges);
     },
-    [localNodes, onChange, setEdges],
+    [emitChange],
   );
 
   const handleNodeClick: NodeMouseHandler = useCallback(
@@ -119,13 +162,17 @@ export function WorkflowCanvas({
         nodes={localNodes}
         edges={localEdges}
         onNodesChange={handleNodesChange}
-        onEdgesChange={(changes) => {
-          onEdgesChange(changes);
-          onChange(localNodes, localEdges);
-        }}
+        onEdgesChange={handleEdgesChange}
         onConnect={handleConnect}
         onNodeClick={handleNodeClick}
+        onInit={(instance) => {
+          instanceRef.current = instance;
+        }}
         fitView
+        fitViewOptions={{ padding: 0.25, maxZoom: 1.15 }}
+        defaultEdgeOptions={WORKFLOW_EDGE_OPTIONS}
+        connectionLineStyle={{ stroke: "#0f6b5c", strokeWidth: 2 }}
+        deleteKeyCode={["Backspace", "Delete"]}
       >
         <Background />
         <Controls />

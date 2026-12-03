@@ -140,9 +140,7 @@ function ThemeTab() {
               {
                 title: "编码",
                 dataIndex: "code",
-                render: (value: string) => (
-                  <Typography.Text code>{value}</Typography.Text>
-                ),
+                render: (value: string) => <Typography.Text code>{value}</Typography.Text>,
               },
             ]}
           />
@@ -184,9 +182,7 @@ function ThemeTab() {
                   setSelected(undefined);
                   await domains.refetch();
                 } catch (error) {
-                  message.error(
-                    error instanceof Error ? error.message : "删除失败",
-                  );
+                  message.error(error instanceof Error ? error.message : "删除失败");
                 }
               }}
             >
@@ -370,11 +366,7 @@ function ModelTab() {
     if (!instantiateTarget) return;
     setSaving(true);
     try {
-      await apiPost(
-        `/design-models/${instantiateTarget.id}/instantiate`,
-        values,
-        token,
-      );
+      await apiPost(`/design-models/${instantiateTarget.id}/instantiate`, values, token);
       message.success("已实例化为物理模型");
       setInstantiateTarget(null);
       instantiateForm.resetFields();
@@ -457,11 +449,7 @@ function ModelTab() {
                     实例化
                   </Button>
                 ) : (
-                  <Button
-                    size="small"
-                    icon={<PlayCircleOutlined />}
-                    onClick={() => execute(row)}
-                  >
+                  <Button size="small" icon={<PlayCircleOutlined />} onClick={() => execute(row)}>
                     执行建表
                   </Button>
                 )}
@@ -551,9 +539,7 @@ function ModelTab() {
 }
 
 function TableTab() {
-  const tables = useApi<{ items: DataTable[]; total: number }>(
-    "/data-tables?page_size=200",
-  );
+  const tables = useApi<{ items: DataTable[]; total: number }>("/data-tables?page_size=200");
   return (
     <>
       <QueryError error={tables.error} onRetry={() => tables.refetch()} />

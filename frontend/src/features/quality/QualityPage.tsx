@@ -76,10 +76,7 @@ const RULE_TYPES = [
 export function QualityPage() {
   return (
     <>
-      <PageHeader
-        title="数据质量"
-        description="规则库、质量任务、质检问题与专项任务。"
-      />
+      <PageHeader title="数据质量" description="规则库、质量任务、质检问题与专项任务。" />
       <Card>
         <Tabs
           items={[
@@ -97,9 +94,8 @@ export function QualityPage() {
 function RuleTab() {
   const token = useAuthStore((state) => state.accessToken);
   const rules = useApi<Rule[]>("/quality/rules");
-  const templates = useApi<Array<{ code: string; name: string; scope: string }>>(
-    "/quality/templates",
-  );
+  const templates =
+    useApi<Array<{ code: string; name: string; scope: string }>>("/quality/templates");
   const [form] = Form.useForm();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -112,9 +108,7 @@ function RuleTab() {
         {
           ...values,
           column_name: values.column_name || null,
-          config: values.config_text
-            ? JSON.parse(String(values.config_text))
-            : {},
+          config: values.config_text ? JSON.parse(String(values.config_text)) : {},
         },
         token,
       );
@@ -132,11 +126,7 @@ function RuleTab() {
   return (
     <>
       <Space style={{ marginBottom: 16 }}>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => setOpen(true)}
-        >
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>
           新增规则
         </Button>
         <Button icon={<ReloadOutlined />} onClick={() => rules.refetch()}>
@@ -200,9 +190,7 @@ function RuleTab() {
             <Input />
           </Form.Item>
           <Form.Item name="rule_type" label="规则类型" rules={[{ required: true }]}>
-            <Select
-              options={RULE_TYPES.map((value) => ({ value, label: value }))}
-            />
+            <Select options={RULE_TYPES.map((value) => ({ value, label: value }))} />
           </Form.Item>
           <Form.Item name="config_text" label="配置（JSON）" initialValue="{}">
             <Input.TextArea rows={4} style={{ fontFamily: "monospace" }} />
@@ -242,11 +230,7 @@ function TaskTab() {
 
   const runTask = async (task: Task) => {
     try {
-      const result = await apiPost<TaskRun>(
-        `/quality/tasks/${task.id}/run`,
-        {},
-        token,
-      );
+      const result = await apiPost<TaskRun>(`/quality/tasks/${task.id}/run`, {}, token);
       message.success(`执行完成：${result.status}`);
       await tasks.refetch();
     } catch (error) {
@@ -257,11 +241,7 @@ function TaskTab() {
   return (
     <>
       <Space style={{ marginBottom: 16 }}>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => setOpen(true)}
-        >
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>
           新增质量任务
         </Button>
         <Button icon={<ReloadOutlined />} onClick={() => tasks.refetch()}>
@@ -287,11 +267,7 @@ function TaskTab() {
             key: "actions",
             render: (_, row) => (
               <Space>
-                <Button
-                  size="small"
-                  icon={<PlayCircleOutlined />}
-                  onClick={() => runTask(row)}
-                >
+                <Button size="small" icon={<PlayCircleOutlined />} onClick={() => runTask(row)}>
                   立即执行
                 </Button>
                 <Button
@@ -373,11 +349,7 @@ function IssueTab() {
   const submit = async (values: Record<string, unknown>) => {
     setSaving(true);
     try {
-      await apiPost(
-        "/quality/issues",
-        { ...values, task_id: values.task_id || null },
-        token,
-      );
+      await apiPost("/quality/issues", { ...values, task_id: values.task_id || null }, token);
       message.success("质检问题已创建");
       setOpen(false);
       form.resetFields();
@@ -391,11 +363,7 @@ function IssueTab() {
 
   const compare = async (issue: Issue) => {
     try {
-      await apiPost(
-        `/quality/issues/${issue.id}/data`,
-        { rows: 10, mismatched_rows: 0 },
-        token,
-      );
+      await apiPost(`/quality/issues/${issue.id}/data`, { rows: 10, mismatched_rows: 0 }, token);
       message.success("已导入并完成比对");
       await issues.refetch();
     } catch (error) {
@@ -405,11 +373,7 @@ function IssueTab() {
 
   const whitelist = async (issue: Issue) => {
     try {
-      await apiPost(
-        `/quality/issues/${issue.id}/whitelist`,
-        { reason: "演示白名单" },
-        token,
-      );
+      await apiPost(`/quality/issues/${issue.id}/whitelist`, { reason: "演示白名单" }, token);
       message.success("白名单申请已提交");
       await issues.refetch();
     } catch (error) {
@@ -420,11 +384,7 @@ function IssueTab() {
   return (
     <>
       <Space style={{ marginBottom: 16 }}>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => setOpen(true)}
-        >
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>
           新增质检问题
         </Button>
         <Button icon={<ReloadOutlined />} onClick={() => issues.refetch()}>
@@ -541,11 +501,7 @@ function SpecialTab() {
   return (
     <>
       <Space style={{ marginBottom: 16 }}>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => setOpen(true)}
-        >
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>
           新增专项任务
         </Button>
         <Button icon={<ReloadOutlined />} onClick={() => tasks.refetch()}>

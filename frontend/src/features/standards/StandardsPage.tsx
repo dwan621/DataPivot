@@ -70,10 +70,7 @@ interface WordRoot {
 }
 
 function flatten(items: Category[], depth = 0): Array<Category & { depth: number }> {
-  return items.flatMap((item) => [
-    { ...item, depth },
-    ...flatten(item.children ?? [], depth + 1),
-  ]);
+  return items.flatMap((item) => [{ ...item, depth }, ...flatten(item.children ?? [], depth + 1)]);
 }
 
 function categoryTree(
@@ -274,11 +271,7 @@ function ElementTab() {
         <Card
           title="数据元分类"
           extra={
-            <Button
-              size="small"
-              icon={<PlusOutlined />}
-              onClick={() => setCategoryOpen(true)}
-            >
+            <Button size="small" icon={<PlusOutlined />} onClick={() => setCategoryOpen(true)}>
               新增分类
             </Button>
           }
@@ -389,14 +382,10 @@ function ElementTab() {
           </Form.Item>
           <Form.Item name="data_type" label="数据类型" initialValue="string">
             <Select
-              options={[
-                "string",
-                "int",
-                "decimal",
-                "date",
-                "datetime",
-                "boolean",
-              ].map((value) => ({ value, label: value }))}
+              options={["string", "int", "decimal", "date", "datetime", "boolean"].map((value) => ({
+                value,
+                label: value,
+              }))}
             />
           </Form.Item>
           <Form.Item name="category_id" label="分类">
@@ -472,11 +461,7 @@ function CodeTableTab() {
         <Card
           title="码表目录"
           extra={
-            <Button
-              size="small"
-              icon={<PlusOutlined />}
-              onClick={() => setCategoryOpen(true)}
-            >
+            <Button size="small" icon={<PlusOutlined />} onClick={() => setCategoryOpen(true)}>
               新增目录
             </Button>
           }
@@ -727,10 +712,9 @@ function WordRootTab() {
       setSuggestions([]);
       return;
     }
-    const response = await fetch(
-      `/api/v1/word-roots/suggest?q=${encodeURIComponent(value)}`,
-      { headers: token ? { Authorization: `Bearer ${token}` } : {} },
-    );
+    const response = await fetch(`/api/v1/word-roots/suggest?q=${encodeURIComponent(value)}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
     if (response.ok) {
       setSuggestions(await response.json());
     }
@@ -742,11 +726,7 @@ function WordRootTab() {
         <Card
           title="词根目录"
           extra={
-            <Button
-              size="small"
-              icon={<PlusOutlined />}
-              onClick={() => setCategoryOpen(true)}
-            >
+            <Button size="small" icon={<PlusOutlined />} onClick={() => setCategoryOpen(true)}>
               新增目录
             </Button>
           }
@@ -884,25 +864,13 @@ function WordRootTab() {
             )
           }
         >
-          <Form.Item
-            name="english_abbr"
-            label="英文简称"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="english_abbr" label="英文简称" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
-          <Form.Item
-            name="english_full"
-            label="英文全称"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="english_full" label="英文全称" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
-          <Form.Item
-            name="chinese_names"
-            label="中文全称（逗号分隔）"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="chinese_names" label="中文全称（逗号分隔）" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
           <Form.Item name="category_id" label="目录">
