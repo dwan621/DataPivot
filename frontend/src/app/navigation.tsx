@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import {
   ApiOutlined,
+  ApartmentOutlined,
   AppstoreOutlined,
   AuditOutlined,
   CloudServerOutlined,
@@ -8,6 +9,7 @@ import {
   DashboardOutlined,
   DatabaseOutlined,
   DeploymentUnitOutlined,
+  HomeOutlined,
   LockOutlined,
   PartitionOutlined,
   SafetyCertificateOutlined,
@@ -40,6 +42,20 @@ export interface NavGroup {
 }
 
 export const NAV_GROUPS: NavGroup[] = [
+  {
+    key: "workbench",
+    label: "工作台",
+    icon: <HomeOutlined />,
+    items: [
+      {
+        path: "/workbench",
+        label: "工作台",
+        description: "待办、收藏与全库检索。",
+        group: "工作台",
+        icon: <HomeOutlined />,
+      },
+    ],
+  },
   {
     key: "dev",
     label: "数据开发",
@@ -138,6 +154,30 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "系统",
     icon: <SettingOutlined />,
     items: [
+      {
+        path: "/admin/departments",
+        label: "部门管理",
+        description: "维护组织架构树与部门层级。",
+        group: "系统",
+        icon: <ApartmentOutlined />,
+        permissions: ["system:admin"],
+      },
+      {
+        path: "/admin/function-resources",
+        label: "功能资源配置",
+        description: "维护菜单与按钮资源树。",
+        group: "系统",
+        icon: <AppstoreOutlined />,
+        permissions: ["system:admin"],
+      },
+      {
+        path: "/admin/permissions",
+        label: "权限管理",
+        description: "按角色授权功能资源，多角色取并集。",
+        group: "系统",
+        icon: <SafetyCertificateOutlined />,
+        permissions: ["system:admin"],
+      },
       {
         path: "/system/users",
         label: "用户与角色",

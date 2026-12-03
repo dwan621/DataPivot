@@ -31,6 +31,7 @@ interface User {
   email: string | null;
   is_active: boolean;
   roles: string[];
+  departments: Array<{ id: string; name: string; code: string }>;
 }
 
 interface Role {
@@ -56,6 +57,9 @@ export function UsersPage() {
   const users = useApi<{ items: User[]; total: number }>("/users?page_size=200");
   const roles = useApi<{ items: Role[] }>("/roles");
   const permissions = useApi<{ items: Permission[] }>("/permissions");
+  const departments = useApi<Array<{ id: string; name: string; code: string }>>(
+    "/departments",
+  );
 
   const [userSearch, setUserSearch] = useState("");
   const [userRole, setUserRole] = useState("");
@@ -131,9 +135,10 @@ export function UsersPage() {
             display_name: user.display_name,
             email: user.email,
             roles: user.roles,
+            department_ids: user.departments.map((department) => department.id),
             is_active: user.is_active,
           }
-        : { roles: ["viewer"], is_active: true },
+        : { roles: ["viewer"], department_ids: [], is_active: true },
     );
     setUserOpen(true);
   };
@@ -148,6 +153,7 @@ export function UsersPage() {
             display_name: values.display_name,
             email: values.email || null,
             roles: values.roles,
+            department_ids: values.department_ids ?? [],
             is_active: values.is_active,
           },
           token,
@@ -162,6 +168,7 @@ export function UsersPage() {
             display_name: values.display_name,
             email: values.email || null,
             roles: values.roles ?? [],
+            department_ids: values.department_ids ?? [],
           },
           token,
         );
@@ -282,6 +289,19 @@ export function UsersPage() {
           {value.map((role) => (
             <RoleTag key={role} role={role} />
           ))}
+        </Space>
+      ),
+    },
+    {
+      title: "部门",
+      dataIndex: "departments",
+      render: (value: User["departments"]) => (
+        <Space wrap size={[4, 4]}>
+          {value.length
+            ? value.map((department) => (
+                <Tag key={department.id}>{department.name}</Tag>
+              ))
+            : "-"}
         </Space>
       ),
     },
@@ -556,6 +576,16 @@ export function UsersPage() {
               options={(roles.data?.items ?? []).map((role) => ({
                 value: role.code,
                 label: `${role.name} (${role.code})`,
+              }))}
+            />
+          </Form.Item>
+          <Form.Item name="department_ids" label="所属部门">
+            <Select
+              mode="multiple"
+              placeholder="选择部门"
+              options={(departments.data ?? []).map((department) => ({
+                value: department.id,
+                label: `${department.name} (${department.code})`,
               }))}
             />
           </Form.Item>

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.errors import ApiError
 from app.models import Permission, Role, User
+from app.modules.org.models import Department
 from app.modules.users.schemas import (
     RoleCreate,
     RoleUpdate,
@@ -47,6 +48,16 @@ def _resolve_roles(db: Session, codes: list[str]) -> list[Role]:
     return roles
 
 
+def _resolve_departments(db: Session, ids: list[str]) -> list[Department]:
+    if not ids:
+        return []
+    keys = [_uuid(value, "部门") for value in ids]
+    departments = list(db.scalars(select(Department).where(Department.id.in_(keys))))
+    if len(departments) != len(set(keys)):
+        raise ApiError("invalid_departments", "存在未知部门", status_code=400)
+    return departments
+
+
 def _ensure_not_last_admin(db: Session, user: User) -> None:
     if "admin" not in {role.code for role in user.roles}:
         return
@@ -72,6 +83,7 @@ def create_user(db: Session, payload: UserCreate) -> User:
         display_name=payload.display_name,
         email=payload.email,
         roles=_resolve_roles(db, payload.roles),
+        departments=_resolve_departments(db, payload.department_ids),
     )
     db.add(user)
     db.commit()
@@ -89,6 +101,8 @@ def update_user(db: Session, user: User, payload: UserUpdate) -> User:
         if "admin" not in {role.code for role in roles}:
             _ensure_not_last_admin(db, user)
         user.roles = roles
+    if payload.department_ids is not None:
+        user.departments = _resolve_departments(db, payload.department_ids)
     if payload.is_active is not None:
         if not payload.is_active:
             _ensure_not_last_admin(db, user)

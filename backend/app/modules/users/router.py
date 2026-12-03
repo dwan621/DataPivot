@@ -16,6 +16,7 @@ from app.modules.users.schemas import (
     RoleRead,
     RoleUpdate,
     UserCreate,
+    UserDepartmentRead,
     UserList,
     UserRead,
     UserUpdate,
@@ -38,6 +39,10 @@ def _to_read(user: User) -> UserRead:
         email=user.email,
         is_active=user.is_active,
         roles=sorted({role.code for role in user.roles}),
+        departments=[
+            UserDepartmentRead(id=str(item.id), name=item.name, code=item.code)
+            for item in sorted(user.departments, key=lambda dept: dept.name)
+        ],
     )
 
 

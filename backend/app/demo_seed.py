@@ -533,10 +533,10 @@ def _seed_warehouse(db: Session, doris: DorisClient) -> None:
 
     etl = EtlService(db, doris, build_scheduler(db, doris))
     existing_tasks = {task.name for task in etl.list_tasks(200, 0)[0]}
-    for payload in WAREHOUSE_ETL_TASKS:
-        if payload.name in existing_tasks:
+    for etl_payload in WAREHOUSE_ETL_TASKS:
+        if etl_payload.name in existing_tasks:
             continue
-        task = etl.create_task(payload)
+        task = etl.create_task(etl_payload)
         try:
             etl.publish(str(task.id))
             run = etl.run(str(task.id))

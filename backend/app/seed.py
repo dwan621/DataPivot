@@ -4,6 +4,7 @@ from sqlalchemy import delete, or_, select
 
 from app.db import get_session_factory
 from app.models import Permission, Role, User, role_permissions
+from app.modules.org.models import Department
 from app.security.passwords import hash_password
 
 PERMISSIONS: dict[str, str] = {
@@ -17,13 +18,22 @@ PERMISSIONS: dict[str, str] = {
     "catalog:write": "目录管理",
     "metric:read": "指标只读",
     "dashboard:read": "经营看板只读",
+    "approval:manage": "审批处理",
+    "admin:access": "统一大后台入口",
 }
 
 ROLE_PERMISSIONS: dict[str, tuple[str, list[str]]] = {
     "admin": ("平台管理员", list(PERMISSIONS)),
     "ops": (
         "数据运维工程师",
-        ["ops:read", "catalog:read", "metric:read", "dashboard:read", "governance:write"],
+        [
+            "ops:read",
+            "catalog:read",
+            "metric:read",
+            "dashboard:read",
+            "governance:write",
+            "approval:manage",
+        ],
     ),
     "engineer": (
         "数据工程师",
@@ -53,12 +63,18 @@ ROLE_PERMISSIONS: dict[str, tuple[str, list[str]]] = {
     "viewer": ("业务用户", ["catalog:read", "metric:read", "dashboard:read"]),
 }
 
-USERS: list[tuple[str, str, list[str]]] = [
-    ("admin", "平台管理员", ["admin"]),
-    ("ops", "数据运维工程师", ["ops"]),
-    ("engineer", "数据工程师", ["engineer"]),
-    ("analyst", "数据分析师", ["analyst"]),
-    ("viewer", "业务用户", ["viewer"]),
+USERS: list[tuple[str, str, list[str], list[str]]] = [
+    ("admin", "平台管理员", ["admin"], ["hq", "east"]),
+    ("ops", "数据运维工程师", ["ops"], ["east"]),
+    ("engineer", "数据工程师", ["engineer"], ["east"]),
+    ("analyst", "数据分析师", ["analyst"], ["hq"]),
+    ("viewer", "业务用户", ["viewer"], ["hq"]),
+]
+
+DEPARTMENTS: list[tuple[str, str, str | None]] = [
+    ("hq", "总部", None),
+    ("east", "华东大区", "hq"),
+    ("south", "华南大区", "hq"),
 ]
 
 
@@ -107,7 +123,25 @@ def seed() -> None:
             role.permissions = [permissions[code] for code in permission_codes]
             roles[code] = role
 
-        for username, display_name, role_codes in USERS:
+        departments: dict[str, Department] = {}
+        for code, name, parent_code in DEPARTMENTS:
+            department = db.scalar(select(Department).where(Department.code == code))
+            if department is None:
+                department = Department(name=name, code=code, path="")
+                db.add(department)
+                db.flush()
+            else:
+                department.name = name
+            department.parent_id = (
+                departments[parent_code].id if parent_code is not None else None
+            )
+            departments[code] = department
+        for code, _, parent_code in DEPARTMENTS:
+            department = departments[code]
+            prefix = departments[parent_code].path if parent_code else ""
+            department.path = f"{prefix}/{code}"
+
+        for username, display_name, role_codes, department_codes in USERS:
             user = db.scalar(select(User).where(User.username == username))
             if user is None:
                 user = User(
@@ -121,6 +155,7 @@ def seed() -> None:
             else:
                 user.password_hash = hash_password(password)
             user.roles = [roles[code] for code in role_codes]
+            user.departments = [departments[code] for code in department_codes]
 
         db.commit()
 

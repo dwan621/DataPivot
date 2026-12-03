@@ -5,11 +5,12 @@ from sqlalchemy import Boolean, String, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.associations import user_roles
+from app.models.associations import user_departments, user_roles
 from app.models.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
     from app.models.role import Role
+    from app.modules.org.models import Department
 
 
 class User(Base, TimestampMixin):
@@ -27,4 +28,7 @@ class User(Base, TimestampMixin):
     )
     roles: Mapped[list["Role"]] = relationship(
         secondary=user_roles, back_populates="users", lazy="selectin"
+    )
+    departments: Mapped[list["Department"]] = relationship(
+        secondary=user_departments, back_populates="users", lazy="selectin"
     )

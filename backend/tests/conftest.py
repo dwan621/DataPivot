@@ -30,7 +30,9 @@ TRUNCATE_SQL = (
     "TRUNCATE audit_logs, data_policies, system_settings, datasources, "
     "table_assets, column_assets, "
     "lineage_edges, user_roles, role_permissions, users, roles, "
-    "permissions CASCADE"
+    "permissions, departments, user_departments, function_resources, "
+    "role_function_resources, approval_tickets, approval_actions, "
+    "asset_directories, data_assets, favorites CASCADE"
 )
 
 

@@ -5,12 +5,13 @@ from sqlalchemy import String, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.associations import role_permissions, user_roles
+from app.models.associations import role_function_resources, role_permissions, user_roles
 from app.models.base import Base, TimestampMixin
 
 if TYPE_CHECKING:
     from app.models.permission import Permission
     from app.models.user import User
+    from app.modules.org.models import FunctionResource
 
 
 class Role(Base, TimestampMixin):
@@ -27,4 +28,9 @@ class Role(Base, TimestampMixin):
     )
     permissions: Mapped[list["Permission"]] = relationship(
         secondary=role_permissions, back_populates="roles", lazy="selectin"
+    )
+    function_resources: Mapped[list["FunctionResource"]] = relationship(
+        secondary=role_function_resources,
+        back_populates="roles",
+        lazy="selectin",
     )
