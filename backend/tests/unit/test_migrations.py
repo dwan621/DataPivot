@@ -59,6 +59,13 @@ def test_upgrade_creates_f2_workflow_tables(alembic_runner):
         "theme_domains",
         "table_layers",
         "design_models",
+        "quality_tasks",
+        "quality_task_runs",
+        "quality_rule_results",
+        "quality_issues",
+        "quality_issue_data",
+        "quality_whitelists",
+        "special_tasks",
     } <= tables
 
 

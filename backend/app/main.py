@@ -14,6 +14,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.catalog.router import router as catalog_router
 from app.modules.dashboard.router import router as dashboard_router
 from app.modules.design.router import router as design_router
+from app.modules.governance.quality_router import router as quality_router
 from app.modules.governance.router import router as governance_router
 from app.modules.ingestion.router import router as ingestion_router
 from app.modules.management.router import config_router as management_config_router
@@ -84,6 +85,7 @@ def create_app() -> FastAPI:
     application.include_router(data_services_router, prefix="/api/v1")
     application.include_router(system_router, prefix="/api/v1")
     application.include_router(governance_router, prefix="/api/v1")
+    application.include_router(quality_router, prefix="/api/v1")
     application.include_router(warehouse_router, prefix="/api/v1")
     application.include_router(users_router, prefix="/api/v1")
     application.include_router(roles_router, prefix="/api/v1")
