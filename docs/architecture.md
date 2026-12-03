@@ -1,21 +1,22 @@
-# DataPivot 架构设计（v1）
+# DataPivot 架构设计（v2 · 白皮书对齐）
 
-- 文档状态：待评审
-- 日期：2026-11-30
-- 关联文档：`docs/requirements.md`、`docs/data-model.md`、`docs/ui-pages.md`
+- 文档状态：评审中
+- 版本：v2
+- 日期：2026-12-02
+- 关联文档：`docs/requirements.md`、`docs/data-model.md`、`docs/ui-pages.md`、`docs/whitepaper-traceability.md`
 
 ---
 
 ## 1. 架构原则
 
-1. **模块化单体**：按领域拆分模块，模块通过服务接口协作；外部依赖（Doris/调度器/对象存储）均以适配器隔离。
-2. **模块化单体**：一个 FastAPI 应用按领域分模块，Celery Worker 承担异步任务；边界清晰，后续可按模块拆分。
-3. **本地优先**：所有依赖可 Docker Compose 一键启动；lite 快速开发，full 验证真实调度。
-4. **契约先行**：FastAPI OpenAPI 是前后端唯一契约；工具 Schema 用 Pydantic 定义。
-5. **证据优先**：诊断结论必须绑定证据；无证据只能标记为假设。
-6. **默认安全**：SQL 只读、表白名单、工具分级、审批、脱敏、预算与急停。
-7. **可测试**：外部 LLM、调度器、Doris 均有可替换适配器；测试不依赖网络。
-8. **Profile 对等**：lite 与 full 使用同一套领域接口，差别仅在调度适配器与基础设施。
+1. **模块化单体**：一个 FastAPI 应用按领域分模块，Celery Worker 承担异步执行；模块通过服务接口协作。
+2. **本地优先**：所有依赖可 Docker Compose 一键启动；不新增 Kafka/Flink/Debezium。
+3. **契约先行**：FastAPI OpenAPI 是前后端唯一契约；新增接口同步生成 TypeScript 客户端。
+4. **执行可追溯**：所有任务、审批、授权、调用都有运行记录和审计。
+5. **默认安全**：SQL 只读、表白名单、审批、脱敏、密钥加密。
+6. **可测试**：外部系统（CDC、推送）均有可替换适配器；测试不依赖网络。
+7. **渐进演进**：保留现有模块与接口，新增能力以 additive migration 和独立模块接入；不做大爆炸重写。
+8. **单一入口**：一个前端 SPA，通过统一入口页区分“数据治理实施平台”和“统一大后台”。
 
 ---
 
@@ -24,268 +25,464 @@
 ```mermaid
 flowchart TB
     subgraph Client["浏览器"]
-        UI["React + AntD + ECharts + React Flow"]
+        PORTAL["统一入口页"]
+        GOV["数据治理实施平台<br/>React + AntD + ECharts + React Flow + CodeMirror"]
+        ADMIN["统一大后台<br/>React + AntD"]
     end
 
     subgraph App["DataPivot 应用（模块化单体）"]
-        API["FastAPI API 层"]
-        DOMAIN["领域模块<br/>auth / catalog / ingestion / warehouse<br/>governance / metrics / service_gateway<br/>dashboard / audit"]
-        SCHED["Scheduler Adapter<br/>Local / DolphinScheduler"]
+        API["FastAPI /api/v1"]
+        CORE["核心服务<br/>auth / org / rbac / approval / audit"]
+        DOMAIN["领域模块<br/>catalog / metamodel / design / standards<br/>ingestion / quality / development / workflow<br/>asset / service_gateway / management<br/>metrics / dashboard"]
+        WF["Workflow Engine<br/>DAG 定义 / 执行 / 日志"]
+        RT["Realtime Poller<br/>微批增量轮询"]
     end
 
     subgraph Worker["异步执行"]
-        CELERY["Celery Worker"]
+        CELERY["Celery Worker / Beat"]
     end
 
     subgraph Data["数据与基础设施"]
-        PG[("PostgreSQL<br/>元数据/权限/审计")]
-        DORIS[("Apache Doris<br/>ODS/DWD/DWS/ADS")]
+        PG[("PostgreSQL<br/>元数据/组织/审批/审计")]
+        DORIS[("Apache Doris<br/>ODS/DWD/DWS/DWM/APP")]
         MYSQL[("MySQL 8<br/>源业务库")]
-        MINIO[("MinIO<br/>文件/产物")]
-        REDIS[("Redis<br/>缓存/队列")]
-        DS["DolphinScheduler（full）"]
+        PGSRC[("PostgreSQL 源 schema<br/>异构源演示")]
+        MINIO[("MinIO<br/>文件/脚本/导出")]
+        REDIS[("Redis<br/>缓存/队列/限流")]
+        DS["DolphinScheduler（可选）"]
     end
 
-    UI --> API
+    PORTAL --> GOV
+    PORTAL --> ADMIN
+    GOV --> API
+    ADMIN --> API
+    API --> CORE
     API --> DOMAIN
-    DOMAIN --> SCHED
-    SCHED --> DS
-    API --> PG
-    API --> REDIS
-    DOMAIN --> DORIS
-    DOMAIN --> MYSQL
-    DOMAIN --> MINIO
-    CELERY --> PG
-    CELERY --> REDIS
+    DOMAIN --> WF
+    WF --> CELERY
+    RT --> DORIS
+    RT --> MYSQL
     CELERY --> DORIS
-    CELERY --> SCHED
+    CELERY --> MYSQL
+    CELERY --> MINIO
+    DOMAIN --> PG
+    DOMAIN --> DORIS
+    DOMAIN --> MINIO
+    WF --> PG
+    CORE --> PG
+    API --> REDIS
+    WF -. 可选 .-> DS
 ```
 
 ### 2.1 请求路径
 
 - **同步读**：浏览器 → FastAPI → 领域服务 → PostgreSQL/Doris → JSON。
-- **异步写**：浏览器 → FastAPI → 创建任务 → Celery → 调度适配器/Doris → 状态回写 DB。
-- **文件接入**：浏览器 → FastAPI → MinIO → 预览/导入 → Doris ODS。
+- **同步写**：浏览器 → FastAPI → 领域服务 → PostgreSQL；关键操作写审计。
+- **异步执行**：浏览器 → FastAPI → 创建 `workflow_run` → Celery/DAG 执行器 → 节点执行 → 状态与日志回写。
+- **实时同步**：后台 poller 按周期读取启用中的实时任务 → 增量拉取 → 写 Doris → 更新计数与实例。
+- **文件接入**：浏览器 → FastAPI → MinIO → 预览/映射 → Doris ODS。
 
 ---
 
 ## 3. 模块划分
 
-### 3.1 后端目录结构
+### 3.1 后端目录结构（目标态）
 
 ```text
 backend/
-  alembic/                 # 数据库迁移
+  alembic/
   app/
-    audit/                 # 审计与 trace
-    integrations/          # Doris、MySQL、对象存储、SQL 护栏、调度适配器
-    models/                # 用户/角色/权限/审计
+    audit/                  # 审计与 trace
+    integrations/
+      doris.py              # Doris 客户端（执行/Stream Load）
+      mysql_source.py       # MySQL 源采集
+      postgres_source.py    # PostgreSQL 源采集
+      minio.py              # 对象存储
+      sql_guard.py          # sqlglot 只读护栏
+      scheduler/            # Local / DolphinScheduler 适配器
+      realtime_poller.py    # 微批轮询模拟 CDC
+      push_simulator.py     # 外部推送模拟适配器
+    models/                 # 用户/角色/权限/部门/审计
     modules/
-      admin/               # 健康检查
-      auth/                # 登录、刷新、当前用户
-      users/               # 用户与角色
-      catalog/             # 数据源、资产、血缘
-      ingestion/           # MySQL/文件采集
-      warehouse/           # 模型、ETL、调度运行
-      governance/          # 质量、标准
-      metrics/             # 指标与语义层
-      service_gateway/     # 数据服务 API/Key/日志
-      dashboard/           # 经营看板
-    security/              # 密码、JWT、RBAC、密钥加密
-    workers/               # Celery：采集、ETL、质量、调度同步
+      auth/                 # 登录、刷新、当前用户、验证码、注册
+      users/                # 用户管理
+      org/                  # 部门树、用户-部门、功能资源
+      rbac/                 # 角色、功能权限
+      approval/             # 通用审批/工单
+      workbench/            # 待办、收藏、全局搜索
+      catalog/              # 表/字段资产、血缘、数据源
+      metamodel/            # 元模型包、元模型、关系
+      design/               # 主题域、表分层、逻辑/物理模型、数据表
+      standards/            # 标准规范、数据元、码表、词根
+      ingestion/            # 离线/实时同步、文件导入
+      quality/              # 规则库、规则模板、表规则、质量任务、问题/专项任务
+      development/          # 离线开发、实时开发、资源库、数据探索
+      workflow/             # 工作流定义、DAG 执行、运行实例
+      asset/                # 资产目录、资产发布、权限申请/授权
+      service_gateway/      # 接口目录、API、应用、订阅、推送、日志
+      management/           # 数据源管理、数据湖、全局配置
+      metrics/              # 指标与语义层（扩展）
+      dashboard/            # 经营看板（扩展）
+      policy/               # 数据权限策略（扩展）
+      admin/                # 健康检查
+    security/               # 密码、JWT、RBAC、密钥加密
+    workers/                # Celery：工作流执行、质量、推送、轮询
     config.py  db.py  main.py  seed.py
   tests/
     unit/
+    integration/
 ```
 
 ### 3.2 模块职责与边界
 
 | 模块 | 职责 | 不负责 |
 |---|---|---|
-| catalog | 数据源、表/字段资产、血缘、标签、负责人 | 实际执行采集/ETL |
-| ingestion | 采集任务定义、运行、水位、日志 | 数仓建模、指标计算 |
-| warehouse | 分层、模型、ETL SQL、调度发布、血缘生成 | 指标口径、质量规则 |
-| governance | 质量规则、巡检、结果、标准、分类分级 | 采集执行、指标发布 |
-| metrics | 指标定义、维度、语义层、指标查询 | 看板布局、API Key |
-| service_gateway | 数据 API 发布、Key、限流、缓存、日志 | 指标定义 |
-| dashboard | 看板配置、指标快照、筛选 | 指标计算 |
+| auth | 登录、刷新、验证码、注册开关 | 用户 CRUD |
+| org | 部门树、用户-部门、功能资源 | 角色权限判定 |
+| rbac | 角色、功能权限并集 | 业务数据隔离 |
+| approval | 通用审批票据、状态机、审批记录 | 各业务对象本身的 CRUD |
+| workbench | 待办聚合、收藏、全局搜索 | 领域数据维护 |
+| catalog | 表/字段资产、血缘、数据源元数据 | 执行采集/ETL |
+| metamodel | 元模型包、模型定义、关系 | 表/字段资产维护 |
+| design | 主题域、表分层、逻辑/物理模型、数据表 | 任务调度 |
+| standards | 标准规范、数据元、码表、词根 | 模型落库 |
+| ingestion | 同步任务、文件导入、水位、运行记录 | 数仓建模、质量 |
+| quality | 规则库、规则模板、表规则、质量任务、问题/专项任务 | 采集执行 |
+| development | 离线/实时开发任务、资源库、数据探索 | 指标口径 |
+| workflow | 工作流定义、DAG 校验与执行、节点运行、日志 | 具体节点业务逻辑 |
+| asset | 资产目录、资产发布、权限申请与授权 | 数据服务订阅 |
+| service_gateway | API 生命周期、应用、订阅、推送、调用日志 | 指标定义 |
+| management | 数据源、数据湖、全局配置 | 业务任务执行 |
+| metrics | 指标、维度、语义层、指标查询（扩展） | 看板布局 |
+| dashboard | 看板配置、指标快照、筛选（扩展） | 指标计算 |
 | audit | 审计记录、查询、导出 | 业务状态 |
 
-**依赖方向**：`认证/权限 → 领域模块 → 集成适配器`；领域模块之间通过服务接口协作，不共享内部实现。
+**依赖方向**：`auth/org/rbac → 领域模块 → 集成适配器`；领域模块之间通过服务接口协作，不共享内部实现。`workflow` 通过节点执行器注册表调用各领域能力，不反向依赖具体模块。
 
 ---
 
-## 4. 数据存储
+## 4. 共享服务设计
 
-| 存储 | 内容 | 选型理由 |
-|---|---|---|
-| Apache Doris | ODS/DWD/DWS/ADS、指标查询、数据服务查询 | 列存 MPP、本地可跑、贴近生产 |
-| MySQL 8 | 源业务库（合成数据） | 与 PG 异构，演示跨库抽取 |
-| Redis | 缓存、Celery broker/result、限流计数、SSE 事件 | 低延迟、成熟 |
-| MinIO | 上传文件、导入文件、导出产物 | S3 兼容，平台化 |
-| DolphinScheduler 元数据库 | DS 自身元数据（full） | 使用同一 PG 实例的独立 database/user，减少容器 |
-| ZooKeeper | DS 协调（full） | DS 3.x 依赖 |
-
-### 4.1 数据分层
+### 4.1 组织与权限
 
 ```text
-MySQL 源库 / CSV、Excel
-        │ 采集（全量/增量、映射、清洗）
-        ▼
-Doris ODS   ods_*        原始贴源，保留源字段与抽取时间
-        │ 清洗、规范化、维度关联
-        ▼
-Doris DWD   dim_* / fact_*  明细事实与公共维度
-        │ 聚合
-        ▼
-Doris DWS   dws_*        主题汇总（项目-月、区域-月）
-        │ 应用加工
-        ▼
-Doris ADS   ads_*        指标结果、看板宽表
-        │
-        ├── 指标查询（指标平台）
-        ├── 数据服务 API
-        └── 经营看板
+User ──< UserDepartment >── Department (parent_id 自关联树)
+Role ──< RoleFunctionResource >── FunctionResource (parent_id 自关联树)
+Role ──< RolePermission >── Permission（保留现有权限码）
 ```
 
-### 4.2 Doris 表设计约定
+- 登录时校验账号密码 + 验证码；查询用户部门；多部门返回选择列表。
+- JWT 载荷包含 `user_id`、`active_department_id`、`roles`、`permissions`。
+- 顶栏切换部门时刷新 token 或写入服务端会话；所有业务查询使用当前部门过滤。
+- 功能资源树驱动前端菜单和按钮权限；`super_admin` 拥有全部资源。
+- 多角色权限取并集；数据权限策略优先级：显式拒绝 > 显式允许 > 资产授权 > 默认。
 
-- ODS：Duplicate Key，按抽取日期分区，保留 `ods_load_time`、`ods_batch_id`。
-- DWD：Unique Key（业务主键）或 Duplicate Key（流水事实），按业务日期分区。
-- DWS：Aggregate/Unique Key，按统计月份分区，按项目/区域分桶。
-- ADS：Unique Key，按统计月份分区，面向查询。
-- 所有表必须包含：`etl_batch_id`、`etl_update_time`；事实表包含业务日期。
-- 分区粒度：月；默认保留 24 个月；演示数据覆盖 12–24 个月。
-- 分桶：默认 4–8 buckets，按数据量调整。
+### 4.2 通用审批
+
+```text
+approval_tickets
+  id, ticket_type, business_id, title, status, applicant_id, department_id, payload, created_at, updated_at
+approval_actions
+  id, ticket_id, action, actor_id, note, created_at
+```
+
+- `ticket_type`：`api_review`、`asset_permission`、`push_work_order`、`quality_whitelist`。
+- 状态机：`pending → approved | rejected | cancelled`。
+- 业务模块负责创建票据和处理审批结果；审批服务只维护状态、权限与历史。
+- 工作台待办通过 `ticket_type + department_id + status` 聚合。
+- 模型审批不接入（白皮书“待开发”）。
+
+### 4.3 工作台聚合
+
+- **待办**：按当前用户部门查询待审批票据、待处理质检问题、失败工作流、待配置推送工单。
+- **收藏**：`favorites(user_id, resource_type, resource_id)`；资源类型：`table`、`metric`、`api`、`asset`。
+- **全局搜索**：统一搜索服务，按类型并行查询：
+  - 表/字段：`table_assets`、`column_assets`（ILIKE + 热度排序）
+  - 指标：`metrics`
+  - API：`data_apis`
+  - 资产：`data_assets`
+  - 质量规则：`quality_rules`
+  - 返回统一 `SearchResult {type, id, title, subtitle, route}`。
+
+### 4.4 审计
+
+- 复用现有 `audit_logs`；新增操作通过 `audit.record()` 写入。
+- 关键审计事件：登录、用户/角色/部门变更、审批、授权、同步/开发/质量/推送执行、API 发布/下线/调用、资产发布/下载。
+- 日志脱敏：密码、密钥、Token 不入库。
 
 ---
 
-## 5. 调度抽象
+## 5. 工作流与执行引擎
 
-### 5.1 统一接口
+### 5.1 数据模型
 
-```python
-class SchedulerAdapter(Protocol):
-    def publish(self, workflow: WorkflowDefinition) -> str: ...
-    def trigger(self, workflow_id: str, params: dict) -> str: ...
-    def get_run(self, run_id: str) -> SchedulerRun: ...
-    def get_logs(self, run_id: str) -> str: ...
-    def cancel(self, run_id: str) -> None: ...
-    def backfill(self, workflow_id: str, start: date, end: date) -> list[str]: ...
-    def pause(self, workflow_id: str) -> None: ...
-    def resume(self, workflow_id: str) -> None: ...
-```
-
-### 5.2 适配器
-
-| 适配器 | 使用场景 | 实现 |
-|---|---|---|
-| `LocalSchedulerAdapter` | lite profile | 任务定义存 PG；Celery beat/worker 按 cron 触发；运行记录与日志存 PG |
-| `DolphinSchedulerAdapter` | full profile | 通过 DS REST API 创建/更新工作流、触发、查询状态、拉取日志、补数、暂停/恢复 |
-
-### 5.3 任务模型
-
-- 平台是控制面：任务定义、依赖、cron、重跑/补数策略都在平台。
-- 调度器是执行面：DS 中的 workflow 由平台发布同步，不鼓励用户在 DS UI 直接改。
-- 每次运行生成 `scheduler_run` 记录，关联 `ingestion_run` / `etl_run` / `quality_run`。
-- 平台轮询/回调同步状态；失败产生事件。
-
-### 5.4 lite 与 full 的行为一致性
-
-- 同一套 `WorkflowDefinition` 与 `SchedulerRun` 模型。
-- lite 的本地适配器只实现 cron 触发与顺序依赖；full 使用 DS 的 DAG、补数、告警能力。
-- ETL/调度统一经 `SchedulerAdapter`，不直接调用 DS，保证 lite/full 两套 profile 行为一致。
-
----
-
-## 7. 安全设计
-
-| 层面 | 措施 |
+| 表 | 说明 |
 |---|---|
-| 登录 | 本地账号 + bcrypt/argon2 哈希 + JWT（短期 access + 刷新） |
-| RBAC | 角色-权限表；路由依赖声明所需权限 |
-| 数据权限 | 表/字段策略；查询前注入过滤/脱敏；指标/API 继承 |
-| 密钥 | API Key、模型 Key、数据源密码使用 Fernet/AES 加密；密钥来自环境变量 |
-| SQL 安全 | sqlglot 解析只读、单语句、表白名单、强制 LIMIT、超时、结果行数上限 |
-| 审计 | 用户、任务执行、数据服务调用全量记录 |
-| 提示注入 | 工具/文档输出视为不可信；不拼接为系统指令；输出结构化校验 |
-| 文件 | 类型/大小限制；病毒扫描后置；MinIO 私有桶 |
-| 网络 | Compose 内部网络；仅必要端口暴露；生产后置反向代理/TLS |
+| `workflows` | 工作流定义：名称、编码、类型、业务板块、全局变量、调度、状态、部门、负责人 |
+| `workflow_nodes` | 节点：`node_key`、`node_type`、名称、配置 JSONB、画布位置 |
+| `workflow_edges` | 边：`source_node_key → target_node_key` |
+| `workflow_runs` | 运行实例：触发方式、参数、状态、开始/结束、触发人 |
+| `workflow_node_runs` | 节点实例：状态、读写行数、开始/结束、日志、错误 |
+| `workflow_schedules` | 周期配置：cron、启用、生效区间 |
+
+### 5.2 节点类型
+
+| 节点 | 执行器 | 说明 |
+|---|---|---|
+| `data_sync` | `SyncNodeExecutor` | 源表 → 目标表；全量/增量；字段映射；清洗 |
+| `sql_script` | `SqlNodeExecutor` | Doris SQL；支持全局变量、脚本引用、UDF 选择 |
+| `quality_task` | `QualityNodeExecutor` | 调用质量任务执行器，作为子节点 |
+| `data_push` | `PushNodeExecutor` | 调用模拟推送适配器，写入投递记录 |
+
+### 5.3 执行语义
+
+1. 保存时校验：至少一个节点、无环、边引用存在、节点配置必填项完整。
+2. 运行时创建 `workflow_run`，按拓扑排序执行；无依赖节点可并行，有依赖节点等待上游成功。
+3. 每个节点创建 `workflow_node_run`；日志分段写入；失败记录错误并停止下游。
+4. 支持重试（节点级次数/间隔）、停止（运行中标记取消）、重跑（新建 run）。
+5. 立即执行支持参数；周期执行由 Celery beat 按 cron 触发；补数按日期范围生成多次 run。
+6. 启用/禁用状态：`enabled`、`disabling`、`disabled`、`enabling`；禁用后调度不再触发。
+7. 全局变量在节点配置中以 `${var}` 解析；运行时覆盖同名变量。
+8. 质量任务节点复用质量任务执行器，产出质量结果并回写。
+
+### 5.4 实时同步
+
+- 实时同步任务是一种特殊工作流：单个 `data_sync` 节点，`mode=realtime`。
+- `realtime_poller` 周期性扫描启用中的实时任务：
+  1. 读取水位（时间戳/自增 ID）。
+  2. 批量拉取增量数据。
+  3. 写入 Doris。
+  4. 更新水位、读取/写入计数、最近运行时间。
+  5. 检查任务状态；收到停止指令后退出循环。
+- 计数与状态写入 `workflow_runs` / `workflow_node_runs`，前端轮询展示。
+- 不保证 exactly-once；演示场景按主键幂等写入。
+
+### 5.5 调度适配器
+
+- `LocalSchedulerAdapter`：默认；Celery beat + 数据库状态。
+- `DolphinSchedulerAdapter`：保留；通过 DS REST API 发布/触发/查询/补数；不作为验收路径。
+- 所有任务统一经 `workflow` 模块，不直接调用 DS。
 
 ---
 
-## 8. 部署与运行
+## 6. 关键业务流
 
-### 8.1 Compose Profile
+### 6.1 离线同步
 
-#### lite
+```text
+数据集成 → 新建离线同步任务
+  → 画布：选择数据源/源表 → 数据同步节点 → 目标 ODS 表
+  → 配置字段映射、清洗、增量水位
+  → 保存工作流
+  → 立即执行 / 周期执行
+  → workflow_run → SyncNodeExecutor → MySQL 读取 → Doris Stream Load
+  → workflow_node_run 记录读写行数与日志
+```
 
-| 服务 | 端口 | 说明 |
+### 6.2 模型设计到建表
+
+```text
+规范设计 → 逻辑模型
+  → 属性（自定义或引用数据元）→ 关系 → 保存版本
+  → 实例化为物理模型（DDL 预览/编辑）
+  → 物理模型（表单/DDL/模型建模）→ 索引 → 关系
+  → 执行生成实体表
+  → Doris DDL → 注册 table_assets（type=table）
+  → 数据表列表/详情/血缘
+```
+
+### 6.3 质量任务与问题整改
+
+```text
+数据质量 → 规则库/模板 → 数据表规则配置（字段/表/跨表）
+  → 质量任务（一表一任务）→ 立即/周期/补数
+  → QualityNodeExecutor 执行规则 SQL
+  → quality_task_runs / quality_task_rule_results
+  → 失败错误数据（可归档为错误明细表）
+  → 质检问题：关联质量任务 + 主键 + 导入上报数据
+  → 比对 → 已整改/未整改 → 白名单申请/审批 → 归档
+```
+
+### 6.4 数据服务生命周期
+
+```text
+接口管理 → 新建（资产模式 / 脚本模式）
+  → 配置请求 path、返回形式、字段、分页、变量
+  → 测试 → 保存
+  → 提交审核 → approval_ticket(api_review) → 通过/不通过
+  → 发布到接口集市 / 下线 / 恢复
+  → 应用申请订阅 → approval_ticket
+  → 审批通过 → subscription + API Key
+  → 调用（X-API-Key）→ 鉴权/限流/缓存/日志
+  → 调用审计按应用聚合；中止调用 = 撤销订阅
+```
+
+### 6.5 推送服务
+
+```text
+推送服务 → 我的申请：选择数据链接 + 表 + 目标应用 + 期限
+  → 工单审核（通过/不通过）
+  → 工单配置：创建推送任务（来源/去向/字段解析/引擎配置）
+  → 推送任务：启用 / 立即执行 / 周期执行
+  → PushNodeExecutor → push_simulator 写入投递记录
+  → 完结工单 / 重启工单
+  → 我的服务查看执行情况
+```
+
+### 6.6 数据资产授权
+
+```text
+表/指标/API 详情 → 发布为资产 → 选择目录
+  → 资产列表 → 申请权限（查询/下载 + 有效期）
+  → approval_ticket(asset_permission)
+  → 审核通过 → asset_grants（active，带有效期）
+  → 查询/下载时校验授权与数据策略
+  → 到期自动 expired；可撤销
+```
+
+---
+
+## 7. 数据存储
+
+| 存储 | 内容 | 说明 |
 |---|---|---|
-| `mysql` | 3306 | 源业务库 |
-| `doris-fe` | 8030/9030 | Doris FE（HTTP/MySQL 协议） |
-| `doris-be` | 8040 | Doris BE |
-| `minio` | 9000/9001 | 对象存储 |
-| `redis` | 6379 | 缓存/队列 |
-| `backend` | 8000 | FastAPI |
-| `worker` | — | Celery Worker |
-| `frontend` | 5173 | Vite dev server（或 8080 Nginx 静态） |
+| PostgreSQL | 组织/用户/角色/权限/审批/元数据/模型/标准/质量/资产/服务/审计 | 主元数据库 |
+| Apache Doris | ODS/DWD/DWS/DWM/APP、质量错误明细、归档表 | 分析仓库 |
+| MySQL 8 | 通信工程源业务库 | 主演示源 |
+| PostgreSQL 源 schema | 小型异构源表 | 演示 PostgreSQL 数据源 |
+| Redis | 缓存、Celery broker、限流计数 | 不存业务主数据 |
+| MinIO | 上传文件、脚本资源、导出文件 | 私有桶 |
+| DolphinScheduler | 可选执行面 | 不纳入验收 |
 
-> 说明：需求文档中的“约 7 个容器”为早期估算；实际以本表为准（约 9 个）。实现时同步修订 requirements。
+### 7.1 分层命名
 
-#### full（在 lite 之上）
+```text
+MySQL / PostgreSQL 源 / 文件
+        │ 采集
+        ▼
+Doris ODS   ods_*        贴源
+        ▼
+Doris DWD   dim_* / fact_*  明细与公共维度
+        ▼
+Doris DWS   dws_*        汇总
+        ▼
+Doris DWM   dwm_*        标签/宽表
+        ▼
+Doris APP   app_*        应用结果、指标、看板
+```
 
-| 服务 | 端口 | 说明 |
-|---|---|---|
-| `dolphinscheduler-api` | 12345 | DS API |
-| `dolphinscheduler-master` | — | DS Master |
-| `dolphinscheduler-worker` | — | DS Worker |
-| `dolphinscheduler-alert` | — | DS Alert |
-| `zookeeper` | 2181 | DS 协调 |
+- 现有 `ads_*` 迁移为 `app_*`；种子、指标 SQL、看板查询同步更新。
+- 表分层配置支持自定义，但默认五层固定。
 
-DS 元数据库使用 `postgres` 实例中的独立 database/user。
+---
 
-### 8.2 启动顺序
+## 8. 前端架构
 
-1. postgres、mysql、doris-fe、doris-be、minio、redis 健康检查通过。
-2. backend 执行 Alembic 迁移 + 初始化管理员/角色。
-3. worker 启动。
-4. frontend 启动。
-5. full：DS 组件启动后，backend 注册 DS 项目/工作流。
+### 8.1 技术栈
 
-### 8.3 资源建议
+- React 19 + TypeScript + Vite
+- Ant Design 5 + `@ant-design/icons`
+- React Router 7
+- TanStack Query + Zustand
+- ECharts + `echarts-for-react`
+- React Flow (`@xyflow/react`) 做工作流画布与血缘
+- CodeMirror 6 (`@codemirror/lang-sql`) 做 SQL 编辑器
+- `openapi-typescript` + `openapi-fetch` 生成/调用 API 客户端
+- Vitest + Testing Library + Playwright
 
-- Docker Desktop 内存：lite ≥ 8 GB；full ≥ 14 GB。
-- Doris BE 内存限制：lite 2–3 GB；full 4 GB。
-- DS 组件 JVM：各 512 MB–1 GB。
-- 磁盘：D 盘 ≥ 30 GB 可用。
+### 8.2 应用结构
 
-### 8.4 配置
+```text
+frontend/src/
+  app/
+    router.tsx            # 登录、入口、双布局、业务路由
+    navigation.tsx        # 治理平台菜单（由功能资源过滤）
+    adminNavigation.tsx   # 统一大后台菜单
+    layout/
+      PortalPage.tsx      # 统一入口页
+      GovLayout.tsx       # 数据治理实施平台布局
+      AdminLayout.tsx     # 统一大后台布局
+      AppLayout.tsx       # 兼容现有布局
+  features/
+    auth/
+    workbench/
+    integration/
+    metadata/
+      metamodel/
+      maintenance/
+    design/
+      theme-layers/
+      themes/
+      table-layers/
+      models/
+      tables/
+    standards/
+    quality/
+      rule-library/
+      templates/
+      table-rules/
+      tasks/
+      issues/
+      special-tasks/
+    development/
+      offline/
+      realtime/
+      resources/
+      explore/
+    asset/
+    services/
+    management/
+    admin/
+    metrics/              # 扩展
+    dashboard/            # 扩展
+  components/
+    WorkflowCanvas.tsx    # 通用画布
+    WorkflowNodeConfig.tsx
+    SqlEditor.tsx
+    DataTable.tsx
+    StatusTag.tsx
+    PageHeader.tsx
+    PermissionGate.tsx
+    LineageGraph.tsx
+    AssetPicker.tsx
+    ApprovalTimeline.tsx
+  api/
+  stores/
+  styles/
+```
 
-- `.env`：数据库连接、密钥、模型配置、调度适配器、Doris/DS 地址、演示开关。
-- `.env.example` 提供全部键与安全默认值。
-- 配置优先级：环境变量 > `.env` > 代码默认值。
+### 8.3 路由与权限
+
+- 未登录 → `/login`。
+- 登录后 → `/portal` 选择产品。
+- 治理平台路由前缀：`/workbench`、`/integration/*`、`/metadata/*`、`/design/*`、`/standards/*`、`/quality/*`、`/development/*`、`/assets/*`、`/services/*`、`/management/*`。
+- 统一大后台路由前缀：`/admin/*`。
+- 菜单由功能资源树 + 当前用户权限动态生成；按钮使用 `PermissionGate`。
+- 无权限访问 → 403 页面；路由级和按钮级双层控制。
 
 ---
 
 ## 9. API 约定
 
 - 基础路径：`/api/v1`。
-- 认证：`Authorization: Bearer <JWT>`；数据服务 API 使用 `X-API-Key`。
+- 认证：`Authorization: Bearer <JWT>`；数据服务调用使用 `X-API-Key`。
 - 错误：RFC 7807 `application/problem+json`，包含 `code`、`message`、`details`、`trace_id`。
 - 分页：`page`、`page_size`（上限 200），返回 `items`、`total`。
-- 时间：ISO 8601（UTC 存储，前端按本地时区展示）。
-- ID：UUID v7/ULID（字符串）。
-- 幂等：写操作支持 `Idempotency-Key`。
-- OpenAPI：`/api/v1/openapi.json`，前端用 `openapi-typescript` 生成客户端。
+- 时间：ISO 8601（UTC 存储，前端本地化展示）。
+- ID：UUID。
+- 幂等：写操作支持 `Idempotency-Key`（关键接口）。
+- OpenAPI：`/api/v1/openapi.json`，前端生成客户端。
 
 ---
 
-## 10. 可观测性
+## 10. 迁移与兼容策略
 
-- 审计：独立表，记录 before/after 摘要、审批人、IP/UA。
-- 指标：可选 Prometheus `/metrics`（后置）。
-- 健康：`/healthz`（进程）、`/readyz`（DB/Redis/Doris/MinIO/模型可达性）。
+1. **增量迁移**：所有新表通过 Alembic 新增；不删除现有表。
+2. **分层迁移**：`layer` 值 `ads` → `app`；种子与指标 SQL 同步更新；保留 `ads` 读取兼容一个版本。
+3. **工作流迁移**：新增 `workflows/workflow_runs/workflow_node_runs`；现有 `scheduler_*` 保留为兼容层，后续逐步切换。
+4. **页面迁移**：新路由上线后，旧 `/dev/warehouse`、`/dev/scheduling` 重定向到新模块；旧 API 保留。
+5. **数据重置**：演示环境允许 `make demo-reset` 重建种子；不要求保留旧演示数据。
+6. **API 兼容**：现有接口不保证长期兼容，但迁移期保留；新增接口统一放在新模块前缀下。
 
 ---
 
@@ -293,15 +490,15 @@ DS 元数据库使用 `postgres` 实例中的独立 database/user。
 
 | 层级 | 内容 | 工具 |
 |---|---|---|
-| 单元 | SQL guard、指标公式、质量规则、工具策略、血缘解析 | pytest |
-| 集成 | API + PostgreSQL + Redis；Doris 用 Compose/测试库；调度适配器 mock | pytest + httpx |
-| 前端 | 组件与 hooks | Vitest + Testing Library |
-| E2E | 10 步验收脚本；Playwright 驱动 UI；curl 驱动 API | Playwright + pytest |
-| 契约 | OpenAPI 生成 TS 客户端并做类型检查 | openapi-typescript + tsc |
+| 单元 | SQL 护栏、规则模板、DAG 校验、审批状态机、字段映射、词根翻译 | pytest |
+| API 集成 | 组织/审批/同步/模型/标准/质量/资产/服务核心接口 | pytest + httpx |
+| 前端 | 工作台、画布、规则配置、资产申请、API 测试 | Vitest + Testing Library |
+| E2E | 登录→入口→同步→建表→质量→资产→服务调用 | Playwright |
+| 契约 | OpenAPI 生成 TS 客户端并类型检查 | openapi-typescript + tsc |
 
-- 测试数据：固定种子生成；每个测试用例使用独立 schema/数据库或事务回滚。
-- 外部依赖：LLM 用 Mock；DS 用 fake adapter；Doris 集成测试标记 `@pytest.mark.doris`，CI 可选。
-- 10 步验收中，第 1–9 步在 lite 跑；第 10 步在 full 跑。
+- 外部依赖：推送模拟器、实时轮询、DS 适配器均可 mock。
+- Doris 集成测试标记 `@pytest.mark.doris`，本地按需执行。
+- 每个章节至少一个 API 集成测试文件和一个手工验收清单。
 
 ---
 
@@ -309,13 +506,16 @@ DS 元数据库使用 `postgres` 实例中的独立 database/user。
 
 | 编号 | 决策 | 理由 |
 |---|---|---|
-| ADR-001 | Python 后端 + React 前端 | 数据生态成熟；用户选择 |
+| ADR-001 | Python FastAPI + React 前端 | 现有技术栈，数据生态成熟 |
 | ADR-002 | 模块化单体 + Celery Worker | 本地可运维、边界清晰、可演进 |
-| ADR-003 | PostgreSQL + Apache Doris | 事务元数据 + 列存分析；贴近生产 |
-| ADR-004 | DolphinScheduler 作为 full 调度执行面，平台为控制面 | 满足真实调度要求，同时保持行为一致 |
-| ADR-007 | lite/full 双 Profile | 开发效率与真实验收兼顾 |
-| ADR-008 | DataPivot 独立仓库 | 与 pa 完全隔离 |
-| ADR-009 | 自建 Trace | 与审计一体，少一个可观测组件 |
+| ADR-003 | PostgreSQL + Apache Doris | 事务元数据 + 列存分析 |
+| ADR-004 | 通用工作流引擎 + 节点执行器 | 同步/开发/质量/推送复用，避免四套执行器 |
+| ADR-005 | 通用审批服务 | API、资产、推送、白名单复用状态机 |
+| ADR-006 | 实时微批轮询 | 不引入 Kafka/Flink，仍能演示真实数据变化 |
+| ADR-007 | 单 SPA + 统一入口页 | 贴合白皮书双产品结构，成本低于双前端 |
+| ADR-008 | 保留指标/看板为扩展 | 不丢失已有能力，不干扰白皮书验收 |
+| ADR-009 | 本地调度唯一验收，DS 可选 | 降低环境复杂度 |
+| ADR-010 | 显式资产发布 | 白皮书语义，避免全量自动登记造成噪音 |
 
 ---
 
@@ -323,20 +523,20 @@ DS 元数据库使用 `postgres` 实例中的独立 database/user。
 
 | 风险 | 影响 | 缓解 |
 |---|---|---|
-| Doris + DS 在 Windows/Docker 资源占用高 | 启动失败/卡顿 | 双 Profile；内存限制；文档明确资源要求；full 仅验收时启动 |
-| DS REST API 版本差异/复杂度 | 集成不稳定 | 先做 fake adapter + 契约测试；固定 DS 版本；full E2E 覆盖 |
-| 范围过大导致首版拖延 | 交付风险 | 垂直切片；M0/M1 先打通主链路；后续按计划扩展 |
-| 动态 SQL 安全 | 数据泄露/破坏 | sqlglot 只读 + 白名单 + 限行/超时 + 数据权限注入 |
-| 数据源密码泄露 | 安全事件 | Fernet 加密存储；日志脱敏；最小权限 |
-| 前端模块过多 | 开发周期长 | 统一布局/表格/表单组件；按里程碑逐步补全 |
-| 合成数据不真实 | 演示说服力弱 | 按真实业务流程建模；固定种子；指标可解释 |
+| 白皮书范围大、页面多 | 交付周期长 | 分阶段 F1/F2/M3–M13；每阶段可演示 |
+| 工作流引擎复杂度 | 执行不稳定 | 先支持 4 类节点；拓扑执行 + 节点日志；单元测试覆盖 DAG 校验 |
+| 实时轮询演示效果 | 计数/延迟不真实 | 秒级轮询 + 明确“模拟 CDC”标识；计数真实递增 |
+| 数据模型重复（表资产/数据表） | 概念混乱 | 统一复用 `table_assets`，扩展 `table_type/physical_model_id` |
+| 部门隔离遗漏 | 数据越权 | 统一查询基类注入部门过滤；集成测试覆盖 |
+| 旧接口与新模块冲突 | 回归风险 | 增量迁移；旧路由重定向；保留兼容层 |
+| 白皮书截图缺失 | UI 细节不一致 | 以正文和操作路径为准；截图仅作参考 |
+| 演示数据与标准/质量脱节 | 演示不连贯 | 种子中预置标准、元模型、质量规则、资产与服务样例 |
 
 ---
 
 ## 14. 待评审项
 
-1. Doris 与 DolphinScheduler 的具体版本与镜像（实现前用官方最新稳定版验证）。
-2. lite/full 容器数量与资源限制的最终值。
-3. DS 元数据库复用 PostgreSQL 实例是否可接受（对比独立实例）。
-4. 是否需要在 lite 中启用 Celery 独立容器，或将 worker 与 backend 合并。
-6. 前端构建/部署方式（Vite dev vs Nginx 静态）。
+1. 工作流节点是否需要在首版支持“分支/条件”节点；当前只做线性 DAG。
+2. 实时轮询的默认间隔与批量大小（建议 5–10 秒、500–1000 行）。
+3. `table_assets` 是否扩展到承载视图，还是单独建 `data_tables` 表。
+4. 统一大后台是否复用现有 `/system/*` 路由，还是新开 `/admin/*` 并重定向。

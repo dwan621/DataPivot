@@ -6,7 +6,9 @@ DataPivot 覆盖数据中台的完整链路：
 
 > 数据采集 → 数据仓库 → 数据治理 → 指标体系 → 数据服务 → 经营看板
 
-平台为本地可运行参考实现：MySQL 作为源业务库，Apache Doris 承载 ODS/DWD/DWS/ADS，PostgreSQL 保存元数据与应用数据，MinIO 保存文件对象，Redis 提供缓存，DolphinScheduler 负责 full profile 调度。
+平台为本地可运行参考实现：MySQL 作为源业务库，Apache Doris 承载 ODS/DWD/DWS/DWM/APP（v1 基线为 ADS，v2 起迁移为 APP），PostgreSQL 保存元数据与应用数据，MinIO 保存文件对象，Redis 提供缓存，DolphinScheduler 负责 full profile 调度。
+
+> **v2 白皮书对齐**：当前分支 `feature/whitepaper-v1` 正按 `resources/数通V智操作手册白皮书.docx` 进行全量功能对齐。规划文档见 `docs/requirements.md`（v2）、`docs/whitepaper-traceability.md` 和 `docs/acceptance/whitepaper-acceptance.md`；任务库为 Task Master tag `whitepaper-v1`。
 
 ## 当前状态
 
@@ -19,6 +21,7 @@ DataPivot 覆盖数据中台的完整链路：
 - **P3 治理链路**：元数据筛选/详情、React Flow 血缘与影响分析、质量规则 CRUD/巡检/样本/趋势、标准字典与命名规范已完成
 - **P4 资产链路**：指标 CRUD/维度/版本/认证/预览/血缘、指标驱动经营看板、数据服务（指标/SQL、Key、限流、缓存、日志、调试）与 `make demo` 已完成
 - 本项目**不包含** AI/Agent 能力：没有模型网关、知识库、RAG、智能问数、运维 Agent、审批与事件处置链
+- **V2 白皮书对齐（进行中）**：13 章功能规划完成，Task Master `whitepaper-v1` 已拆分为 15 个父任务、78 个子任务；实施从 F1 地基开始
 
 ## 技术栈
 
@@ -41,6 +44,8 @@ DataPivot 覆盖数据中台的完整链路：
 | [docs/architecture.md](docs/architecture.md) | 总体架构、模块划分、存储、调度、安全、部署 |
 | [docs/data-model.md](docs/data-model.md) | MySQL 源模型、Doris 分层模型、PostgreSQL 元数据、指标口径 |
 | [docs/ui-pages.md](docs/ui-pages.md) | 信息架构、页面规格、交互细节、前端架构 |
+| [docs/whitepaper-traceability.md](docs/whitepaper-traceability.md) | 白皮书章节 → 需求 → 页面 → 数据表 → 任务 → 验收的追踪矩阵 |
+| [docs/acceptance/whitepaper-acceptance.md](docs/acceptance/whitepaper-acceptance.md) | 白皮书 13 章验收清单 |
 | [docs/runbooks/](docs/runbooks/) | M0 / M1 / M4 验证记录与运行说明 |
 | [docs/superpowers/plans/](docs/superpowers/plans/) | M0 / M1 详细计划与路线图 |
 

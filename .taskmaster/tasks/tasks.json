@@ -2,7 +2,7 @@
   "master": {
     "tasks": [
       {
-        "id": "1",
+        "id": 1,
         "title": "Pin and lock all infrastructure images (resolve MinIO blocker)",
         "description": "Create a single source of truth for every infrastructure image version (PostgreSQL 16 + pgvector, MySQL 8.4, Redis 7, MinIO, Doris 3.1.4 FE/BE, DolphinScheduler 3.4.3 components), document the decision in an ADR, and add an automated check script. This unblocks M0-3 and M0-12.",
         "details": "Add infra/images.env with keys POSTGRES_IMAGE, MYSQL_IMAGE, REDIS_IMAGE, MINIO_IMAGE (NO default value; must be supplied by the user), DORIS_FE_IMAGE, DORIS_BE_IMAGE, DS_API_IMAGE, DS_MASTER_IMAGE, DS_WORKER_IMAGE, DS_ALERT_IMAGE. Compose files use ${VAR:?MINIO_IMAGE is required} so a missing value fails fast. Add scripts/check_images.sh: (1) source images.env, (2) assert every variable is non-empty, (3) run `docker manifest inspect` for each image, (4) optionally verify pinned digests. Write docs/adr/0001-infrastructure-versions.md capturing rationale (Doris 3.1.4, DS 3.4.3, pgvector tag compatibility with PG16, MinIO license/image-source note). Wire the script into `make check-images` and the CI lint job. No hardcoded image tags anywhere else.",
@@ -14,7 +14,7 @@
         "updatedAt": "2026-11-30T05:48:26.653Z"
       },
       {
-        "id": "2",
+        "id": 2,
         "title": "Compose lite stack: six services with healthchecks, init SQL and smoke",
         "description": "Implement the Docker Compose lite profile containing PostgreSQL+pgvector, MySQL, Redis, MinIO, Doris FE and Doris BE, with preflight checks, volumes, initialization scripts and a smoke test.",
         "details": "Create deploy/compose/docker-compose.lite.yml (profile `lite`) with services: postgres (pgvector image, POSTGRES_DB=datapivot, init SQL enabling vector/pgcrypto), mysql (8.4, init schema mount, utf8mb4), redis (appendonly, healthcheck redis-cli ping), minio (server + `mc` init job creating buckets datapivot-raw/datapivot-artifacts), doris-fe and doris-be (FE config with priority_networks, BE registered to FE, persistent volumes). Add scripts/preflight.sh checking required env vars, free ports (5432,3306,6379,9000,9001,8030,9030,8040), docker compose version and available memory. Every service gets a healthcheck; compose `depends_on: condition: service_healthy`. Add `make up-infra-lite`, `make down-infra-lite`, `make smoke-infra` calling scripts/smoke_infra.py that checks TCP/Doris FE HTTP 8030, MySQL SELECT 1, Redis PING, MinIO bucket existence, Postgres `SELECT extversion FROM pg_extension WHERE extname='vector'`. Initialization must be idempotent on restart with existing volumes.",
@@ -28,7 +28,7 @@
         "updatedAt": "2026-11-30T05:48:56.947Z"
       },
       {
-        "id": "3",
+        "id": 3,
         "title": "M0 cold-start orchestration, smoke and foundation tag",
         "description": "Provide one-command cold start (`make up-lite` + `make seed`), five-role login smoke, Playwright login/logout E2E, and tag the M0 foundation milestone once the MinIO blocker is cleared.",
         "details": "Makefile targets: `up-lite` (compose lite + wait-for-healthy + alembic upgrade head), `seed` (idempotent RBAC/system settings seed + demo users for the 5 roles), `smoke` (calls /healthz, /readyz, login for each role, /me, refresh) and `e2e` (Playwright). scripts/wait_healthy.py polls compose health status. scripts/smoke_m0.py drives the API with httpx, asserts access/refresh token types and 401 on missing auth. Playwright spec e2e/m0-auth.spec.ts performs login -> sidebar visible -> logout. Add a `make verify-m0` aggregate target, documentation in README, and only after it passes create git tag `m0-foundation` (tagging manual or via scripts/tag_m0.sh). Do not change existing M0-1..11 behavior.",
@@ -42,7 +42,7 @@
         "updatedAt": "2026-12-01T12:33:58.840Z"
       },
       {
-        "id": "4",
+        "id": 4,
         "title": "MySQL source schema for telecom project operations",
         "description": "Create the MySQL 8.4 source database schema covering organizations, customers, projects, contracts, progress, settlement, receipts and costs for the communications engineering domain.",
         "details": "Create SQLAlchemy 2 declarative models under app/source_models/ or raw init SQL at deploy/mysql/init/01_schema.sql. Tables: org (id, name, region, level), customer (id, name, industry, credit_level), project (id, project_no, org_id, customer_id, name, category, status, budget_amount, start_date, end_date), contract (id, project_id, contract_no, amount, sign_date, status), project_progress (id, project_id, report_date, completion_pct, milestone), settlement (id, project_id, period, settled_amount, audit_status), receipt (id, project_id, settlement_id, receipt_date, amount, method), project_cost (id, project_id, cost_type, cost_date, amount, vendor). Use BIGINT PKs, DECIMAL(18,2) amounts, DATETIME created_at/updated_at (updated_at auto-update for incremental extraction), FK indexes, unique business keys, soft-delete flag. Provide idempotent DDL guarded by IF NOT EXISTS and a `make mysql-schema` target. Keep names snake_case and documented in the metadata catalog later.",
@@ -115,7 +115,7 @@
         "updatedAt": "2026-11-30T07:09:09.551Z"
       },
       {
-        "id": "5",
+        "id": 5,
         "title": "Deterministic parameterized synthetic data generator (~500k fact rows)",
         "description": "Build a seeded synthetic data generator that produces realistic, referentially consistent telecom project data with configurable volume and a default of about 500,000 fact rows.",
         "details": "Implement `python -m datapivot.seed.synth --seed 42 --projects 500 --target-facts 500000 --batch 5000`. Use Python's random.Random(seed) (and numpy Generator) for reproducibility. Generate orgs (5-10), customers (50-100), projects (500 default), contracts, monthly progress, settlements, receipts (payment rate distributions by customer credit level, with overdue/late cases), and costs by type. Enforce FK consistency and business plausibility (receipt total <= settlement amount <= contract amount; project dates ordered). Bulk insert with SQLAlchemy Core `executemany` in batches inside transactions. Emit a summary JSON (row counts, date range, total amounts) to MinIO/reports. Include `--dry-run` printing counts. Deterministic same seed -> same business keys.",
@@ -189,7 +189,7 @@
         "updatedAt": "2026-11-30T07:09:31.450Z"
       },
       {
-        "id": "6",
+        "id": 6,
         "title": "Data source management with encrypted credentials and connection tests",
         "description": "Provide CRUD APIs and UI-ready services for registering MySQL, Doris, file/MinIO and API data sources, encrypting secrets, testing connectivity and introspecting schemas.",
         "details": "Alembic migration for data_source (id, name, type enum, host, port, database, username, encrypted_password, extra_json, status, created_by, timestamps). Encrypt credentials with cryptography.Fernet using a key from settings (never returned by APIs; mask in logs). Repository/service layer using SQLAlchemy 2 async/sync engine factory with pooled connections and timeouts. Endpoints: POST/GET/PUT/DELETE /api/v1/data-sources, POST /{id}/test, GET /{id}/schemas, GET /{id}/tables?schema=. Guard with RBAC permission codes (datasource:read/write). Test connection executes `SELECT 1` for SQL sources and `list_buckets`/prefix check for MinIO. Introspection reads information_schema. Record audit log for create/update/delete/test.",
@@ -264,7 +264,7 @@
         "updatedAt": "2026-11-30T07:09:51.392Z"
       },
       {
-        "id": "7",
+        "id": 7,
         "title": "MySQL full and incremental extraction with MinIO landing, watermarks and rerun",
         "description": "Implement the collection pipeline that extracts MySQL source tables in full or incremental mode, lands raw files in MinIO, tracks watermarks, logs runs and supports safe reruns.",
         "details": "Models: ingestion_job (source_id, tables, mode, schedule), ingestion_run (job_id, status, started_at, finished_at, row_counts, error, run_key), ingestion_watermark (source_id, table, last_updated_at, last_pk). Celery task `run_ingestion(job_id, mode)`: for each table select columns, apply `WHERE updated_at > :watermark` for incremental (with overlap window and PK tie-breaker), stream in chunks to Parquet/JSONL under s3://datapivot-raw/{source}/{table}/dt={date}/run={run_id}/. Use SQLAlchemy server-side cursor/yield_per. Determine watermark only after successful object upload and ODS load. Implement retries with exponential backoff (max 3), run-level idempotency key, and a rerun endpoint that reuses the original selection window. Emit structured logs and persist run stats. Add a CLI `python -m datapivot.ingest.mysql --job-id ...` for local debugging.",
@@ -340,7 +340,7 @@
         "updatedAt": "2026-11-30T07:10:11.890Z"
       },
       {
-        "id": "8",
+        "id": 8,
         "title": "CSV/Excel file ingestion with field mapping and cleaning",
         "description": "Allow users to upload CSV/Excel files, map source columns to target ODS fields, apply cleaning/validation rules and land normalized files for ODS loading.",
         "details": "Endpoint POST /api/v1/files (multipart) stores the original in MinIO datapivot-raw/uploads/{upload_id}/ and records file_upload (name, size, checksum, sheet, encoding). Support .csv (UTF-8/GBK detection) and .xlsx via openpyxl/pandas chunked read. Config model: field_mapping (source_column -> target_field, type, required, default), cleaning rules (trim, null normalization, date/number casting, dedupe on key, regex replace), and validation reporting (row number, column, reason). Provide a preview endpoint returning first 50 mapped rows and a dry-run error summary. On confirm, write a normalized Parquet file partitioned by upload_id and hand off to the ODS loader. Enforce max file size and allowed MIME types; sanitize filenames. Persist mapping templates for reuse.",
@@ -415,7 +415,7 @@
         "updatedAt": "2026-11-30T07:10:33.643Z"
       },
       {
-        "id": "9",
+        "id": 9,
         "title": "Idempotent ODS loading into Doris with run lineage",
         "description": "Load extracted and normalized data into Doris ODS tables using Stream Load with partition-level idempotency and record per-run lineage.",
         "details": "Create ODS DDL generator: one table per source table, DUPLICATE or UNIQUE KEY model, columns mapped from source, plus dt (date) and ingestion_run_id. Use Doris Stream Load HTTP API (`/api/{db}/{table}/_stream_load`) with label `{table}_{run_key}` so duplicate labels are rejected safely; for reruns use a new label plus partition overwrite (`DELETE FROM ... WHERE dt=...` then load) in a transaction-like sequence. Read Parquet from MinIO via arrow/pyarrow, convert to CSV/JSON stream in batches. Persist ods_load_run (run_key, table, rows_read, rows_loaded, label, status, error). Verify row counts after load by querying Doris. Record lineage edge raw_object -> ods_table. Expose API to list ODS tables and preview rows.",
@@ -489,7 +489,7 @@
         "updatedAt": "2026-11-30T07:10:55.061Z"
       },
       {
-        "id": "10",
+        "id": 10,
         "title": "Warehouse modeling: ODS/DWD/DWS/ADS metadata, visual builder and SQL editor validation",
         "description": "Provide warehouse layer modeling APIs and a SQL authoring experience with sqlglot validation and Doris DDL execution.",
         "details": "Models: warehouse_layer (ODS/DWD/DWS/ADS), warehouse_table (layer, name, description, doris_model, partition/keys, owner), warehouse_column (type, nullable, comment, standard_id). Visual builder endpoint accepts table definition JSON and generates Doris DDL (CREATE TABLE ... UNIQUE KEY/DUPLICATE KEY, PARTITION BY, DISTRIBUTED BY HASH). SQL editor backend endpoint POST /api/v1/warehouse/sql/validate parses with sqlglot (dialect='doris'), rejects DDL/DML when in query mode, returns formatted SQL and referenced tables/columns; POST /execute runs read-only queries with LIMIT enforcement. POST /tables creates the table in Doris and persists metadata in PostgreSQL atomically (compensating drop on failure). Expose CRUD and a layer tree for the UI. Frontend uses CodeMirror 6 with SQL syntax highlighting and inline errors.",
@@ -565,7 +565,7 @@
         "updatedAt": "2026-11-30T07:11:15.345Z"
       },
       {
-        "id": "11",
+        "id": 11,
         "title": "ETL task engine, Doris execution and lite scheduling adapter",
         "description": "Implement ETL task definitions, dependency-aware execution on Doris, run history, retries/reruns and a pluggable scheduler with a lite local adapter.",
         "details": "Models: etl_task (name, layer, sql, target_table, schedule_cron, depends_on[], enabled, owner), etl_run (task_id, scheduled_at, status, started_at, finished_at, rows_affected, error, attempt). Service validates SQL via sqlglot, transpiles/executes against Doris with a statement timeout, and records run history. DAG resolution rejects cycles and runs tasks in dependency order. Scheduler interface `SchedulerAdapter` with methods publish/pause/resume/trigger/logs/backfill; provide LiteSchedulerAdapter backed by Celery beat + a DB lock (or APScheduler) for local mode. Retries: max 2 with backoff; rerun endpoint creates a new attempt. Emit lineage edges task -> target table on success. Add API for task CRUD, manual trigger, run list and logs.",
@@ -639,7 +639,7 @@
         "updatedAt": "2026-11-30T07:11:35.719Z"
       },
       {
-        "id": "12",
+        "id": 12,
         "title": "Table- and column-level lineage capture and graph API",
         "description": "Derive and persist table- and column-level lineage from ETL/warehouse SQL and expose it as a graph for visualization.",
         "details": "Use sqlglot to parse INSERT/CREATE TABLE AS SELECT statements, resolve CTEs and aliases, and map output columns to source columns with expression transformation text. Persist lineage_edge (upstream_type, upstream_id, downstream_type, downstream_id, column_map JSON, task_id, created_at), replacing edges for a task on each successful run. Handle SELECT * by expanding against warehouse_column metadata when available and flag unresolved columns. Provide GET /api/v1/lineage/table/{id}?direction=up|down&depth=3 returning nodes/edges for React Flow, plus GET /api/v1/lineage/column/{id}. Guard against cycles in traversal.",
@@ -713,7 +713,7 @@
         "updatedAt": "2026-12-01T12:33:58.853Z"
       },
       {
-        "id": "13",
+        "id": 13,
         "title": "Metadata catalog, data standards and quality rule inspection engine",
         "description": "Implement the metadata catalog, lightweight naming/type standards, quality rule definitions and scheduled inspections with results and alerts.",
         "details": "Catalog: searchable metadata for sources, ODS/DWD/DWS/ADS tables, columns, owners, tags and descriptions, synced from introspection and warehouse metadata (PostgreSQL `pg_trgm` or simple ILIKE search). Standards: rule records for naming regex, required comments, allowed types; a compliance check endpoint reports violations per table. Quality: quality_rule (table, column, type in [not_null, unique, range, enum, freshness, custom_sql], threshold, severity), quality_check_run, quality_result. Executor runs generated SQL on Doris (sqlglot-built or templated custom SQL with read-only guard), computes pass rate and sample failing rows, stores results, and emits an event on severity=high failure (consumed by M2 later). Cron scheduling via the lite scheduler adapter. API for rule CRUD, manual run, trend and results.",
@@ -788,7 +788,7 @@
         "updatedAt": "2026-11-30T07:12:16.078Z"
       },
       {
-        "id": "14",
+        "id": 14,
         "title": "Metrics platform, lightweight semantic layer and metric API",
         "description": "Define governed metrics with calculation caliber, dimensions and source models, compile them to SQL through a lightweight semantic layer and expose a parameterized metrics API.",
         "details": "Models: metric (code, name, definition, caliber_text, formula/aggregation, source_model, dimensions[], filters, unit, owner, version, status), metric_dimension, metric_source join. Semantic layer maps logical fields (project, org, customer, month) to physical DWS/ADS columns and join paths; compile metric + requested dimensions + filters into Doris SQL using sqlglot or a controlled Jinja builder with identifier allowlists. Seed core metrics: 合同额, 产值/完成率, 结算额, 回款额, 回款率, 成本, 毛利率. Endpoints: GET /api/v1/metrics, GET /api/v1/metrics/{code}, POST /api/v1/metrics/{code}/query {dimensions, filters, timeRange} -> {sql, columns, rows, caliber}. Cache results briefly in Redis keyed by normalized query. Record metric lineage to source table.",
@@ -862,7 +862,7 @@
         "updatedAt": "2026-11-30T07:12:34.751Z"
       },
       {
-        "id": "15",
+        "id": 15,
         "title": "Data service gateway, API keys, rate limit/cache/logging and preset ops dashboards",
         "description": "Expose governed data services with API key auth, rate limiting, caching, access logs and generated OpenAPI, plus preset operational dashboards backed by ADS tables.",
         "details": "Models: data_service (name, path, type metric|sql, definition, params schema, cache_ttl, rate_limit, status), api_key (hashed key, owner, scopes, expires_at, revoked_at), service_access_log. Gateway endpoint /api/v1/ds/{service_path} authenticates X-API-Key (SHA-256 hash lookup, constant-time compare), enforces Redis sliding-window rate limit per key/service, serves Redis cache with TTL, injects row-level data permission filters, and logs latency/status/rows (never secrets). Generate OpenAPI fragments per service dynamically. Build ADS tables/views for dashboard cards (contract amount trend, completion rate, settlement, receipt rate, cost/gross margin by org/customer) and GET /api/v1/dashboard/overview + /trends endpoints. Provide API for service/key management with RBAC.",
@@ -936,7 +936,7 @@
         "updatedAt": "2026-11-30T07:12:55.147Z"
       },
       {
-        "id": "16",
+        "id": 16,
         "title": "M1 frontend pages and end-to-end acceptance (steps 1-4)",
         "description": "Build the React 19 + Ant Design 5 pages for data integration, warehouse modeling, metadata/quality, metrics, data services and operational dashboards, wired to generated API clients.",
         "details": "Add routes under a protected layout: /integration (datasource list/test, ingestion jobs, run history, file upload with mapping preview), /warehouse (layer tree, visual table builder, CodeMirror 6 SQL editor with validate/execute, ETL task list/runs, React Flow lineage graph), /metadata (catalog search, table detail, standards violations), /quality (rules, runs, results trend), /metrics (definition list/detail, query builder with dimension filters and ECharts preview, SQL/caliber display), /services (service + API key management, access logs), /dashboard (ECharts KPI cards and trends). Use TanStack Query for server state, Zustand only for UI state, generated TypeScript client from the OpenAPI contract, AntD tables/forms with error handling from problem+json. Include loading/empty/error states and permission-based menu visibility.",
@@ -1010,7 +1010,7 @@
         "updatedAt": "2026-11-30T14:57:00.326Z"
       },
       {
-        "id": "17",
+        "id": 17,
         "title": "Incidents, fault injection and guarded L0/L1/L2 tool registry",
         "description": "Implement alert/incident models, four fault injection scenarios, and a tiered tool registry/executor with SQL guardrails and data permissions for the operations agent.",
         "details": "Models: alert (source, rule, severity, payload, status), incident (title, type, severity, status open|triage|diagnosing|awaiting_approval|executing|verifying|resolved|closed, related alert ids, timeline). Fault injection endpoints/CLI for: (a) scheduler failure (mark ETL run failed), (b) quality failure (insert failing quality result), (c) freshness timeout (freeze ODS updates), (d) metric anomaly (inject outlier ADS value). Emit alerts on these events. Tool registry table/tool definitions with tier L0 (read-only queries), L1 (safe operational actions such as rerun task, refresh cache), L2 (higher-risk actions requiring approval), each with JSON schema, handler, required permission and timeout. Executor validates args with Pydantic 2, enforces SQL guardrails via sqlglot (single SELECT only, no DDL/DML/INTO OUTFILE, mandatory LIMIT, statement timeout, row cap), applies data-scope filters, audits every invocation with input/output digest, and returns structured results. Expose tool list/detail APIs for the agent and UI.",
@@ -1086,7 +1086,7 @@
         "updatedAt": "2026-12-01T15:22:52.861Z"
       },
       {
-        "id": "18",
+        "id": 18,
         "title": "LangGraph operations agent state machine with evidence chain, budgets and SSE trace",
         "description": "Build the autonomous operations agent as a LangGraph state machine that diagnoses incidents with a mandatory evidence chain, supports checkpointing, budget/emergency stop and streams trace over SSE.",
         "details": "Define AgentState (incident, evidence[], hypotheses[], selected_hypothesis, plan, risk, approval, execution_result, verification, retrospective, budget, trace). Graph nodes: triage -> collect_evidence (calls L0 tools: freshness, quality results, ETL runs, metric anomalies, lineage) -> generate_hypotheses -> verify_hypothesis (must attach at least one evidence id per claim) -> propose_plan -> risk_assessment (classify L1 vs L2) -> approval_interrupt (LangGraph interrupt for L2) -> execute (L1 tools or approved L2) -> verify -> retrospective -> memory. Use AsyncPostgresSaver checkpointer keyed by thread_id=incident_id so runs resume after approval or restart. Enforce budgets: max tokens, max tool calls, wall-clock deadline, and an emergency-stop flag checked between nodes. Reject transitions that produce a root cause without evidence. Emit structured trace events (node, tool, latency, tokens, cost) to a Redis stream consumed by GET /api/v1/agent/runs/{id}/trace (SSE). Persist run and node records for replay.",
@@ -1159,7 +1159,7 @@
         "updatedAt": "2026-12-01T15:22:52.874Z"
       },
       {
-        "id": "19",
+        "id": 19,
         "title": "Approval workflow, safe execution, verification and retrospective memory",
         "description": "Add the approval center backend, risk-gated execution, automatic post-action verification and retrospective writing into agent memory.",
         "details": "Models: approval_request (incident_id, run_id, tool, args, risk_level, reason, status pending|approved|rejected|expired, approver, comment, expires_at), execution_record (idempotency_key, tool, args, result, status), verification_result (checks[], passed, evidence), retrospective (incident_id, root_cause, actions, lessons, embedding). Endpoints: GET pending approvals, POST /{id}/approve, POST /{id}/reject with mandatory comment for reject; RBAC permission `incident:approve`. On approve, resume the LangGraph run with a one-time approval token bound to run/tool/args hash; executor rejects reuse or mismatched args. Execution is idempotent per (run_id, tool, args_hash). Verification runs predefined checks per action (e.g., rerun ETL -> run succeeded and freshness restored; refresh quality -> rule passes) and records evidence. Retrospective writes a summary and embeds it into pgvector for future retrieval; update incident status and timeline.",
@@ -1233,7 +1233,7 @@
         "updatedAt": "2026-12-01T15:22:52.885Z"
       },
       {
-        "id": "20",
+        "id": 20,
         "title": "Operations UI: cockpit, incident detail, approvals, trace and M2 E2E",
         "description": "Build the operations cockpit and incident workflows, including evidence drawer, approval center, agent run/Trace viewer and execution/verification/retrospective views, passing acceptance steps 5-9.",
         "details": "Pages: /ops/cockpit (incident queue by severity/status, KPI counters, fault-injection controls for demo), /ops/incidents/{id} (timeline, evidence drawer with tool input/output and source links, hypotheses, plan, risk), /ops/approvals (pending list, diff of proposed action, approve/reject with comment), /ops/runs/{id} (node graph and Trace timeline, token/cost/latency, SSE live updates with reconnect), /ops/incidents/{id}/verification and /retrospective. Use TanStack Query with optimistic updates for approvals, Ant Design Drawer/Timeline/Descriptions, and React Flow for the state graph. Restrict approve button by RBAC. Show budget/emergency-stop status and a stop control.",
@@ -1309,7 +1309,7 @@
         "updatedAt": "2026-12-01T15:22:52.895Z"
       },
       {
-        "id": "21",
+        "id": 21,
         "title": "Model gateway with routing/fallback/quota/cost logging and hybrid RAG knowledge base",
         "description": "Implement the OpenAI-compatible model gateway and the platform knowledge base with pgvector + keyword hybrid retrieval, citations and permission filtering.",
         "details": "Gateway: provider/model registry (base_url, api_key encrypted, model name, context window, price per 1k tokens, capabilities, priority), routing policy (task type -> model chain), fallback on timeout/5xx/rate limit, per-key/tenant quota in Redis, cost calculation and model_call_log (tokens, latency, cost, status, request_id). OpenAI-compatible client via httpx; deterministic MockProvider selected by settings/MOCK_MODEL for tests and offline demo; support DeepSeek/Qwen/OpenAI/Claude/Ollama. RAG: knowledge_document (type metadata|metric|standard|sop|retrospective, source_id, acl_tags), knowledge_chunk (content, embedding vector(1536ish), tsvector), ingestion pipeline chunking + embedding via gateway, hybrid retrieval combining pgvector cosine and PostgreSQL full-text with Reciprocal Rank Fusion, optional rerank. Retrieval applies ACL/permission filters before returning chunks; answers must include citations (document/chunk ids, source link). API for gateway config, calls, knowledge upload/search. UI pages for model gateway and knowledge base (task 22 includes UI wiring).",
@@ -1384,7 +1384,7 @@
         "updatedAt": "2026-12-01T15:22:52.905Z"
       },
       {
-        "id": "22",
+        "id": 22,
         "title": "Metrics/semantic-layer-driven Q&A agent and AI platform UI",
         "description": "Build the lightweight smart Q&A agent that answers business questions using the semantic layer and governed SQL, returning SQL, chart and caliber citations, plus the model gateway and knowledge base UI.",
         "details": "Q&A flow: classify question -> resolve metric(s) and dimensions from the semantic layer (embedding + keyword match) -> if fully resolvable call the metric API directly; otherwise generate read-only Doris SQL constrained to allowlisted tables/columns validated by sqlglot -> execute with LIMIT and timeout -> choose chart type from result shape (line for time series, bar for categories, table fallback) -> compose answer with caliber text and RAG citations. Use the model gateway for language understanding and narration; never allow raw model SQL to bypass validation. Conversation state persisted per session; follow-up questions reuse prior filters. Endpoints POST /api/v1/qa/ask (JSON or SSE) and GET /api/v1/qa/sessions/{id}. UI: /qa chat page rendering ECharts, SQL (CodeMirror read-only), metric caliber and citations; /ai/gateway model/provider config and call logs; /ai/knowledge document upload, chunk preview and search test.",
@@ -1460,7 +1460,7 @@
         "updatedAt": "2026-12-01T15:22:52.914Z"
       },
       {
-        "id": "23",
+        "id": 23,
         "title": "DolphinScheduler full profile, performance hardening, docs and final acceptance",
         "description": "Add the DolphinScheduler 3.4.3 full profile with a real scheduler adapter, run full E2E/performance checks, complete documentation and execute the final 10-step acceptance with a release tag.",
         "details": "deploy/compose/docker-compose.full.yml adds DolphinScheduler api/master/worker/alert components (3.4.3 images) with its metadata database (PostgreSQL schema `dolphinscheduler`), env config, healthchecks and volumes; `make up-full` starts lite infra + backend + frontend + DS. Implement DolphinSchedulerAdapter against the SchedulerAdapter interface: ensure project, create/update workflow definition from ETL DAG (shell/SQL tasks calling the backend execution endpoint), online/offline publish, trigger, query process instances and task logs, backfill by date range, pause/resume. Profile switch via SCHEDULER_ADAPTER=full without API changes. Verify DS really schedules ETL and logs flow back. Add performance smoke (ingestion throughput, metric API p95, agent run duration), README/architecture/runbook docs, Makefile acceptance target `make verify-all`, and run acceptance steps 1-10 before tagging `v1.0-reference` (or `m4-full`).",
@@ -1535,7 +1535,7 @@
         "updatedAt": "2026-12-01T13:33:45.041Z"
       },
       {
-        "id": "24",
+        "id": 24,
         "title": "M0-1 Repository toolchain and quality gates",
         "description": "uv/Ruff/mypy/pytest, pnpm/ESLint/Prettier/Vitest/Playwright, Makefile, OpenAPI client generation.",
         "details": "Implemented and verified: backend and frontend toolchains, lint/typecheck/test/build, OpenAPI typed client.",
@@ -1547,7 +1547,7 @@
         "updatedAt": "2026-11-30T05:44:52.030Z"
       },
       {
-        "id": "25",
+        "id": 25,
         "title": "M0-4 Backend skeleton and health endpoints",
         "description": "FastAPI app factory, settings, DB/Redis, structlog, problem+json, /healthz and /readyz.",
         "details": "Implemented and verified with health tests.",
@@ -1559,7 +1559,7 @@
         "updatedAt": "2026-11-30T05:45:13.249Z"
       },
       {
-        "id": "26",
+        "id": 26,
         "title": "M0-5 Base DB models and Alembic migration",
         "description": "users/roles/permissions/user_roles/role_permissions/audit_logs/system_settings plus Alembic migration.",
         "details": "Implemented with idempotent upgrade/downgrade tests.",
@@ -1571,7 +1571,7 @@
         "updatedAt": "2026-11-30T05:45:34.367Z"
       },
       {
-        "id": "27",
+        "id": 27,
         "title": "M0-6 JWT authentication",
         "description": "Argon2id, access/refresh tokens, login/refresh/me, expiry and token-type validation.",
         "details": "Implemented with auth tests.",
@@ -1583,7 +1583,7 @@
         "updatedAt": "2026-11-30T05:45:55.533Z"
       },
       {
-        "id": "28",
+        "id": 28,
         "title": "M0-7 RBAC and seed users",
         "description": "Nine permission codes, five roles, require_permission, user/role APIs, idempotent seed.",
         "details": "Implemented with RBAC tests.",
@@ -1595,7 +1595,7 @@
         "updatedAt": "2026-11-30T05:46:16.622Z"
       },
       {
-        "id": "29",
+        "id": 29,
         "title": "M0-8 Audit logging and trace IDs",
         "description": "Audit service, recursive secret redaction, X-Request-ID middleware.",
         "details": "Implemented with audit tests.",
@@ -1607,7 +1607,7 @@
         "updatedAt": "2026-11-30T05:46:37.852Z"
       },
       {
-        "id": "30",
+        "id": 30,
         "title": "M0-9 Frontend shell and login",
         "description": "AntD theme, router, login page, auth store, protected routes, sidebar/topbar.",
         "details": "Implemented with component test and Playwright login E2E.",
@@ -1619,7 +1619,7 @@
         "updatedAt": "2026-11-30T05:46:59.548Z"
       },
       {
-        "id": "31",
+        "id": 31,
         "title": "M0-10 OpenAPI contract and CI",
         "description": "Export OpenAPI, generate TypeScript client, contract test, GitHub Actions quality workflow.",
         "details": "Implemented; test-frontend depends on api-client.",
@@ -1631,7 +1631,7 @@
         "updatedAt": "2026-11-30T05:47:25.533Z"
       },
       {
-        "id": "32",
+        "id": 32,
         "title": "M0-11 M0 smoke and E2E acceptance",
         "description": "Five-role login smoke, Playwright login/logout E2E, readiness warning for MinIO.",
         "details": "Implemented; M0 SMOKE OK and 1 E2E passed.",
@@ -1650,7 +1650,949 @@
       "completedCount": 24,
       "tags": [
         "master"
-      ]
+      ],
+      "created": "2026-12-02T06:17:17.340Z",
+      "description": "Tasks for master context"
+    }
+  },
+  "whitepaper-v1": {
+    "tasks": [
+      {
+        "id": 1,
+        "title": "登录、注册与统一入口（白皮书第 2 章）",
+        "description": "实现验证码登录、注册开关、多部门选择、统一入口页、双产品布局与顶栏切换。",
+        "details": "后端：验证码生成/校验、REGISTRATION_ENABLED 开关、/auth/login 支持 department_id、JWT 携带 active_department_id、/auth/register（默认 403）、/auth/me 返回部门与产品入口权限。前端：/login 增加验证码与部门选择；/portal 两个产品卡片；GovLayout/AdminLayout 双布局；顶栏切换部门/产品。验收：多部门账号登录出现部门选择；选择后进入入口页；无权限账号看不到统一大后台；切换部门后业务列表范围变化。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          "2"
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "验证码、注册开关与多部门登录",
+            "description": "实现验证码、注册接口与开关、多部门登录选择。",
+            "details": "后端验证码生成/校验；REGISTRATION_ENABLED 开关；/auth/login 支持 department_id；JWT 携带 active_department_id；/auth/register 默认 403；/auth/me 返回部门列表与产品入口权限。前端登录页验证码与部门选择。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 1
+          },
+          {
+            "id": 2,
+            "title": "统一入口页、双布局与产品切换",
+            "description": "实现 /portal 与 GovLayout/AdminLayout。",
+            "details": "D:/Git/portal 两个产品卡片；GovLayout 与 AdminLayout；路由守卫；顶栏产品切换；无权限进入 403。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 1
+          },
+          {
+            "id": 3,
+            "title": "登录/入口/部门切换 API 与集成测试",
+            "description": "覆盖登录、注册开关、部门选择、me、切换部门。",
+            "details": "pytest 覆盖验证码校验、错误密码、多部门选择、注册关闭、JWT 部门；OpenAPI 更新。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 1
+          },
+          {
+            "id": 4,
+            "title": "登录与入口 E2E 与手工验收",
+            "description": "Playwright 覆盖登录→部门选择→入口→切换产品。",
+            "details": "E2E：多部门账号登录、选择部门、进入治理平台、切换大后台、退出；手工清单记录。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 1
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "F1 地基：组织、审批、资产注册、搜索、文档与任务库",
+        "description": "部门树、用户多部门、功能资源、角色功能权限、通用审批、资产注册、全局搜索、v2 文档与验收清单。",
+        "details": "数据模型：departments/user_departments/function_resources/role_function_resources/approval_tickets/approval_actions/asset_directories/data_assets/favorites。后端：组织与权限 API、审批状态机、资产注册服务（供后续表/指标/API 发布复用）、统一搜索服务、收藏服务。前端：部门/角色/功能资源/审批页面、工作台壳。文档：requirements/architecture/data-model/ui-pages v2、追踪矩阵、验收清单。验收：部门可建/移动；角色授权菜单；审批票据状态流转；搜索命中表/指标/API。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "组织/审批/资产注册/收藏数据模型与迁移",
+            "description": "新增组织、功能资源、审批、资产目录、收藏表。",
+            "details": "Alembic 迁移：departments/user_departments/function_resources/role_function_resources/approval_tickets/approval_actions/asset_directories/data_assets/favorites；模型与关系。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 2
+          },
+          {
+            "id": 2,
+            "title": "部门、功能资源、角色功能权限 API",
+            "description": "部门树、用户多部门、功能资源树、角色授权。",
+            "details": "CRUD + 移动/重命名/删除校验；用户部门分配；角色功能授权并集；功能资源过滤菜单。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 2
+          },
+          {
+            "id": 3,
+            "title": "通用审批服务与审批 API",
+            "description": "票据类型、状态机、审批动作与历史。",
+            "details": "approval_tickets/actions；api_review/asset_permission/push_work_order/quality_whitelist；提交/通过/拒绝/取消；按部门查询待办。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 2
+          },
+          {
+            "id": 4,
+            "title": "资产注册、收藏、全局搜索服务与 API",
+            "description": "统一的资产注册与搜索能力。",
+            "details": "资产目录/资产 CRUD；发布 hook 接口；favorites；跨表/指标/API/规则搜索并返回统一结果。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 2
+          },
+          {
+            "id": 5,
+            "title": "组织/审批页面与工作台壳",
+            "description": "统一大后台组织页面与审批时间线组件。",
+            "details": "部门树、功能资源树、角色授权页；ApprovalTimeline；工作台壳与待办占位。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 2
+          },
+          {
+            "id": 6,
+            "title": "v2 文档、追踪矩阵、验收清单与 API 测试",
+            "description": "完成文档与测试基线。",
+            "details": "docs v2 已写；新增 whitepaper-traceability.md、acceptance checklist；组织/审批/搜索 API 集成测试。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 2
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "F2 地基：DAG 引擎、通用画布、数据源扩展、分层迁移",
+        "description": "通用工作流引擎与 React Flow 画布；MySQL/PostgreSQL 数据源；数据湖；ADS→APP 迁移。",
+        "details": "数据模型：workflows/workflow_nodes/workflow_edges/workflow_schedules/workflow_runs/workflow_node_runs/data_lakes。后端：DAG 校验（无环/必填/连通）、拓扑执行、节点执行器接口（data_sync/sql_script/quality_task/data_push 骨架）、本地调度触发、MySQL/PG 数据源连接测试与元数据采集。前端：WorkflowCanvas、WorkflowNodeConfig、节点组件区。迁移：layer=ads→app，种子/指标 SQL/看板同步更新，保留兼容读取。验收：画布可保存/回显；拓扑顺序执行；MySQL/PG 连接测试成功；APP 层表可查询。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          2
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "工作流引擎数据模型与迁移",
+            "description": "workflow 定义、节点、边、调度、运行表。",
+            "details": "Alembic：workflows/workflow_nodes/workflow_edges/workflow_schedules/workflow_runs/workflow_node_runs；模型与索引。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 2,
+            "title": "DAG 校验、拓扑执行与节点执行器接口",
+            "description": "工作流保存校验与运行执行器。",
+            "details": "无环/必填/连通校验；拓扑排序；并行独立节点；节点执行器注册表；状态与日志回写；重试/停止/补数参数。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 3,
+            "title": "通用 WorkflowCanvas 与节点配置组件",
+            "description": "React Flow 画布与节点配置抽屉。",
+            "details": "组件区（数据同步/SQL/质量/推送）、拖拽、连线、删除、fit view、保存/回显；按节点类型渲染配置表单；校验错误定位。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 4,
+            "title": "数据源 MySQL/PostgreSQL、数据湖与元数据采集",
+            "description": "扩展数据源与数据湖。",
+            "details": "MySQL/PG 连接测试与表/字段采集；Oracle/SQL Server 占位；data_lakes CRUD；密码加密。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 5,
+            "title": "分层 ADS→APP 迁移、种子与指标/看板适配",
+            "description": "统一五层命名并迁移数据。",
+            "details": "table_layers 预置 ODS/DWD/DWS/DWM/APP；layer=ads→app；种子、指标 SQL、看板查询更新；兼容读取。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 3
+          },
+          {
+            "id": 6,
+            "title": "引擎 API 集成测试与画布 E2E",
+            "description": "保障引擎与画布基本可用。",
+            "details": "pytest 覆盖 DAG 校验/执行/状态；Playwright 覆盖画布拖拽/保存/回显；节点日志断言。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 3
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "工作台（白皮书第 3 章）",
+        "description": "待办聚合、收藏、全局搜索、快捷入口与经营看板卡片。",
+        "details": "待办：API 待审核、资产权限待审核、推送工单、质检问题、失败任务；按当前部门过滤。收藏：表/指标/API/资产。搜索：表/字段/指标/API/资产/质量规则，按类型分组。快捷入口按角色。经营看板卡片为扩展。验收：创建待审核 API 后审批人待办出现；收藏持久化；搜索跳转详情。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          2,
+          3
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "待办聚合 API",
+            "description": "按部门聚合审批、质检问题、失败任务、推送工单。",
+            "details": "查询 approval_tickets、quality_issues、workflow_runs、push_work_orders；返回类型/数量/跳转路由；支持工作台卡片。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 2,
+            "title": "收藏与全局搜索 API",
+            "description": "收藏与跨资源搜索。",
+            "details": "favorites CRUD；搜索表/字段/指标/API/资产/质量规则；结果分类型；分页与关键字高亮。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 3,
+            "title": "工作台前端页面与看板卡片",
+            "description": "工作台布局与交互。",
+            "details": "待办卡片、收藏区、全局搜索框、快捷入口、经营看板卡片；跳转带筛选；空态。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 4
+          },
+          {
+            "id": 4,
+            "title": "工作台 API 集成测试与 E2E",
+            "description": "验证聚合与搜索。",
+            "details": "pytest 覆盖待办/收藏/搜索；Playwright 覆盖工作台卡片跳转与收藏持久化。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 4
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "管理中心（白皮书第 12 章）",
+        "description": "数据源管理、数据湖、全局配置（质量归档）。",
+        "details": "数据源：列表/详情/新增/编辑/删除/连接测试；MySQL/PostgreSQL 真实；Oracle/SQL Server 占位提示；密码加密不回显。数据湖：名称+关联数据源，表分层可关联。全局配置：质量归档开关、数据湖、表前缀、保留天数。验收：MySQL/PG 测试成功；Oracle 提示未接入；数据湖可被表分层选择。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          3
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "数据源 CRUD 与连接测试",
+            "description": "支持 MySQL/PG 真实、Oracle/SQLServer 占位。",
+            "details": "datasources 列表/详情/新增/编辑/删除；连接测试；密码加密不回显；类型选择器。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 2,
+            "title": "数据湖 CRUD 与表分层关联",
+            "description": "数据湖注册与默认存储位置。",
+            "details": "data_lakes CRUD；表分层关联数据湖；新建物理模型默认带出；删除引用校验。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 3,
+            "title": "全局配置与页面",
+            "description": "质量归档等全局配置。",
+            "details": "quality_archive_configs；数据湖/表前缀/保留天数/开关；配置读写与审计。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 5
+          },
+          {
+            "id": 4,
+            "title": "管理中心 API 集成测试与 E2E",
+            "description": "验证数据源/数据湖/配置。",
+            "details": "pytest 覆盖连接测试与 CRUD；Playwright 覆盖新增数据源、数据湖、配置保存。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 5
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "数据集成（白皮书第 4 章）",
+        "description": "业务板块、离线同步、实时同步、数据导入、实例与日志。",
+        "details": "业务板块 CRUD。离线同步：列表/画布/节点配置/字段映射/清洗/水位/启用禁用/立即/周期/实例/节点日志。实时同步：微批轮询模拟 CDC，执行/停止/计数。数据导入：excel/txt/csv/log，新建/更新/更新记录/下载原文件/详情/日志。验收：MySQL 表同步到 ODS 并显示行数；实时计数增长；CSV 导入成功并可下载原文件。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          3,
+          5
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "业务板块与离线同步任务模型/API",
+            "description": "业务板块 CRUD 与离线任务定义。",
+            "details": "business_domains CRUD；ingestion_tasks 扩展 workflow_id/task_code/mode/department；列表筛选；任务 CRUD。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 2,
+            "title": "离线同步画布、映射、启停、调度与补数",
+            "description": "离线同步全流程。",
+            "details": "WorkflowCanvas 数据同步节点；源表选择、字段映射、清洗、水位；启用/禁用；立即/周期/补数；实例与节点日志。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 3,
+            "title": "实时同步微批轮询与计数",
+            "description": "模拟 CDC 的实时同步。",
+            "details": "realtime workflow；poller 按间隔增量拉取写 Doris；读取/写入计数；执行/停止/禁用；实例记录。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 4,
+            "title": "数据导入、更新记录、下载与日志",
+            "description": "文件导入任务闭环。",
+            "details": "excel/txt/csv/log；Schema 推断；字段映射；更新文件与记录；下载原文件；详情/日志；ODS 导入。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 5,
+            "title": "数据集成前端页面",
+            "description": "三个子页面与画布。",
+            "details": "离线同步、实时同步、数据导入页面；业务板块树；任务实例抽屉；状态标签。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 6
+          },
+          {
+            "id": 6,
+            "title": "数据集成 API 集成测试与 E2E",
+            "description": "验证同步与导入。",
+            "details": "pytest 覆盖任务 CRUD/执行/实例；Playwright 覆盖新建任务→执行→实例；CSV 导入 E2E。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 6
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "元数据管理（白皮书第 5 章）",
+        "description": "元模型包/模型/关系、元数据维护三面板、搜索与血缘。",
+        "details": "元模型：包树、元模型属性、继承/组合/依赖关系 CRUD。元数据维护：表/字段资产基本信息、组合关系、依赖关系三面板与同步。复用现有表/字段资产、搜索、血缘与影响分析。验收：包树与关系可维护；元数据描述可编辑并同步；血缘可展开。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          3,
+          5
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "元模型包/模型/关系模型与 API",
+            "description": "元模型管理 CRUD。",
+            "details": "metamodel_packages/metamodels/metamodel_relations；包树、属性、三类关系；删除引用校验。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 2,
+            "title": "元数据维护三面板与同步 API",
+            "description": "表/字段资产维护。",
+            "details": "基本信息/组合关系/依赖关系；同步刷新；与 catalog 资产复用；搜索与详情。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 3,
+            "title": "元模型与元数据维护前端页面",
+            "description": "两页交互。",
+            "details": "左侧包树/元数据树；右侧列表/面板；关系增删改；同步按钮；血缘跳转。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 7
+          },
+          {
+            "id": 4,
+            "title": "元数据管理 API 集成测试与 E2E",
+            "description": "验证元模型与维护。",
+            "details": "pytest 覆盖包/模型/关系/同步；Playwright 覆盖建包→建模型→加关系→维护。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 7
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "数据标准（白皮书第 7 章）",
+        "description": "标准规范、数据元分类、基础/指标数据元、码表、词根。",
+        "details": "标准规范 CRUD + 关联规范/数据元/码表/词根。数据元分类三级树与关联。基础类/指标类数据元 CRUD。码表目录+码表+代码项。词根目录+词根（多中文全称）+英文名建议。逻辑模型属性引用数据元 API。验收：标准规范可关联四类对象；三级分类关联数据元；模型新建属性可选择数据元。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          2,
+          5
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "标准规范与关联模型/API",
+            "description": "标准规范 CRUD 与四类关联。",
+            "details": "standard_norms/standard_norm_links；关联规范/数据元/码表/词根；解除关联。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 2,
+            "title": "数据元分类、基础/指标数据元、码表、词根模型/API",
+            "description": "标准体系主干。",
+            "details": "三级分类；基础/指标数据元；码表目录/码表/代码项；词根目录/词根/多中文全称；搜索。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 3,
+            "title": "数据标准前端页面",
+            "description": "六个子页面。",
+            "details": "标准规范、数据元分类、基础类、指标类、码表、词根页面；目录树与编辑器。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 4,
+            "title": "数据元引用与词根建议 API",
+            "description": "与模型设计打通。",
+            "details": "按分类/关键字查数据元；模型属性引用；中文名→英文名建议；不强制。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 8
+          },
+          {
+            "id": 5,
+            "title": "数据标准 API 集成测试与 E2E",
+            "description": "验证标准体系。",
+            "details": "pytest 覆盖规范关联/分类/数据元/码表/词根；Playwright 覆盖建规范→关联→建数据元。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 8
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "规范设计（白皮书第 6 章）",
+        "description": "主题域分层/设计、表分层、逻辑/物理模型、实例化、建表、数据表。",
+        "details": "主题域分层 2-7 层、最多 10 自定义属性、保存锁定。主题域三级 CRUD。表分层默认 ODS/DWD/DWS/DWM/APP、关联数据湖、保存锁定。逻辑模型属性/关系/版本/实例化。物理模型表单/DDL/模型建模、索引、关系、执行建表。数据表列表/详情/预览/血缘/删除规则。模型审批与执行对比置灰提示待开发。验收：逻辑→物理→Doris 建表全链路；数据表可预览；删除引用检查生效。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          3,
+          7,
+          8
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "主题域分层/设计、表分层模型与 API",
+            "description": "规范设计的配置域。",
+            "details": "theme_domain_layers（2-7 层、10 属性、锁定）；theme_domains 三级树；table_layers 五层/自定义/关联数据湖/锁定。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 9
+          },
+          {
+            "id": 2,
+            "title": "逻辑模型/属性/关系/版本模型与 API",
+            "description": "逻辑建模。",
+            "details": "logical_models/attributes/relations/versions；属性引用数据元；关系维护；版本号/说明；实例化入口。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 9
+          },
+          {
+            "id": 3,
+            "title": "物理模型/属性/索引/关系/三种建模与实例化 API",
+            "description": "物理建模。",
+            "details": "physical_models/attributes/indexes/relations；表单/DDL/模型建模；DDL 预览/编辑；逻辑→物理实例化。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 9
+          },
+          {
+            "id": 4,
+            "title": "执行建表、数据表详情/预览/血缘/删除规则",
+            "description": "模型落地与数据表。",
+            "details": "执行物理模型生成 Doris 表；注册 table_assets(type=table/view)；数据表列表/详情/预览/血缘；未引用可删除。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 9
+          },
+          {
+            "id": 5,
+            "title": "规范设计前端页面",
+            "description": "五个子页面与建模向导。",
+            "details": "主题域分层/设计、表分层、模型设计列表/详情/向导、数据表；审批/对比置灰提示。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 9
+          },
+          {
+            "id": 6,
+            "title": "规范设计 API 集成测试与 E2E",
+            "description": "验证建模闭环。",
+            "details": "pytest 覆盖配置/模型/实例化/建表；Playwright 覆盖逻辑模型→物理模型→执行建表→数据表预览。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 9
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "数据质量（白皮书第 8 章）",
+        "description": "规则库/模板、表规则三 Tab、质量任务、结果、问题管理、专项任务。",
+        "details": "规则库分类与系统/自定义规则；10 类模板；字段/表/跨表规则配置；质量任务单表+批量、启用/禁用、立即/周期/补数、实例重跑/停止；结果与错误数据下载；归档配置与错误明细表；质检问题导入/主键比对/白名单/归档；专项任务核心闭环；质量任务作为工作流节点。验收：规则执行失败可下载错误数据；问题导入比对状态变化；质量任务嵌入工作流可执行。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          3,
+          9
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "规则库/分类/模板/表规则绑定模型与 API",
+            "description": "质量规则配置域。",
+            "details": "quality_rule_categories/templates（10 类，系统只读）/rules；table bindings 字段/表/跨表；规则库引用与模板自定义。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 2,
+            "title": "质量任务、执行器、调度、补数、结果与错误数据",
+            "description": "质量任务执行闭环。",
+            "details": "quality_tasks 一表一任务/批量；执行器按模板生成 SQL；立即/周期/补数；task_runs/rule_results；错误数据查看/下载。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 3,
+            "title": "错误数据归档与全局归档配置",
+            "description": "错误明细落表。",
+            "details": "quality_archive_configs；规则归档开关；生成错误明细表；归档表链接。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 4,
+            "title": "质检问题管理",
+            "description": "问题新建/发布/关联/导入/比对/白名单/归档。",
+            "details": "quality_issues/issue_task_links/issue_data/status_history/whitelists；部门可见；主键比对；白名单审批；归档。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 5,
+            "title": "专项任务管理",
+            "description": "专项任务核心闭环。",
+            "details": "special_tasks/issues/imports；问题清单、整改数据上传、快速建表+字段映射、关联离线开发任务、白名单确认、归档。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 6,
+            "title": "质量任务节点与工作流集成",
+            "description": "质量任务作为画布节点。",
+            "details": "QualityNodeExecutor 调用质量任务；节点读写统计；实例关联；失败停止下游。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 7,
+            "title": "数据质量前端页面",
+            "description": "七个质量子页面。",
+            "details": "规则库、模板、表规则三 Tab、质量任务、任务实例、质检问题、专项任务；错误数据下载与审批时间线。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 10
+          },
+          {
+            "id": 8,
+            "title": "数据质量 API 集成测试与 E2E",
+            "description": "验证质量闭环。",
+            "details": "pytest 覆盖规则/任务/结果/问题比对；Playwright 覆盖配规则→跑任务→看错误数据→建问题→导入比对。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 10
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "title": "数据开发（白皮书第 9 章）",
+        "description": "离线开发、实时开发、资源库、数据探索。",
+        "details": "离线开发：多节点 DAG、全局变量、脚本引用、UDF 选择、立即/周期/补数、实例/日志、启用/禁用。实时开发：新建生成视图物理模型+视图数据表，查看/删除。资源库：脚本文件夹/文件/在线编辑/上传文件/上传文件夹；UDF 注册。数据探索：数据库/表列表、SQL 执行、运行历史。验收：多节点按序执行；脚本引用生效；数据探索返回结果。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          3,
+          9,
+          10
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "离线开发任务与画布复用、全局变量、脚本引用、UDF",
+            "description": "离线开发工作流。",
+            "details": "复用 workflow/canvas；SQL/同步/质量/推送节点；全局变量；脚本资源引用；UDF 选择；启停/调度/补数。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 2,
+            "title": "实时开发任务与视图模型/表",
+            "description": "实时开发任务。",
+            "details": "realtime_dev_tasks；保存生成视图物理模型与视图数据表；查看/删除；与规范设计联动。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 3,
+            "title": "资源库",
+            "description": "脚本与 UDF 资源管理。",
+            "details": "resource_folders/files；文件夹/在线编辑/上传文件/上传文件夹；UDF 文件夹/注册/查看/删除；MinIO 存储。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 4,
+            "title": "数据探索",
+            "description": "SQL 探索与历史。",
+            "details": "选择数据库/表；SQL 执行（只读/限行/超时）；exploration_runs 历史；结果下载。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 5,
+            "title": "数据开发前端页面",
+            "description": "四个子页面。",
+            "details": "离线开发列表/画布、实时开发、资源库、数据探索；实例抽屉与日志。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 11
+          },
+          {
+            "id": 6,
+            "title": "数据开发 API 集成测试与 E2E",
+            "description": "验证开发闭环。",
+            "details": "pytest 覆盖任务/执行/资源/探索；Playwright 覆盖建工作流→执行→查看日志；SQL 探索 E2E。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 11
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "title": "数据资产（白皮书第 10 章）",
+        "description": "资产目录、显式发布、权限申请与审核、有时效授权。",
+        "details": "资产目录树 CRUD；表/视图/指标/API 详情发布为资产；有效授权时禁止下架；资产列表/详情/搜索；权限申请（查询/下载+有效期）；我的申请撤销/重新申请；资产审核通过/不通过；授权生效/过期/撤销；与数据权限联动。验收：发布→申请→审核→有效期预览→过期拒绝全流程。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          9
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "资产目录/资产/发布模型与 API",
+            "description": "资产登记与发布。",
+            "details": "asset_directories/data_assets；表/视图/指标/API 发布；目录筛选；有效授权禁止下架。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 12
+          },
+          {
+            "id": 2,
+            "title": "权限申请/授权/有效期/撤销与数据权限联动",
+            "description": "资产授权闭环。",
+            "details": "asset_permission_requests/grants；查询/下载+有效期；我的申请/审核；到期失效/撤销；查询与下载校验。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 12
+          },
+          {
+            "id": 3,
+            "title": "资产管理与资产权限前端页面",
+            "description": "两个子页面。",
+            "details": "目录树/资产列表/详情/发布入口；我的申请与资产审核标签页；申请弹窗与详情。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 12
+          },
+          {
+            "id": 4,
+            "title": "数据资产 API 集成测试与 E2E",
+            "description": "验证授权闭环。",
+            "details": "pytest 覆盖发布/申请/审批/授权/过期；Playwright 覆盖发布→申请→审核→预览→过期拒绝。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 12
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "title": "数据服务（白皮书第 11 章）",
+        "description": "接口生命周期、集市、工单、应用、订阅、推送、日志。",
+        "details": "接口目录 CRUD；资产/脚本模式；请求 path、返回形式 list/map、字段格式 default/camel、分页、变量、测试；提交审核/发布/下线/恢复/移动/删除；接口集市；我的申请；工单审批；应用管理 AppKey/AppSecret；订阅+API Key；调用审计/中止；服务日志；推送服务申请/审核/配置/任务/模拟投递。验收：脚本 API 创建测试→审核发布→应用订阅→Key 调用→日志→中止拒绝；推送工单闭环。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          3,
+          12
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "接口目录/API/版本/应用模型与 API",
+            "description": "数据服务基础模型。",
+            "details": "service_directories/data_apis/api_versions/applications；目录 CRUD；应用 AppKey/AppSecret。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 13
+          },
+          {
+            "id": 2,
+            "title": "资产/脚本模式、参数、测试与审核发布",
+            "description": "接口定义与生命周期。",
+            "details": "两种模式；请求 path、返回 list/map、字段 default/camel、分页、变量；测试；提交审核/通过/拒绝；发布/下线/恢复；移动/删除。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 13
+          },
+          {
+            "id": 3,
+            "title": "集市/我的申请/工单审批/应用管理",
+            "description": "消费侧流程。",
+            "details": "接口集市仅发布可见；按应用申请；我的申请状态；工单审批历史；应用 CRUD。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 13
+          },
+          {
+            "id": 4,
+            "title": "订阅/API Key/鉴权/审计/中止/日志",
+            "description": "调用侧闭环。",
+            "details": "审批通过生成订阅+Key；X-API-Key 鉴权/限流/缓存；调用日志按应用；中止订阅；服务日志页面。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 13
+          },
+          {
+            "id": 5,
+            "title": "推送服务",
+            "description": "推送申请到模拟投递。",
+            "details": "push_applications/work_orders/tasks/deliveries；我的申请/工单审核/配置/完结/重启；任务启停与执行；模拟投递记录。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 13
+          },
+          {
+            "id": 6,
+            "title": "数据服务前端页面",
+            "description": "八个子页面。",
+            "details": "接口管理、集市、我的申请、工单审批、目录、日志、推送、应用；接口编辑器与测试面板。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 13
+          },
+          {
+            "id": 7,
+            "title": "数据服务 API 集成测试与 E2E",
+            "description": "验证服务闭环。",
+            "details": "pytest 覆盖接口/审核/订阅/调用/日志；Playwright 覆盖建 API→审核→发布→申请→调用→中止。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 13
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "title": "统一大后台（白皮书第 13 章）",
+        "description": "用户、角色、部门、权限、功能资源管理，含审计/数据权限/系统设置扩展。",
+        "details": "用户 CRUD/启停/重置密码；角色 CRUD/用户列表；部门树 CRUD/移动；角色功能权限授权（并集）；功能资源菜单/按钮树 CRUD（仅超管）；用户多部门分配。扩展：审计日志、数据权限策略、系统设置。验收：部门移动；角色授权后菜单变化；多部门用户登录可选部门；停用用户无法登录。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          1,
+          2
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "用户/角色/部门/功能资源管理与授权 API",
+            "description": "统一大后台核心管理能力。",
+            "details": "用户 CRUD/启停/重置密码；角色 CRUD/用户列表；部门树 CRUD/移动/校验；功能资源树 CRUD；role_function_resources 授权；用户多部门分配。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 14
+          },
+          {
+            "id": 2,
+            "title": "统一大后台前端页面",
+            "description": "用户/角色/部门/权限/功能资源页面。",
+            "details": "AdminLayout 菜单；用户、角色、部门、权限、功能资源五个页面；树形/表格/弹窗；仅超管可见。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 14
+          },
+          {
+            "id": 3,
+            "title": "审计/数据权限/系统设置扩展",
+            "description": "保留并接入现有扩展能力。",
+            "details": "审计日志查询/导出；数据权限策略 CRUD；系统设置与健康检查；统一大后台入口与权限。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 14
+          },
+          {
+            "id": 4,
+            "title": "统一大后台 API 集成测试与 E2E",
+            "description": "验证组织权限。",
+            "details": "pytest 覆盖用户/角色/部门/授权；Playwright 覆盖建部门→建角色→授权菜单→用户登录可见。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 14
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "title": "扩展适配与全量验收",
+        "description": "指标中心/经营看板 APP 层适配、全链路回归、白皮书验收清单。",
+        "details": "指标来源与 SQL 改为 APP 层；看板数据源改为 APP 层；指标可发布资产、可作为服务资产模式；全链路 E2E（登录→入口→同步→建表→质量→资产→服务调用）；白皮书 13 章手工验收清单逐项打勾；性能与文档更新。验收：make test 全绿；关键 E2E 全绿；验收清单无未解释项。",
+        "testStrategy": "",
+        "status": "pending",
+        "dependencies": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "priority": "high",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "指标中心与经营看板 APP 层适配",
+            "description": "更新扩展模块到 APP 层。",
+            "details": "指标来源表/SQL 改 app_*；看板查询改 app_*；种子指标版本更新；回归指标查询与看板。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 15
+          },
+          {
+            "id": 2,
+            "title": "指标/API 发布资产与服务资产模式打通",
+            "description": "扩展模块与白皮书模块集成。",
+            "details": "指标发布为资产；指标作为服务资产模式数据源；API 发布资产；资产详情跳转。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 15
+          },
+          {
+            "id": 3,
+            "title": "全链路 E2E 与性能检查",
+            "description": "端到端回归。",
+            "details": "登录→部门→入口→离线同步→建表→质量→资产→服务申请→API 调用；首屏/列表性能检查。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 15
+          },
+          {
+            "id": 4,
+            "title": "白皮书 13 章手工验收清单与文档收尾",
+            "description": "完成验收与文档。",
+            "details": "逐项执行 acceptance checklist；记录结果；更新 README/OpenAPI/追踪矩阵；整理排除项。",
+            "status": "pending",
+            "dependencies": [],
+            "parentTaskId": 15
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "created": "2026-12-02T06:17:17.341Z",
+      "updated": "2026-12-02T06:21:40.373Z",
+      "description": "数通V智白皮书全量对齐（v2）"
     }
   }
 }
