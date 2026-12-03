@@ -72,6 +72,12 @@ def test_upgrade_creates_f2_workflow_tables(alembic_runner):
         "exploration_runs",
         "asset_permission_requests",
         "asset_grants",
+        "service_directories",
+        "applications",
+        "api_subscriptions",
+        "push_applications",
+        "push_tasks",
+        "push_deliveries",
     } <= tables
 
 

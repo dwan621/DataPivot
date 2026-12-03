@@ -33,6 +33,7 @@ from app.modules.org.router import (
     router as org_router,
 )
 from app.modules.policy.router import router as policy_router
+from app.modules.service_gateway.catalog_router import router as service_catalog_router
 from app.modules.service_gateway.router import router as data_services_router
 from app.modules.standards.router import router as standards_router
 from app.modules.system.router import router as system_router
@@ -87,6 +88,7 @@ def create_app() -> FastAPI:
     application.include_router(policy_router, prefix="/api/v1")
     application.include_router(dashboard_router, prefix="/api/v1")
     application.include_router(data_services_router, prefix="/api/v1")
+    application.include_router(service_catalog_router, prefix="/api/v1")
     application.include_router(system_router, prefix="/api/v1")
     application.include_router(governance_router, prefix="/api/v1")
     application.include_router(quality_router, prefix="/api/v1")

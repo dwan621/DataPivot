@@ -90,6 +90,18 @@ class ServiceGateway:
             version=1,
             cache_ttl=payload.cache_ttl,
             rate_limit_per_min=payload.rate_limit_per_min,
+            mode=payload.mode,
+            directory_id=payload.directory_id,
+            asset_id=payload.asset_id,
+            request_path=payload.request_path,
+            response_mode=payload.response_mode,
+            field_format=payload.field_format,
+            request_fields=payload.request_fields,
+            response_fields=payload.response_fields,
+            pagination=payload.pagination,
+            variables=payload.variables,
+            review_status="draft",
+            publish_status="offline",
         )
         self.db.add(api)
         self.db.commit()

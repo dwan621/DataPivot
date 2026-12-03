@@ -47,7 +47,8 @@ TRUNCATE_SQL = (
     "quality_tasks, quality_task_runs, quality_rule_results, quality_issues, "
     "quality_issue_data, quality_whitelists, special_tasks, "
     "resource_folders, resource_files, udf_functions, exploration_runs, "
-    "asset_permission_requests, asset_grants CASCADE"
+    "asset_permission_requests, asset_grants, service_directories, "
+    "applications, api_subscriptions, push_applications, push_tasks, push_deliveries CASCADE"
 )
 
 
