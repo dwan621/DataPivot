@@ -46,6 +46,15 @@ def test_upgrade_creates_f2_workflow_tables(alembic_runner):
         "metamodel_packages",
         "metamodels",
         "metamodel_relations",
+        "standard_norms",
+        "standard_norm_links",
+        "data_element_categories",
+        "data_elements",
+        "code_table_categories",
+        "code_tables",
+        "code_table_items",
+        "word_root_categories",
+        "word_roots",
     } <= tables
 
 

@@ -40,7 +40,9 @@ TRUNCATE_SQL = (
     "workflows, workflow_nodes, workflow_edges, workflow_schedules, "
     "workflow_runs, workflow_node_runs, data_lakes, "
     "quality_archive_configs, file_import_tasks, file_import_records, "
-    "metamodel_relations, metamodels, metamodel_packages CASCADE"
+    "metamodel_relations, metamodels, metamodel_packages, "
+    "standard_norms, standard_norm_links, data_element_categories, data_elements, "
+    "code_table_categories, code_tables, code_table_items, word_root_categories, word_roots CASCADE"
 )
 
 
