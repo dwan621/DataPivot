@@ -1,16 +1,25 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Query, Response, UploadFile, status
 
 from app.config import get_settings
 from app.integrations.doris import DorisClient
 from app.integrations.object_store import get_object_store
 from app.models import User
+from app.modules.ingestion.file_import_service import FileImportTaskService
 from app.modules.ingestion.file_service import FileService
 from app.modules.ingestion.schemas import (
+    BusinessDomainCreate,
+    BusinessDomainRead,
     FileAssetRead,
+    FileImportRecordList,
+    FileImportRecordRead,
     FileImportRequest,
     FileImportResponse,
+    FileImportTaskCreate,
+    FileImportTaskList,
+    FileImportTaskRead,
+    FileImportTaskUpdateFile,
     FilePreview,
     IngestionRunList,
     IngestionRunRead,
@@ -18,7 +27,11 @@ from app.modules.ingestion.schemas import (
     IngestionTaskList,
     IngestionTaskRead,
 )
-from app.modules.ingestion.service import IngestionService, build_source
+from app.modules.ingestion.service import (
+    BusinessDomainService,
+    IngestionService,
+    build_source,
+)
 from app.security.current_user import DbDep
 from app.security.rbac import require_permission
 
@@ -40,6 +53,49 @@ def get_file_service(db: DbDep) -> FileService:
 
 
 FileServiceDep = Annotated[FileService, Depends(get_file_service)]
+
+
+def get_file_import_service(db: DbDep, file_service: FileServiceDep) -> FileImportTaskService:
+    return FileImportTaskService(db, file_service)
+
+
+FileImportServiceDep = Annotated[FileImportTaskService, Depends(get_file_import_service)]
+
+
+def get_domain_service(db: DbDep) -> BusinessDomainService:
+    return BusinessDomainService(db)
+
+
+DomainServiceDep = Annotated[BusinessDomainService, Depends(get_domain_service)]
+
+
+@router.get("/business-domains", response_model=list[BusinessDomainRead])
+def list_business_domains(
+    _: ReadUser, service: DomainServiceDep
+) -> list[BusinessDomainRead]:
+    return [
+        BusinessDomainRead.model_validate(item) for item in service.list_domains()
+    ]
+
+
+@router.post(
+    "/business-domains",
+    response_model=BusinessDomainRead,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_business_domain(
+    payload: BusinessDomainCreate, _: DevUser, service: DomainServiceDep
+) -> BusinessDomainRead:
+    return BusinessDomainRead.model_validate(service.create_domain(payload))
+
+
+@router.delete(
+    "/business-domains/{domain_id}", status_code=status.HTTP_204_NO_CONTENT
+)
+def delete_business_domain(
+    domain_id: str, _: DevUser, service: DomainServiceDep
+) -> None:
+    service.delete_domain(domain_id)
 
 
 @router.post(
@@ -134,4 +190,70 @@ def import_file(
     return FileImportResponse(
         rows_written=result.rows_written,
         target_table=result.target_table,
+    )
+
+
+@router.get("/file-imports", response_model=FileImportTaskList)
+def list_file_import_tasks(
+    _: ReadUser,
+    service: FileImportServiceDep,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=200)] = 20,
+) -> FileImportTaskList:
+    items, total = service.list_tasks(page_size, (page - 1) * page_size)
+    return FileImportTaskList(
+        items=[FileImportTaskRead.model_validate(item) for item in items], total=total
+    )
+
+
+@router.post(
+    "/file-imports", response_model=FileImportTaskRead, status_code=status.HTTP_201_CREATED
+)
+def create_file_import_task(
+    payload: FileImportTaskCreate, _: DevUser, service: FileImportServiceDep
+) -> FileImportTaskRead:
+    return FileImportTaskRead.model_validate(service.create_task(payload))
+
+
+@router.post("/file-imports/{task_id}/update", response_model=FileImportTaskRead)
+def update_file_import_task(
+    task_id: str,
+    payload: FileImportTaskUpdateFile,
+    _: DevUser,
+    service: FileImportServiceDep,
+) -> FileImportTaskRead:
+    return FileImportTaskRead.model_validate(service.update_file(task_id, payload.file_id))
+
+
+@router.post("/file-imports/{task_id}/import", response_model=FileImportRecordRead)
+def run_file_import_task(
+    task_id: str, _: DevUser, service: FileImportServiceDep
+) -> FileImportRecordRead:
+    return FileImportRecordRead.model_validate(service.import_task(task_id))
+
+
+@router.get("/file-imports/{task_id}/records", response_model=FileImportRecordList)
+def list_file_import_records(
+    task_id: str,
+    _: ReadUser,
+    service: FileImportServiceDep,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=200)] = 20,
+) -> FileImportRecordList:
+    items, total = service.list_records(task_id, page_size, (page - 1) * page_size)
+    return FileImportRecordList(
+        items=[FileImportRecordRead.model_validate(item) for item in items], total=total
+    )
+
+
+@router.get("/file-imports/records/{record_id}/download")
+def download_file_import_record(
+    record_id: str, _: ReadUser, service: FileImportServiceDep
+) -> Response:
+    file = service.get_record_file(record_id)
+    data = get_object_store().get(file.object_key)
+    return Response(
+        content=data,
+        media_type=file.content_type,
+        headers={"Content-Disposition": f'attachment; filename="{file.filename}"'},
     )

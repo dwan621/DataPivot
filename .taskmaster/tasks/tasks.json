@@ -1937,7 +1937,7 @@
         "description": "数据源管理、数据湖、全局配置（质量归档）。",
         "details": "数据源：列表/详情/新增/编辑/删除/连接测试；MySQL/PostgreSQL 真实；Oracle/SQL Server 占位提示；密码加密不回显。数据湖：名称+关联数据源，表分层可关联。全局配置：质量归档开关、数据湖、表前缀、保留天数。验收：MySQL/PG 测试成功；Oracle 提示未接入；数据湖可被表分层选择。",
         "testStrategy": "",
-        "status": "in-progress",
+        "status": "done",
         "dependencies": [
           "3"
         ],
@@ -1984,7 +1984,7 @@
             "parentId": "undefined"
           }
         ],
-        "updatedAt": "2026-12-03T02:58:26.682Z"
+        "updatedAt": "2026-12-03T03:28:54.755Z"
       },
       {
         "id": "6",
@@ -1992,7 +1992,7 @@
         "description": "业务板块、离线同步、实时同步、数据导入、实例与日志。",
         "details": "业务板块 CRUD。离线同步：列表/画布/节点配置/字段映射/清洗/水位/启用禁用/立即/周期/实例/节点日志。实时同步：微批轮询模拟 CDC，执行/停止/计数。数据导入：excel/txt/csv/log，新建/更新/更新记录/下载原文件/详情/日志。验收：MySQL 表同步到 ODS 并显示行数；实时计数增长；CSV 导入成功并可下载原文件。",
         "testStrategy": "",
-        "status": "pending",
+        "status": "in-progress",
         "dependencies": [
           "3",
           "5"
@@ -2059,7 +2059,8 @@
             "parentTaskId": 6,
             "parentId": "undefined"
           }
-        ]
+        ],
+        "updatedAt": "2026-12-03T03:29:09.938Z"
       },
       {
         "id": "7",
@@ -2689,9 +2690,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-03T02:58:26.683Z",
+      "lastModified": "2026-12-03T03:29:09.938Z",
       "taskCount": 15,
-      "completedCount": 3,
+      "completedCount": 4,
       "tags": [
         "whitepaper-v1"
       ]

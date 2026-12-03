@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     captcha_enabled: bool = True
     require_department_selection: bool = True
     registration_enabled: bool = False
+    realtime_poller_enabled: bool = True
+    realtime_interval_seconds: int = 5
 
     doris_host: str = "localhost"
     doris_port: int = 9030

@@ -119,3 +119,55 @@ def test_workflow_status_toggle(client, admin_token):
     )
     assert disabled.status_code == 200, disabled.text
     assert disabled.json()["status"] == "disabled"
+
+
+def test_realtime_start_tick_stop(client, admin_token, app):
+    headers = _headers(admin_token)
+    payload = {
+        "name": "实时同步测试",
+        "code": "wf_realtime",
+        "type": "realtime_sync",
+        "nodes": [
+            {
+                "node_key": "sync",
+                "node_type": "data_sync",
+                "name": "实时同步",
+                "config": {"datasource_id": "00000000-0000-0000-0000-000000000000"},
+            }
+        ],
+        "edges": [],
+    }
+    workflow = client.post("/api/v1/workflows", json=payload, headers=headers).json()
+
+    from app.modules.workflow.router import get_executor_registry
+
+    executor = RecordingExecutor()
+    app.dependency_overrides[get_executor_registry] = lambda: {
+        "data_sync": executor,
+        "sql_script": executor,
+        "quality_task": executor,
+        "data_push": executor,
+    }
+
+    started = client.post(
+        f"/api/v1/workflows/{workflow['id']}/realtime/start", headers=headers
+    )
+    assert started.status_code == 200, started.text
+
+    ticked = client.post(
+        f"/api/v1/workflows/{workflow['id']}/realtime/tick", headers=headers
+    )
+    assert ticked.status_code == 200, ticked.text
+    assert ticked.json()["rows_read"] == 1
+
+    status = client.get(
+        f"/api/v1/workflows/{workflow['id']}/realtime/status", headers=headers
+    )
+    assert status.status_code == 200, status.text
+    assert status.json()["rows_written"] == 1
+
+    stopped = client.post(
+        f"/api/v1/workflows/{workflow['id']}/realtime/stop", headers=headers
+    )
+    assert stopped.status_code == 200, stopped.text
+    assert stopped.json()["status"] == "disabled"

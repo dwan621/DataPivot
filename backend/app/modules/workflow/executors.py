@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.errors import ApiError
 from app.integrations.doris import DorisClient
+from app.modules.ingestion.sync_runner import SyncRunner
 from app.modules.workflow.models import Workflow, WorkflowNode
 
 
@@ -44,6 +45,17 @@ class SqlScriptExecutor:
         return NodeResult(rows_read=len(rows), log=f"SQL 执行完成，返回 {len(rows)} 行")
 
 
+class DataSyncExecutor:
+    def execute(self, context: NodeContext) -> NodeResult:
+        runner = SyncRunner(context.db, DorisClient(get_settings()))
+        rows_read, rows_written = runner.run_config(context.node.config)
+        return NodeResult(
+            rows_read=rows_read,
+            rows_written=rows_written,
+            log=f"同步完成：读取 {rows_read} 行，写入 {rows_written} 行",
+        )
+
+
 class UnsupportedExecutor:
     def __init__(self, label: str) -> None:
         self.label = label
@@ -59,7 +71,7 @@ class UnsupportedExecutor:
 def default_registry() -> dict[str, NodeExecutor]:
     return {
         "sql_script": SqlScriptExecutor(),
-        "data_sync": UnsupportedExecutor("数据同步"),
+        "data_sync": DataSyncExecutor(),
         "quality_task": UnsupportedExecutor("质量任务"),
         "data_push": UnsupportedExecutor("数据推送"),
     }

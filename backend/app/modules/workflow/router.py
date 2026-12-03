@@ -6,7 +6,9 @@ from app.audit.service import AuditService
 from app.deps import get_client_ip, get_trace_id
 from app.models import User
 from app.modules.workflow.executors import NodeExecutor, default_registry
+from app.modules.workflow.realtime import realtime_manager
 from app.modules.workflow.schemas import (
+    NodeRunRead,
     RunRequest,
     ValidateResponse,
     WorkflowCreate,
@@ -199,3 +201,56 @@ def get_workflow_run(
     run_id: str, _: ReadUser, service: ServiceDep
 ) -> WorkflowRunRead:
     return WorkflowRunRead.model_validate(service.get_run(run_id))
+
+
+@router.post("/{workflow_id}/realtime/start", response_model=WorkflowRunRead)
+def start_realtime(
+    workflow_id: str,
+    user: WriteUser,
+    service: ServiceDep,
+    registry: RegistryDep,
+    db: DbDep,
+    request: Request,
+) -> WorkflowRunRead:
+    workflow = service.get_workflow(workflow_id)
+    run = realtime_manager.start(db, workflow, registry)
+    _audit(
+        db, user, request, "workflow.realtime_start", workflow_id,
+        {"run_id": str(run.id)},
+    )
+    return WorkflowRunRead.model_validate(run)
+
+
+@router.post("/{workflow_id}/realtime/stop", response_model=WorkflowRead)
+def stop_realtime(
+    workflow_id: str,
+    user: WriteUser,
+    service: ServiceDep,
+    db: DbDep,
+    request: Request,
+) -> WorkflowRead:
+    workflow = service.get_workflow(workflow_id)
+    workflow = realtime_manager.stop(db, workflow)
+    _audit(db, user, request, "workflow.realtime_stop", workflow_id)
+    return WorkflowRead.model_validate(workflow)
+
+
+@router.post("/{workflow_id}/realtime/tick", response_model=NodeRunRead)
+def tick_realtime(
+    workflow_id: str,
+    _: WriteUser,
+    service: ServiceDep,
+    registry: RegistryDep,
+    db: DbDep,
+) -> NodeRunRead:
+    workflow = service.get_workflow(workflow_id)
+    node_run = realtime_manager.tick(db, workflow, registry)
+    return NodeRunRead.model_validate(node_run)
+
+
+@router.get("/{workflow_id}/realtime/status")
+def realtime_status(
+    workflow_id: str, _: ReadUser, service: ServiceDep, db: DbDep
+) -> dict:
+    workflow = service.get_workflow(workflow_id)
+    return realtime_manager.status(db, workflow)

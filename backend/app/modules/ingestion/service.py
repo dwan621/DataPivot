@@ -21,7 +21,11 @@ from app.modules.ingestion.models import (
     IngestionTask,
     IngestionWatermark,
 )
-from app.modules.ingestion.schemas import IngestionTaskCreate
+from app.modules.ingestion.schemas import (
+    BusinessDomainCreate,
+    IngestionTaskCreate,
+)
+from app.modules.workflow.models import BusinessDomain
 
 SourceFactory = Callable[[DataSource], SourceIntrospector]
 
@@ -51,6 +55,43 @@ def _partition_value(row: dict, columns: list[SourceColumnSpec]) -> str:
             if value is not None:
                 return str(value)[:10]
     return datetime.now(UTC).date().isoformat()
+
+
+class BusinessDomainService:
+    def __init__(self, db: Session) -> None:
+        self.db = db
+
+    def list_domains(self) -> list[BusinessDomain]:
+        return list(
+            self.db.scalars(select(BusinessDomain).order_by(BusinessDomain.name))
+        )
+
+    def create_domain(self, payload: BusinessDomainCreate) -> BusinessDomain:
+        if self.db.scalar(
+            select(BusinessDomain).where(BusinessDomain.code == payload.code)
+        ):
+            raise ApiError("conflict", "业务板块编码已存在", status_code=409)
+        domain = BusinessDomain(
+            name=payload.name,
+            code=payload.code,
+            description=payload.description,
+            status="active",
+        )
+        self.db.add(domain)
+        self.db.commit()
+        self.db.refresh(domain)
+        return domain
+
+    def delete_domain(self, domain_id: str) -> None:
+        try:
+            key = uuid.UUID(domain_id)
+        except ValueError as exc:
+            raise ApiError("invalid_id", "无效的业务板块 ID", status_code=400) from exc
+        domain = self.db.get(BusinessDomain, key)
+        if domain is None:
+            raise ApiError("not_found", "业务板块不存在", status_code=404)
+        self.db.delete(domain)
+        self.db.commit()
 
 
 class IngestionService:
